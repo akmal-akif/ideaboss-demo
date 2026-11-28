@@ -96,6 +96,8 @@ const senaraiBulan = () => [...new Set(semuaTarikh().map(x => x.t.d.slice(0, 7))
 const senaraiKat = () => {
   const ada = new Set(pakejAktif().map(p => p.kat));
   const k = ['Ekonomi', 'Menara Jam', 'Plus Turki', 'Ramadhan', 'Syaaban', 'Syawal', 'Umrah'].filter(x => ada.has(x));
+  // Jenis baharu dari TravelDesk muncul sendiri dalam penapis
+  k.push(...[...ada].filter(x => x && !k.includes(x)).sort());
   if (pakejAktif().some(p => p.tarikh.some(t => t.cuti))) k.splice(1, 0, 'Cuti sekolah');
   return ['Semua', ...k];
 };
