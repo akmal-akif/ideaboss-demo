@@ -84,15 +84,15 @@ Fungsi lain: `hantarPeringatan` (setiap 10 minit) dan `bersihDokumen` (setiap ha
 
 ## Belum siap atau menunggu keputusan
 
-1. **Penghantar emel:** pilih Gmail app password atau Resend/Brevo. Barisan Firestore `emel` sudah ada.
-2. **Wabot:** perlu diperbaharui. Kemudian sambungkan `wabot.js` dan beri akaun servis peranan *Service Account Token Creator* untuk OTP WhatsApp.
+1. **Penghantar emel (Resend):** kod siap (`functions/emel.js`, fungsi `hantarEmel` setiap 5 minit). Tinggal: akaun Resend, sahkan domain, `firebase functions:secrets:set RESEND_KEY`, isi `EMEL_DARI` dalam `functions/.env.juaratravel-apps`, deploy.
+2. **Wabot:** dah diperbaharui (Wabot Plus hingga 29 Dis 2026). Kod siap (`functions/wabot.js`, `POST app.wabot.io/api/send`). Peranan *Service Account Token Creator* dah diberi kepada akaun servis compute. Tinggal: template AUTHENTICATION `kod_juara` diluluskan Meta, `firebase functions:secrets:set WABOT_TOKEN`, `WABOT_AKTIF=ya`, deploy. Peringatan teks biasa hanya sampai dalam tetingkap 24 jam; luar itu perlu template UTILITY.
 3. **Gerbang bayaran sebenar dan nombor akaun bank rasmi Juara.** Jangan guna key OneBytes yang tersebar di laman awam.
 4. **Izin guna gambar:** wajah jemaah dalam video dan foto, serta foto cawangan. Kemudian tukar `sedia: true` dan `pratonton: false`.
 5. **Foto 12 cawangan lagi.** Foto Puchong ialah sepanduk "akan dibuka". Alamat Bangi perlu disahkan.
 6. **Video Taif, Badar dan Turki:** belum ada. Kini guna gambar.
 7. **Sebelum lancar ke URL utama:**
    - tetapkan `ADMIN_EMAILS` (emel staf)
-   - tutup laluan `/api/jemaah`
+   - ~~tutup laluan `/api/jemaah`~~ (siap: pulangkan 410; `ADMIN_EMAILS` sudah berisi)
    - padam rekod ujian "UJIAN SISTEM (padam)"
    - sahkan nombor WhatsApp +60 11 5782 4603
 
