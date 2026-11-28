@@ -427,3 +427,7 @@ select.input{padding-right:36px;text-overflow:ellipsis}
 .senarai-tanda input{width:24px;height:24px;accent-color:var(--hijau);flex:none}
 .senarai-tanda input:checked+span{color:var(--kelabu);text-decoration:line-through}
 .proses-gambar .gb{aspect-ratio:21/9;border-radius:0}
+
+/* Kod OTP */
+.kod-otp{font-size:26px;letter-spacing:.5em;text-align:center}
+#recaptcha-otp{position:fixed;bottom:0;right:0;z-index:50}

@@ -912,8 +912,8 @@ function vMasuk() {
     <img src="logo-juara.png" alt="Juara Travel" style="width:104px">
     <div class="stack" style="gap:6px"><h1 style="font-size:1.8rem">Log masuk jemaah</h1><p class="redup">Untuk lihat tempahan, bayaran, dokumen dan jadual perjalanan anda.</p></div>
     <button class="btn penuh" type="button" data-aksi="masuk-google"${AUTH ? '' : ' disabled'}><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.2c0-.7-.1-1.3-.2-1.9H12v3.6h5.1a4.4 4.4 0 0 1-1.9 2.9v2.4h3.1c1.8-1.7 2.7-4.1 2.7-7z" fill="#fff" stroke="none"/><path d="M12 21c2.6 0 4.7-.9 6.3-2.3l-3.1-2.4c-.9.6-2 .9-3.2.9-2.5 0-4.6-1.7-5.3-3.9H3.5v2.5A9.5 9.5 0 0 0 12 21z" fill="#fff" stroke="none" opacity=".85"/><path d="M6.7 13.3a5.7 5.7 0 0 1 0-3.6V7.2H3.5a9.5 9.5 0 0 0 0 8.6z" fill="#fff" stroke="none" opacity=".7"/><path d="M12 6.8c1.4 0 2.6.5 3.6 1.4l2.7-2.7A9.5 9.5 0 0 0 3.5 7.2l3.2 2.5C7.4 8.5 9.5 6.8 12 6.8z" fill="#fff" stroke="none" opacity=".55"/></svg>Log masuk dengan Google</button>
-    <button class="btn garis penuh" type="button" disabled>Log masuk dengan WhatsApp (akan datang)</button>
-    <p class="kecil redup">Gunakan akaun Google dengan emel yang sama seperti yang didaftarkan semasa tempahan dengan Juara.</p>
+    <a class="btn garis penuh" href="#/masuk-tel">${ic('telefon')}Log masuk dengan nombor telefon</a>
+    <p class="kecil redup">Tiada emel dalam rekod Juara? Log masuk dengan nombor telefon yang anda beri semasa tempahan. Kod 6 digit akan dihantar ke telefon anda.</p>
     <a class="btn garis penuh" href="#/contoh">Lihat contoh paparan jemaah</a>
     <p class="kecil redup">Perlu bantuan tentang tempahan sedia ada? <a href="${wa('Assalamualaikum Juara Travel. Saya ingin semak status tempahan saya.')}" target="_blank" rel="noopener">WhatsApp kami</a></p>
   </div>`;
@@ -1074,6 +1074,7 @@ async function muatSaya(icBaru) {
     const r = await fetch((JT.apiJuara || '').replace(/\/$/, '') + '/saya?ic=' + encodeURIComponent(ic), { headers: { Authorization: 'Bearer ' + t, Accept: 'application/json' } });
     const j = await r.json().catch(() => ({}));
     S.sayaHubungi = (j.data && j.data.hubungi) || [];
+    S.telPetunjuk = (j.data && j.data.telSamar) || []; S.icCuba = ic;
     if (!r.ok) throw new Error(j.ralat || 'Sistem Juara tidak dapat dihubungi. Cuba lagi.');
     S.saya = j.data; store.set(icKunci(), ic);
   } catch (e) { S.sayaRalat = e.message; if (icBaru) S.saya = null; }
@@ -1090,17 +1091,19 @@ const namaPendek = n => { const w = String(n || '').trim().split(/\s+/); return 
 const tajukKes = s => String(s || '').toLowerCase().replace(/\b\p{L}/gu, c => c.toUpperCase());
 
 function vHubung() {
-  const emel = S.user && S.user.email;
+  const emel = S.user && S.user.email, tel = S.user && S.user.phoneNumber;
+  const bolehOtp = !tel && S.telPetunjuk && S.telPetunjuk.length && S.sayaRalat;
   return `
   <div class="stack" style="gap:18px;max-width:560px">
-    <div class="stack" style="gap:6px"><h1 style="font-size:1.8rem">Hubungkan tempahan anda</h1><p class="redup">Log masuk sebagai <b>${esc(emel)}</b>. Masukkan nombor IC jemaah. Kami hanya papar tempahan yang didaftarkan dengan emel ini dalam sistem Juara.</p></div>
+    <div class="stack" style="gap:6px"><h1 style="font-size:1.8rem">Hubungkan tempahan anda</h1><p class="redup">Log masuk sebagai <b>${esc([emel, tel && fTel(tel)].filter(Boolean).join(' · '))}</b>. Masukkan nombor IC jemaah. Kami hanya papar tempahan yang didaftarkan dengan emel atau nombor telefon akaun ini dalam sistem Juara.</p></div>
+    ${bolehOtp ? `<div class="kad pad stack" style="gap:10px;border:2px solid var(--dakwat)"><b>Sahkan dengan nombor telefon</b><span class="kecil">Rekod IC ini berdaftar dengan nombor <b class="num">${esc(S.telPetunjuk.join(' atau '))}</b>. Sahkan nombor itu dengan kod 6 digit dan tempahan anda terus dipaparkan.</span><button class="btn penuh" type="button" data-aksi="sahkan-tel">${ic('telefon')}Hantar kod ke nombor ini</button></div>` : ''}
     <form class="stack" data-borang="hubung" novalidate>
       <label class="medan">No kad pengenalan<input class="input num" name="ic" inputmode="numeric" autocomplete="off" placeholder="000000-00-0000" required></label>
       <p class="kecil" id="ralat-hubung" role="alert" style="color:var(--merah)">${esc(S.sayaRalat)}</p>
       <button class="btn penuh" type="submit"${S.sayaMuat ? ' disabled' : ''}>${S.sayaMuat ? 'Sedang semak…' : 'Cari tempahan saya'}</button>
     </form>
     ${(S.sayaHubungi || []).length ? `<div class="kad pad stack" style="gap:10px"><b>Hubungi untuk kemas kini emel</b>${S.sayaHubungi.map(h => `<div class="baris" style="align-items:center"><span><span class="kecil redup">${esc(h.peranan)}</span><br><b>${esc(h.nama || '-')}</b></span>${h.tel ? `<a class="btn garis kecil" href="https://wa.me/${esc(String(h.tel).split('/')[0].replace(/\D/g, '').replace(/^0/, '60'))}" target="_blank" rel="noopener">${ic('telefon')}${esc(h.tel)}</a>` : ''}</div>`).join('')}</div>` : ''}
-    <div class="nota">${ic('info')}<span>Apps memadankan emel log masuk anda dengan emel dalam rekod tempahan Juara. Jika emel berbeza atau kosong, minta ejen atau cawangan kemas kini emel anda.</span></div>
+    <div class="nota">${ic('info')}<span>Apps memadankan emel atau nombor telefon akaun anda dengan rekod tempahan Juara. Jika kedua-duanya berbeza, minta ejen atau cawangan kemas kini rekod anda.</span></div>
     <a class="btn garis penuh" href="${wa('Assalamualaikum Juara Travel. Saya ingin kemas kini emel dalam rekod tempahan saya untuk apps Juara.')}" target="_blank" rel="noopener">${ic('telefon')}Hubungi Juara</a>
     <a href="#/pakej" style="text-align:center;font-weight:600">Belum tempah? Lihat pakej</a>
   </div>`;
@@ -1180,12 +1183,129 @@ function vAkaun() {
   const ic = store.get(icKunci(), '');
   return `
   <h1>Akaun</h1>
-  <div class="kad jadual-harga" style="max-width:560px"><div><span class="redup">Nama</span><b>${esc(S.user.displayName || '')}</b></div><div><span class="redup">Emel</span><b style="word-break:break-all">${esc(S.user.email || '')}</b></div><div><span class="redup">IC dihubungkan</span><b class="num">${ic ? esc(icSamar(ic)) : 'Belum'}</b></div></div>
+  <div class="kad jadual-harga" style="max-width:560px"><div><span class="redup">Nama</span><b>${esc(S.user.displayName || '')}</b></div><div><span class="redup">Emel</span><b style="word-break:break-all">${esc(S.user.email || '-')}</b></div><div><span class="redup">Telefon</span><b class="num">${S.user.phoneNumber ? esc(fTel(S.user.phoneNumber)) : 'Belum disahkan'}</b></div><div><span class="redup">IC dihubungkan</span><b class="num">${ic ? esc(icSamar(ic)) : 'Belum'}</b></div></div>
   <div class="stack" style="max-width:560px">
     ${AKSES_AKAUN()}
+    ${S.user.phoneNumber ? '' : `<a class="btn garis" href="#/masuk-tel">Sahkan nombor telefon</a>`}
     ${ic ? `<button class="btn garis" type="button" data-aksi="tukar-ic">Tukar IC</button>` : ''}
     <button class="btn garis" type="button" data-aksi="log-keluar">Log keluar</button>
     <a class="kecil" href="#/admin" style="text-align:center">Panel staf: senarai pendaftaran</a>
+  </div>`;
+}
+
+/* ===== Log masuk dengan nombor telefon =====
+   SMS melalui Firebase Phone Auth sekarang. Bila Wabot disambung (server /otp/saluran pulangkan whatsapp: true),
+   kod dihantar melalui WhatsApp secara automatik tanpa ubah apps. */
+const apiUrl = p => (JT.apiJuara || '').replace(/\/$/, '') + p;
+const e164 = t => { let d = String(t || '').replace(/\D/g, ''); if (d.startsWith('0')) d = '6' + d; else if (!d.startsWith('60')) d = '60' + d; return /^601\d{8,9}$/.test(d) ? '+' + d : null; };
+const fTel = t => { const d = '0' + String(t || '').replace(/\D/g, '').slice(2); return d.length > 9 ? d.slice(0, 3) + '-' + d.slice(3, 6) + ' ' + d.slice(6) : t; };
+async function saluranOtp() {
+  if (S.otpWa !== undefined) return S.otpWa;
+  try { const j = await (await fetch(apiUrl('/otp/saluran'))).json(); S.otpWa = !!(j.data && j.data.whatsapp); } catch (e) { S.otpWa = false; }
+  return S.otpWa;
+}
+// reCAPTCHA tidak kelihatan, dalam bekas di luar #app supaya tidak hilang bila paparan dilukis semula
+let PENGESAH = null;
+function pengesahOtp() {
+  if (PENGESAH) return PENGESAH;
+  const lama = document.getElementById('recaptcha-otp'); if (lama) lama.remove();
+  const el = document.createElement('div'); el.id = 'recaptcha-otp'; document.body.appendChild(el);
+  PENGESAH = new firebase.auth.RecaptchaVerifier('recaptcha-otp', { size: 'invisible' });
+  return PENGESAH;
+}
+function mesejOtp(e) {
+  const m = {
+    'auth/invalid-phone-number': 'Nombor telefon tidak sah. Contoh: 012 345 6789',
+    'auth/missing-phone-number': 'Sila isi nombor telefon.',
+    'auth/too-many-requests': 'Terlalu banyak cubaan. Cuba lagi dalam beberapa minit.',
+    'auth/invalid-verification-code': 'Kod salah. Semak semula SMS.',
+    'auth/code-expired': 'Kod sudah tamat tempoh. Minta kod baharu.',
+    'auth/operation-not-allowed': 'Log masuk dengan telefon belum dibuka. Sila log masuk dengan Google.',
+    'auth/quota-exceeded': 'Had SMS hari ini sudah penuh. Cuba lagi esok atau log masuk dengan Google.',
+    'auth/captcha-check-failed': 'Semakan keselamatan gagal. Muat semula halaman dan cuba lagi.',
+    'auth/provider-already-linked': 'Akaun ini sudah ada nombor telefon.'
+  };
+  return m[e.code] || mesejAuth(e);
+}
+async function hantarOtp(telInput) {
+  const tel = e164(telInput);
+  S.otp = { ...(S.otp || {}), langkah: 'tel', telInput, ralat: '' };
+  if (!tel) { S.otp.ralat = 'Nombor telefon tidak sah. Contoh: 012 345 6789'; return render(false); }
+  if (!AUTH) { S.otp.ralat = 'Log masuk belum tersedia.'; return render(false); }
+  S.otp.muat = true; render(false);
+  try {
+    const wa = await saluranOtp();
+    if (wa) {
+      const r = await fetch(apiUrl('/otp/hantar'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tel }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.ralat || 'Kod tidak dapat dihantar. Cuba lagi.');
+      S.otp.hasil = null;
+    } else {
+      // Sudah log masuk dengan Google: sambung nombor ke akaun yang sama
+      S.otp.hasil = S.user && !S.user.phoneNumber ? await S.user.linkWithPhoneNumber(tel, pengesahOtp()) : await AUTH.signInWithPhoneNumber(tel, pengesahOtp());
+    }
+    Object.assign(S.otp, { langkah: 'kod', tel, saluran: wa ? 'whatsapp' : 'sms' });
+  } catch (e) {
+    S.otp.ralat = e.code ? mesejOtp(e) : e.message;
+    if (PENGESAH) { try { PENGESAH.clear(); } catch (x) {} PENGESAH = null; }
+  }
+  S.otp.muat = false; render(false);
+}
+async function sahkanOtp(kod) {
+  const o = S.otp; if (!o) return;
+  kod = String(kod || '').replace(/\D/g, '');
+  if (kod.length !== 6) { o.ralat = 'Masukkan kod 6 digit.'; return render(false); }
+  o.muat = true; o.ralat = ''; render(false);
+  try {
+    if (o.saluran === 'whatsapp') {
+      const h = { 'Content-Type': 'application/json' };
+      if (S.user) h.Authorization = 'Bearer ' + await S.user.getIdToken();
+      const r = await fetch(apiUrl('/otp/sahkan'), { method: 'POST', headers: h, body: JSON.stringify({ tel: o.tel, kod }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.ralat || 'Kod tidak dapat disahkan. Cuba lagi.');
+      if (j.data.token) await AUTH.signInWithCustomToken(j.data.token);
+      else { await AUTH.currentUser.reload(); await AUTH.currentUser.getIdToken(true); }
+    } else {
+      try { await o.hasil.confirm(kod); }
+      catch (e) {
+        // Nombor sudah dipakai akaun lain: log masuk terus ke akaun nombor itu
+        const P = firebase.auth.PhoneAuthProvider, c = (P.credentialFromError && P.credentialFromError(e)) || e.credential;
+        if (e.code === 'auth/credential-already-in-use' && c) await AUTH.signInWithCredential(c); else throw e;
+      }
+      if (AUTH.currentUser) await AUTH.currentUser.getIdToken(true);
+    }
+    const icNo = S.icTunggu;
+    S.otp = null; S.icTunggu = ''; S.telPetunjuk = null; S.user = AUTH.currentUser;
+    toast('Nombor telefon disahkan');
+    location.hash = '#/saya';
+    if (icNo) muatSaya(icNo); else render(false);
+  } catch (e) { o.ralat = e.code ? mesejOtp(e) : e.message; o.muat = false; render(false); }
+}
+function vMasukTel() {
+  const o = S.otp || { langkah: 'tel' };
+  if (S.otpWa === undefined && !S.otpSemak) { S.otpSemak = true; saluranOtp().then(() => render(false)); }
+  const n = (o.saluran || (S.otpWa ? 'whatsapp' : 'sms')) === 'whatsapp' ? 'WhatsApp' : 'SMS';
+  if (o.langkah === 'kod') return `
+  <div class="stack" style="gap:18px;max-width:480px">
+    <div class="stack" style="gap:6px"><h1 style="font-size:1.8rem">Masukkan kod</h1><p class="redup">Kod 6 digit telah dihantar melalui ${n} ke <b class="num">${esc(fTel(o.tel))}</b>.</p></div>
+    <form class="stack" data-borang="otp-kod" novalidate>
+      <label class="medan">Kod pengesahan<input class="input num kod-otp" name="kod" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••" required></label>
+      <p class="kecil" role="alert" style="color:var(--merah)">${esc(o.ralat || '')}</p>
+      <button class="btn penuh" type="submit"${o.muat ? ' disabled' : ''}>${o.muat ? 'Sedang sahkan…' : 'Sahkan'}</button>
+    </form>
+    <button class="btn garis penuh" type="button" data-aksi="otp-ulang">Tukar nombor atau hantar semula</button>
+  </div>`;
+  return `
+  <div class="stack" style="gap:18px;max-width:480px">
+    <div class="stack" style="gap:6px"><h1 style="font-size:1.8rem">${S.user ? 'Sahkan nombor telefon' : 'Log masuk dengan telefon'}</h1><p class="redup">Guna nombor telefon yang anda beri kepada Juara semasa tempahan. Kami hantar kod 6 digit melalui ${n}.</p></div>
+    ${S.telPetunjuk && S.telPetunjuk.length ? `<div class="nota">${ic('info')}<span>Nombor dalam rekod Juara: <b class="num">${esc(S.telPetunjuk.join(' atau '))}</b></span></div>` : ''}
+    <form class="stack" data-borang="otp-tel" novalidate>
+      <label class="medan">Nombor telefon<input class="input num" name="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="012 345 6789" value="${esc(o.telInput || '')}" required></label>
+      <p class="kecil" role="alert" style="color:var(--merah)">${esc(o.ralat || '')}</p>
+      <button class="btn penuh" type="submit"${o.muat ? ' disabled' : ''}>${o.muat ? 'Sedang hantar…' : 'Hantar kod'}</button>
+    </form>
+    <p class="kecil redup">Kod hanya untuk log masuk. Staf Juara tidak akan minta kod ini.</p>
+    ${S.user ? '' : `<a href="#/masuk" style="text-align:center;font-weight:600">Log masuk dengan Google</a>`}
   </div>`;
 }
 
@@ -1446,8 +1566,8 @@ async function muatNaikDok(input) {
     const data = await mampatGambar(f);
     const t = document.querySelector(`[data-vaksin-tarikh="${id}"]`);
     const r = await apiDok('/dokumen/muatnaik', { method: 'POST', body: JSON.stringify({ id, jenis, data, tarikh: t ? t.value : '' }) });
-    if (jenis === 'pasport') S.dokMrz = { id, mrz: r.mrz, amaran: r.amaran };
-    toast(jenis === 'pasport' ? (r.mrz ? 'Pasport dibaca. Sila semak butiran.' : 'Pasport dihantar. Sila isi butiran.') : 'Dokumen dihantar untuk semakan');
+    if (jenis === 'pasport' && !r.diterima) S.dokMrz = { id, mrz: r.mrz, amaran: r.amaran };
+    toast(r.diterima ? 'Pasport sah dan diterima. Tiada tindakan lagi.' : jenis === 'pasport' ? (r.mrz ?'Pasport dibaca. Sila semak butiran.' : 'Pasport dihantar. Sila isi butiran.') : 'Dokumen dihantar untuk semakan');
     S.dok = null; S.dokBuka = id; await muatDok();
   } catch (e) { toast(e.message); render(false); }
 }
@@ -1511,7 +1631,7 @@ const NAV_JEMAAH = [['saya', 'Utama', 'rumah'], ['pakej', 'Umrah', 'cari'], ['la
 // Pautan tambahan di menu atas (desktop) untuk jemaah
 const NAV_JEMAAH_ATAS = [['kursus', 'Kursus'], ['dokumen', 'Dokumen'], ['cawangan', 'Cawangan'], ['bayaran', 'Bayaran'], ['mata', 'Mata Juara']];
 const JEMAAH = new Set(['saya', 'perjalanan', 'bayaran', 'persediaan', 'akaun', 'dokumen']);
-const TAJUK = { '': 'Juara Travel', pakej: 'Pakej umrah', kursus: 'Kursus umrah', cawangan: 'Cawangan', masuk: 'Log masuk', solat: 'Waktu solat', kredit: 'Kredit gambar', admin: 'Pendaftaran', tempah: 'Tempah', bayar: 'Bayaran deposit', mata: 'Mata Juara', lawatan: 'Pelancongan', notifikasi: 'Notifikasi', 'senarai-barang': 'Senarai barang', dokumen: 'Dokumen umrah', saya: 'Utama jemaah', perjalanan: 'Perjalanan', bayaran: 'Bayaran', persediaan: 'Persediaan', akaun: 'Akaun' };
+const TAJUK = { '': 'Juara Travel', pakej: 'Pakej umrah', kursus: 'Kursus umrah', cawangan: 'Cawangan', masuk: 'Log masuk', 'masuk-tel': 'Log masuk telefon', solat: 'Waktu solat', kredit: 'Kredit gambar', admin: 'Pendaftaran', tempah: 'Tempah', bayar: 'Bayaran deposit', mata: 'Mata Juara', lawatan: 'Pelancongan', notifikasi: 'Notifikasi', 'senarai-barang': 'Senarai barang', dokumen: 'Dokumen umrah', saya: 'Utama jemaah', perjalanan: 'Perjalanan', bayaran: 'Bayaran', persediaan: 'Persediaan', akaun: 'Akaun' };
 
 function laluan() {
   const [nama = '', ...args] = location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent);
@@ -1539,7 +1659,7 @@ function render(alih = true) {
   jalur.hidden = !S.demo;
   if (S.demo) jalur.innerHTML = `<span>Paparan contoh: data di bawah bukan data sebenar</span><button type="button" data-aksi="keluar-contoh">Keluar</button>`;
 
-  const V = { notifikasi: vNotifikasi, 'senarai-barang': vSenaraiBarang, lawatan: () => args[0] ? vLawatanButiran(args[0]) : vLawatan(), dokumen: vDokumen, mata: vMata, bayar: vBayar, '': vUtama, pakej: () => args[0] ? vButiran(args[0]) : vPakej(), tempah: () => vTempah(args[0], args[1]), kursus: vKursus, cawangan: vCawangan, solat: vSolat, masuk: vMasuk, kredit: vKredit, admin: vAdmin, saya: vSaya, perjalanan: vPerjalanan, bayaran: vBayaran, persediaan: vPersediaan, akaun: vAkaun };
+  const V = { notifikasi: vNotifikasi, 'senarai-barang': vSenaraiBarang, lawatan: () => args[0] ? vLawatanButiran(args[0]) : vLawatan(), dokumen: vDokumen, mata: vMata, bayar: vBayar, '': vUtama, pakej: () => args[0] ? vButiran(args[0]) : vPakej(), tempah: () => vTempah(args[0], args[1]), kursus: vKursus, cawangan: vCawangan, solat: vSolat, masuk: vMasuk, 'masuk-tel': vMasukTel, kredit: vKredit, admin: vAdmin, saya: vSaya, perjalanan: vPerjalanan, bayaran: vBayaran, persediaan: vPersediaan, akaun: vAkaun };
   $('isi').innerHTML = (V[nama] || vUtama)();
   document.body.classList.toggle('ada-bar', (nama === 'pakej' || nama === 'lawatan') && !!args[0]);
   const p = nama === 'pakej' && args[0] ? cariPakej(args[0]) : nama === 'lawatan' && args[0] ? (t => t && { nama: t.tajuk })(cariLawatan(args[0])) : null;
@@ -1591,6 +1711,8 @@ document.addEventListener('click', e => {
   else if (a === 'muat-semula') { S.ralat = ''; render(false); muat(); }
   else if (a === 'toast') toast(v);
   else if (a === 'masuk-google') masukGoogle();
+  else if (a === 'otp-ulang') { S.otp = { langkah: 'tel', telInput: S.otp && S.otp.telInput }; render(false); }
+  else if (a === 'sahkan-tel') { S.icTunggu = S.icCuba || ''; S.otp = null; location.hash = '#/masuk-tel'; }
   else if (a === 'admin-jenis') { S.adminJenis = v; render(false); }
   else if (a === 'kalendar-kursus') { if (S.kursusSiap && S.kursusSiap.kursus) kalendarKursus(S.kursusSiap.kursus); }
   else if (a === 'muat-csv') muatCsv();
@@ -1648,6 +1770,8 @@ document.addEventListener('submit', e => {
       .catch(err => { $('ralat-mrz').textContent = err.message; $('ralat-mrz').style.color = 'var(--merah)'; btn.disabled = false; btn.textContent = 'Simpan butiran pasport'; });
   }
   else if (f.dataset.borang === 'dok-semula') { e.preventDefault(); statusDok(f.dataset.id, f.dataset.jenis, 'semula', new FormData(f).get('nota')); }
+  else if (f.dataset.borang === 'otp-tel') { e.preventDefault(); hantarOtp(new FormData(f).get('tel')); }
+  else if (f.dataset.borang === 'otp-kod') { e.preventDefault(); sahkanOtp(new FormData(f).get('kod')); }
   else if (f.dataset.borang === 'hubung') {
     e.preventDefault();
     const icNo = String(new FormData(f).get('ic') || '').replace(/\D/g, '');
