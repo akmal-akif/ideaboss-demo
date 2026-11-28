@@ -381,6 +381,8 @@ function aturVideo() {
   PEMERHATI = PEMERHATI || new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) e.target.play().catch(() => {}); else e.target.pause(); }), { threshold: 0.35 });
   vids.forEach(v => PEMERHATI.observe(v));
 }
+// Pilihan bilik sebagai kad harga yang boleh disentuh
+const pilihBilik = (id, bilikAda, sel, bk) => `<div class="bilik-pilih" role="radiogroup" aria-label="Pilih bilik">${bilikAda.map(([k, n, o]) => { const on = !!bk && bk[0] === k; return `<button type="button" role="radio" aria-checked="${on}" class="bilik${on ? ' dipilih' : ''}" data-aksi="pilih-bilik" data-id="${esc(id)}" data-nilai="${k}"><span class="bilik-nama">${n}</span><span class="bilik-kecil">${o} orang sebilik</span><b class="num">${rm(sel.bilik[k])}</b><span class="bilik-kecil">seorang</span></button>`; }).join('')}</div>`;
 const panel = (tajuk, isi, pautan = '', kelas = '') => `<section class="panel ${kelas}">${tajuk ? `<div class="panel-kepala"><h2>${tajuk}</h2>${pautan}</div>` : ''}${isi}</section>`;
 const pilihBulan = f => `<label class="medan">Bulan berlepas<select class="input" data-f="bulan"><option value="">Semua bulan</option>${senaraiBulan().map(b => `<option value="${b}"${f.bulan === b ? ' selected' : ''}>${fBulan(b)}</option>`).join('')}</select></label>`;
 
@@ -583,8 +585,8 @@ function vButiran(id) {
           <div><span>Tempat</span><b class="${sc}">${st}</b></div>
           <div><span>Kod kumpulan</span><b>${esc(sel.kod)}</b></div>
         </div>
-        <div class="kad jadual-harga">${bilikAda.map(([k, n, o]) => `<div><span>${n} (${o} orang sebilik)</span><b class="num">${rm(sel.bilik[k])}</b></div>`).join('')}</div>
-        <span class="kecil redup">Harga seorang. Deposit ${rm(JT.depositSeorang)} seorang untuk simpan tempat.</span>`)}
+        ${pilihBilik(id, bilikAda, sel, bk)}
+        <span class="kecil redup">Harga seorang. Sentuh bilik untuk kira jumlah. Deposit ${rm(JT.depositSeorang)} seorang untuk simpan tempat.</span>`)}
       ${panel('Perjalanan anda', `
         <ol class="laluan">${H.map((x, i) => { const m = media(x.v, x.g, x.t); return `<li class="hentian${m ? '' : ' tanpa-media'}"><span class="titik">${i + 1}</span><div class="hentian-isi">${m ? `<div class="hentian-media">${m}</div>` : ''}<div class="hentian-teks"><b>${esc(x.t)}</b>${x.sub ? `<span class="kecil" style="color:var(--dakwat2)">${esc(x.sub)}</span>` : ''}${x.d ? `<p class="kecil redup">${esc(x.d)}</p>` : ''}${x.ekstra ? `<div class="ekstra">${x.ekstra.map(([v, nm]) => `<figure>${media(v, '', nm, 'r45')}<figcaption>${nm}</figcaption></figure>`).join('')}</div>` : ''}</div></div></li>`; }).join('')}</ol>
         <p class="kecil redup" style="margin:0">Video daripada rakaman jemaah Juara. Senarai ziarah dan jadual harian yang tepat ada dalam itinerari kumpulan anda.</p>`)}
@@ -624,10 +626,8 @@ function vTempah(id, kod) {
       <h1 style="font-size:clamp(1.5rem,3vw,2.2rem)">Tempah tarikh ini</h1>
       <div class="kad ringkasan-tempah">
         <div class="stack" style="gap:2px"><b>${esc(p.nama)}</b><span class="redup">${fTkh(t.d)} hingga ${fTkh(t.p, 1)} · ${esc(t.kod)}</span><span class="kecil ${seatTeks(t.k)[1]}">${seatTeks(t.k)[0]}</span></div>
-        <div class="grid-2">
-          <label class="medan">Bilik<select class="input" name="bilik" data-pilih="bilik" data-id="${esc(id)}">${bilikAda.map(([k, n, o]) => `<option value="${k}"${bk === k ? ' selected' : ''}>${n} (${o} sebilik) · ${rm(t.bilik[k])}</option>`).join('')}</select></label>
-          <label class="medan">Bilangan jemaah${pilihOrang('name="bil" data-pilih="bil"', bil, t.k, ` data-id="${esc(id)}"`)}</label>
-        </div>
+        <div class="stack" style="gap:8px"><span class="label-medan">Pilih bilik</span>${pilihBilik(id, bilikAda, t, bkI)}<input type="hidden" name="bilik" value="${esc(bk)}"></div>
+        <label class="medan">Bilangan jemaah${pilihOrang('name="bil" data-pilih="bil"', bil, t.k, ` data-id="${esc(id)}"`)}</label>
         <div class="jumlah">
           <div class="baris"><span class="redup">${rm(harga)} seorang × ${bil} jemaah${bkI ? ` · ${bkI[2]} orang sebilik` : ''}</span></div>
           <div class="baris"><span>Jumlah anggaran</span><b class="num" style="font-size:22px">${rm(harga * bil)}</b></div>
@@ -986,13 +986,11 @@ function vSolat() {
 function vMasuk() {
   return `
   <div class="panel masuk-bingkai">
-    <img src="logo-juara.png" alt="Juara Travel" class="logo-masuk">
-    <div class="stack" style="gap:6px"><h1 style="font-size:1.8rem">Log masuk jemaah</h1><p class="redup">Untuk lihat tempahan, bayaran, dokumen dan jadual perjalanan anda.</p></div>
+    <div class="masuk-kepala"><img src="logo-juara.png" alt="Juara Travel" class="logo-masuk"><h1>Log masuk jemaah</h1><p class="redup">Lihat tempahan, bayaran, dokumen dan jadual perjalanan anda.</p></div>
     <button class="btn penuh" type="button" data-aksi="masuk-google"${AUTH ? '' : ' disabled'}><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.2c0-.7-.1-1.3-.2-1.9H12v3.6h5.1a4.4 4.4 0 0 1-1.9 2.9v2.4h3.1c1.8-1.7 2.7-4.1 2.7-7z" fill="#fff" stroke="none"/><path d="M12 21c2.6 0 4.7-.9 6.3-2.3l-3.1-2.4c-.9.6-2 .9-3.2.9-2.5 0-4.6-1.7-5.3-3.9H3.5v2.5A9.5 9.5 0 0 0 12 21z" fill="#fff" stroke="none" opacity=".85"/><path d="M6.7 13.3a5.7 5.7 0 0 1 0-3.6V7.2H3.5a9.5 9.5 0 0 0 0 8.6z" fill="#fff" stroke="none" opacity=".7"/><path d="M12 6.8c1.4 0 2.6.5 3.6 1.4l2.7-2.7A9.5 9.5 0 0 0 3.5 7.2l3.2 2.5C7.4 8.5 9.5 6.8 12 6.8z" fill="#fff" stroke="none" opacity=".55"/></svg>Log masuk dengan Google</button>
-    <a class="btn garis penuh" href="#/masuk-tel">${ic('telefon')}Log masuk dengan nombor telefon</a>
-    <p class="kecil redup">Tiada emel dalam rekod Juara? Log masuk dengan nombor telefon yang anda beri semasa tempahan. Kod 6 digit akan dihantar ke telefon anda.</p>
-    <a class="btn garis penuh" href="#/contoh">Lihat contoh paparan jemaah</a>
-    <p class="kecil redup">Perlu bantuan tentang tempahan sedia ada? <a href="${wa('Assalamualaikum Juara Travel. Saya ingin semak status tempahan saya.')}" target="_blank" rel="noopener">WhatsApp kami</a></p>
+    <a class="btn garis penuh" href="#/masuk-tel">${ic('telefon')}Log masuk dengan telefon</a>
+    <div class="nota">${ic('info')}<span>Tiada emel dalam rekod Juara? Guna nombor telefon yang anda beri semasa tempahan. Kod 6 digit akan dihantar ke telefon anda.</span></div>
+    <div class="masuk-kaki"><a href="#/contoh">Lihat contoh paparan</a><a href="${wa('Assalamualaikum Juara Travel. Saya ingin semak status tempahan saya.')}" target="_blank" rel="noopener">Bantuan WhatsApp</a></div>
   </div>`;
 }
 
@@ -1172,7 +1170,7 @@ function vHubung() {
   const bolehOtp = !tel && S.telPetunjuk && S.telPetunjuk.length && S.sayaRalat;
   return `
   <div class="stack" style="gap:18px;max-width:560px">
-    <div class="stack" style="gap:6px"><h1 style="font-size:1.8rem">Hubungkan tempahan anda</h1><p class="redup">Log masuk sebagai <b>${esc([emel, tel && fTel(tel)].filter(Boolean).join(' · '))}</b>. Masukkan nombor IC jemaah. Kami hanya papar tempahan yang didaftarkan dengan emel atau nombor telefon akaun ini dalam sistem Juara.</p></div>
+    <div class="masuk-kepala"><h1>Hubungkan tempahan anda</h1><p class="redup">Log masuk sebagai <b>${esc([emel, tel && fTel(tel)].filter(Boolean).join(' · '))}</b>. Masukkan nombor IC jemaah. Kami hanya papar tempahan yang didaftarkan dengan emel atau nombor telefon akaun ini dalam sistem Juara.</p></div>
     ${bolehOtp ? `<div class="kad pad stack" style="gap:10px;border:2px solid var(--dakwat)"><b>Sahkan dengan nombor telefon</b><span class="kecil">Rekod IC ini berdaftar dengan nombor <b class="num">${esc(S.telPetunjuk.join(' atau '))}</b>. Sahkan nombor itu dengan kod 6 digit dan tempahan anda terus dipaparkan.</span><button class="btn penuh" type="button" data-aksi="sahkan-tel">${ic('telefon')}Hantar kod ke nombor ini</button></div>` : ''}
     <form class="stack" data-borang="hubung" novalidate>
       <label class="medan">No kad pengenalan<input class="input num" name="ic" inputmode="numeric" autocomplete="off" placeholder="000000-00-0000" required></label>
@@ -1364,7 +1362,7 @@ function vMasukTel() {
   const n = (o.saluran || (S.otpWa ? 'whatsapp' : 'sms')) === 'whatsapp' ? 'WhatsApp' : 'SMS';
   if (o.langkah === 'kod') return `
   <div class="panel masuk-bingkai">
-    <div class="stack" style="gap:6px"><h1 style="font-size:1.8rem">Masukkan kod</h1><p class="redup">Kod 6 digit telah dihantar melalui ${n} ke <b class="num">${esc(fTel(o.tel))}</b>.</p></div>
+    <div class="masuk-kepala"><h1>Masukkan kod</h1><p class="redup">Kod 6 digit telah dihantar melalui ${n} ke <b class="num">${esc(fTel(o.tel))}</b>.</p></div>
     <form class="stack" data-borang="otp-kod" novalidate>
       <label class="medan">Kod pengesahan<input class="input num kod-otp" name="kod" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••" required></label>
       <p class="kecil" role="alert" style="color:var(--merah)">${esc(o.ralat || '')}</p>
@@ -1374,7 +1372,7 @@ function vMasukTel() {
   </div>`;
   return `
   <div class="panel masuk-bingkai">
-    <div class="stack" style="gap:6px"><h1 style="font-size:1.8rem">${S.user ? 'Sahkan nombor telefon' : 'Log masuk dengan telefon'}</h1><p class="redup">Guna nombor telefon yang anda beri kepada Juara semasa tempahan. Kami hantar kod 6 digit melalui ${n}.</p></div>
+    <div class="masuk-kepala"><h1>${S.user ? 'Sahkan nombor telefon' : 'Log masuk dengan telefon'}</h1><p class="redup">Guna nombor telefon yang anda beri kepada Juara semasa tempahan. Kami hantar kod 6 digit melalui ${n}.</p></div>
     ${S.telPetunjuk && S.telPetunjuk.length ? `<div class="nota">${ic('info')}<span>Nombor dalam rekod Juara: <b class="num">${esc(S.telPetunjuk.join(' atau '))}</b></span></div>` : ''}
     <form class="stack" data-borang="otp-tel" novalidate>
       <label class="medan">Nombor telefon<input class="input num" name="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="012 345 6789" value="${esc(o.telInput || '')}" required></label>
@@ -1770,6 +1768,12 @@ document.addEventListener('click', e => {
   else if (a === 'cetak') window.print();
   else if (a === 'main-video') mainVideo(+v);
   else if (a === 'pilih-bank') { S.bankPilih = v; render(false); }
+  else if (a === 'pilih-bilik') {
+    // Simpan isian borang tempah supaya tidak hilang bila bilik ditukar
+    const fm = document.querySelector('form[data-borang="tempah"]');
+    if (fm) { const fd = new FormData(fm); S.draf = { nama: fd.get('nama'), tel: fd.get('tel'), emel: fd.get('emel'), nota: fd.get('nota'), ruj: fd.get('ruj') }; }
+    S.bilik[el.dataset.id] = v; render(false);
+  }
   else if (a === 'pilih-bulan') { S.f.bulan = v; S.f.kat = 'Semua'; location.hash = '#/pakej'; }
   else if (a === 'lawatan-negara') { S.lawatanNegara = v; render(false); }
   else if (a === 'lawatan-tarikh') { S.lawatanPilih = v; render(false); }
