@@ -29,7 +29,7 @@ rm -rf public && cp -r ../../ideaboss-demo/umrah-app public && rm -rf public/.gi
 sed -i "s#apiJuara: ''#apiJuara: '/api'#" public/juara-tetapan.js
 npx -y firebase-tools@13 hosting:channel:deploy revamp --project juaratravel-apps --only juaratravel-apps
 ```
-Naikkan juga versi cache dalam `umrah-app/sw.js` (`juara-travel-vNN`, kini v20) setiap kali apps diubah.
+Naikkan juga versi cache dalam `umrah-app/sw.js` (`juara-travel-vNN`, kini v22) setiap kali apps diubah.
 
 **Server:**
 ```
@@ -47,6 +47,7 @@ Fungsi lain: `hantarPeringatan` (setiap 10 minit) dan `bersihDokumen` (setiap ha
   - Peraturan Mata Juara.
   - Kolam gambar pakej (`poolPakej`) dan peta `gambar`.
   - `fotoCawangan`: `pratonton: true` dan `sedia: false`.
+- **`bahasa.js`:** pilihan bahasa BM/EN (butang di bahagian atas, disimpan dalam `jt.bahasa`). Teks apps kekal ditulis dalam BM; dalam mod English, teks dipaparkan diterjemah melalui kamus `EN` selepas skrin dilukis (nombor, tarikh dan harga ditukar ke `{0}`). Teks baharu dalam apps perlu ditambah ke kamus. Nama pakej dari TravelDesk tidak diterjemah. OTP WhatsApp dan SMS ikut bahasa yang dipilih.
 - **`app.css`:** reka bentuk berlapis, dengan peraturan terkini di hujung fail. Fon Poppins, corak songket di `gambar/BR`.
 - **Server `functions/`:**
 
