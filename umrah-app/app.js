@@ -1106,7 +1106,7 @@ function mulaAuth() {
   if (/\.(web\.app|firebaseapp\.com)$/.test(location.hostname) && !location.hostname.includes('--')) cfg.authDomain = location.hostname;
   firebase.initializeApp(cfg);
   AUTH = firebase.auth();
-  AUTH.useDeviceLanguage();
+  AUTH.languageCode = window.JT_BAHASA === 'en' ? 'en' : 'ms'; // SMS OTP ikut bahasa apps
   AUTH.getRedirectResult().catch(e => toast(mesejAuth(e)));
   AUTH.onAuthStateChanged(u => {
     S.user = u; S.authSedia = true;
@@ -1263,7 +1263,7 @@ async function hantarOtp(telInput) {
   try {
     const wa = await saluranOtp();
     if (wa) {
-      const r = await fetch(apiUrl('/otp/hantar'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tel }) });
+      const r = await fetch(apiUrl('/otp/hantar'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tel, bahasa: window.JT_BAHASA }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.ralat || 'Kod tidak dapat dihantar. Cuba lagi.');
       S.otp.hasil = null;
@@ -1824,7 +1824,7 @@ function vSenaraiBarang() {
 }
 
 const NAV_TETAMU = [['', 'Utama', 'rumah'], ['pakej', 'Umrah', 'cari'], ['mata', 'Ganjaran', 'hadiah'], ['lawatan', 'Percutian', 'kapal'], ['masuk', 'Log masuk', 'orang']];
-const NAV_JEMAAH = [['saya', 'Utama', 'rumah'], ['pakej', 'Umrah', 'cari'], ['mata', 'Ganjaran', 'hadiah'], ['notifikasi', 'Peti masuk', 'loceng'], ['akaun', 'Akaun', 'orang']];
+const NAV_JEMAAH = [['saya', 'Utama', 'rumah'], ['pakej', 'Umrah', 'cari'], ['mata', 'Ganjaran', 'hadiah'], ['lawatan', 'Percutian', 'kapal'], ['akaun', 'Akaun', 'orang']]; // Peti masuk melalui loceng di bahagian atas
 // Pautan tambahan di menu atas (desktop) untuk jemaah
 const NAV_JEMAAH_ATAS = [['kursus', 'Kursus'], ['dokumen', 'Dokumen'], ['cawangan', 'Cawangan'], ['bayaran', 'Bayaran'], ['mata', 'Mata Juara']];
 const JEMAAH = new Set(['saya', 'perjalanan', 'bayaran', 'persediaan', 'akaun', 'dokumen', 'profil', 'sejarah', 'resit']);
@@ -1850,7 +1850,7 @@ function render(alih = true) {
   $('atas').innerHTML = `<div class="dalam">
     <a class="logo" href="#/${jemaah ? 'saya' : ''}" aria-label="Juara Travel, utama"><img src="logo-juara.png" alt="Juara Travel"></a>
     <nav aria-label="Menu utama">${nav.filter(([k]) => k !== 'masuk' && k !== 'akaun').map(([k, n]) => `<a href="#/${k}"${kini(k)}>${n}</a>`).join('')}${jemaah ? NAV_JEMAAH_ATAS.map(([k, n]) => `<a href="#/${k}"${kini(k)}>${n}</a>`).join('') : '<a href="#/cawangan"' + kini('cawangan') + '>Cawangan</a><a href="#/mata"' + kini('mata') + '>Mata Juara</a>'}</nav>
-    <span class="kanan">${jemaah ? `<a class="pil loceng" href="#/notifikasi" aria-label="Notifikasi">${ic('loceng')}${(n => n ? `<span class="bilangan">${n}</span>` : '')(senaraiNotis().filter(x => x.tahap === 'merah' || x.tahap === 'amber').length)}</a><a class="pil" href="#/akaun">${ic('orang')}Akaun</a>` : `<a class="pil" href="#/masuk">Log masuk</a>`}</span>
+    <span class="kanan"><button class="pil pil-bahasa" type="button" data-aksi="tukar-bahasa" aria-label="${window.JT_BAHASA === 'en' ? 'Tukar ke Bahasa Melayu' : 'Switch to English'}">${window.JT_BAHASA === 'en' ? 'BM' : 'EN'}</button>${jemaah ? `<a class="pil loceng" href="#/notifikasi" aria-label="Notifikasi">${ic('loceng')}${(n => n ? `<span class="bilangan">${n}</span>` : '')(senaraiNotis().filter(x => x.tahap === 'merah' || x.tahap === 'amber').length)}</a><a class="pil" href="#/akaun">${ic('orang')}Akaun</a>` : `<a class="pil" href="#/masuk">Log masuk</a>`}</span>
   </div>`;
   const bilNotis = jemaah ? senaraiNotis().filter(x => x.tahap === 'merah' || x.tahap === 'amber').length : 0;
   $('bawah').innerHTML = nav.map(([k, n, i]) => k === 'mata' ? `<a href="#/${k}"${kini(k)} class="tengah"><span class="ikon-tengah">${ic(i)}</span>${n}</a>` : `<a href="#/${k}"${kini(k)}><span class="ikon-nav">${ic(i)}${k === 'notifikasi' && bilNotis ? `<span class="bil-nav">${bilNotis}</span>` : ''}</span>${n}</a>`).join('');
@@ -1917,6 +1917,7 @@ document.addEventListener('click', e => {
   else if (a === 'semua-tarikh') { S.semua[el.dataset.id] = true; render(false); }
   else if (a === 'pilih-dari-senarai') { S.pilih[el.dataset.id] = el.dataset.kod; }
   else if (a === 'lokasi') { S.lokasi = v; store.set('lokasi', v); render(false); }
+  else if (a === 'tukar-bahasa') window.tukarBahasa(window.JT_BAHASA === 'en' ? 'ms' : 'en');
   else if (a === 'keluar-contoh') { S.demo = false; store.set('demo', false); location.hash = '#/'; }
   else if (a === 'muat-semula') { S.ralat = ''; render(false); muat(); }
   else if (a === 'toast') toast(v);
