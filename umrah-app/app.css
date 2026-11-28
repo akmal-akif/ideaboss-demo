@@ -756,3 +756,10 @@ a.baris-senarai:hover{background:#FAFAF9;color:var(--dakwat)}
 .butang-resit .btn{padding:0 12px;font-size:15px;white-space:nowrap}
 .kosong-ikon{width:72px;height:72px;background:var(--merah-l);color:var(--merah)}
 .kosong-ikon .i{width:32px;height:32px}
+
+/* Foto premis cawangan: nisbah asal supaya papan tanda kekal kelihatan */
+.cawangan{display:flex;flex-direction:column;overflow:hidden}
+.caw-foto{margin:0;position:relative;background:#F5F5F4;border-bottom:1px solid var(--garis)}
+.caw-foto img{display:block;width:100%;height:auto}
+.caw-foto .tag-hiasan{position:absolute;left:10px;bottom:10px}
+.caw-foto .tag-hiasan{top:auto}

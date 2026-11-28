@@ -12,6 +12,17 @@ const JT = {
   // Deposit untuk setiap jemaah (RM)
   depositSeorang: 100,
 
+  // Foto premis cawangan, dipadankan dengan id cawangan dari API (bukan susunan senarai).
+  // sedia: true hanya selepas Juara sahkan lokasi semasa DAN izin guna foto.
+  // pratonton: true = foto yang belum diluluskan dipapar dengan tanda "Foto semakan" (pratonton dalaman sahaja).
+  // Tukar pratonton kepada false sebelum lancar ke apps awam.
+  fotoCawangan: {
+    pratonton: true,
+    senarai: {
+      '24': { fail: 'gambar/CW/24-bandar-baru-bangi.webp', nama: 'Bandar Baru Bangi', alt: 'Papan tanda Juara Travel di tingkat atas deretan kedai Bandar Baru Bangi', sedia: false, sumber: 'https://www.mudah.my/prime-area-level-1-office-lot-seksyen-9-bandar-baru-bangi-113628109.htm' }
+    }
+  },
+
   // Kulit pakej: setiap pakej dapat satu foto jemaah yang berbeza (bukan staf). Tambah lagi jika pakej bertambah.
   poolPakej: ['JR-melambai', 'JP-02', 'JR-08', 'JP-04', 'JR-nabawi-payung', 'JP-05', 'JR-05', 'JP-18', 'JR-kumpulan-quba', 'JP-03', 'JR-06', 'JP-11', 'JR-tren', 'JP-16', 'JR-07', 'JP-17', 'JR-ziarah-makkah', 'JP-06', 'JR-cerita-poster', 'JP-12', 'JR-madinah-poster', 'JP-19', 'JP-01', 'JP-20', 'JP-07', 'JP-21', 'JP-08', 'JP-13', 'JP-09', 'JP-14', 'JP-10', 'JP-15', 'JP-22', 'JP-23', 'JP-24', 'JP-25', 'JP-26', 'JP-27'],
 
