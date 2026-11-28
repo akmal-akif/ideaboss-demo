@@ -27,7 +27,9 @@
   PERKATAAN.mac = 'Mar'; PERKATAAN.mei = 'May'; PERKATAAN.jun = 'Jun';
   HARI_MS.forEach((h, i) => { PERKATAAN[h.toLowerCase()] = HARI_EN[i]; });
   const kes = (asal, baru) => asal === asal.toUpperCase() && /[A-Z]/.test(asal) ? baru.toUpperCase() : baru;
+  const PENUH = { mac: 'March', mei: 'May', jun: 'June' };
   const nilaiEN = v => v
+    .replace(/^(Mac|Mei|Jun)( \d{4})$/i, (m, b, y) => kes(b, PENUH[b.toLowerCase()]) + y)
     .replace(/\b(Januari|Februari|Mac|April|Mei|Jun|Julai|Ogos|September|Oktober|November|Disember|Jan|Feb|Apr|Ogo|Okt|Dis|Ahd|Isn|Sel|Rab|Kha|Jum|Sab)\b/gi, w => kes(w, PERKATAAN[w.toLowerCase()] || w))
     .replace(/\s?\b(PTG|petang|malam)\b/g, ' pm').replace(/\s?\btengah hari\b/g, ' pm').replace(/\s?\b(PG|pagi)\b/g, ' am')
     .replace(/(\d)\s+(am|pm)\b/g, '$1 $2');
@@ -348,6 +350,96 @@
     'Semakan ini sudah ditutup. Log masuk dalam apps untuk lihat tempahan anda.': 'This lookup has been closed. Log in to the app to view your bookings.',
     'Tempahan dengan IC ini ada, tetapi akaun anda belum disahkan dengan nombor telefon dalam rekod Juara.': 'A booking exists for this IC, but your account has not been verified with the phone number in Juara’s records.',
     'Tempahan dengan IC ini ada, tetapi emel atau telefon dalam rekod Juara tidak sama dengan akaun yang anda guna. Hubungi ejen atau cawangan anda untuk kemas kini, kemudian cuba lagi.': 'A booking exists for this IC, but the email or phone number in Juara’s records does not match the account you are using. Please contact your agent or branch to update it, then try again.',
+    // Status tempahan dan skrin jemaah (keadaan sebenar selepas log masuk)
+    'Tempahan dalam proses': 'Bookings in progress', 'Dalam proses': 'In progress', 'Disemak staf': 'Under staff review', 'Disahkan': 'Confirmed',
+    'Disahkan (dalam TravelDesk)': 'Confirmed (in TravelDesk)', 'Sedang diproses': 'Processing', 'Status tempahan': 'Booking status',
+    'Staf Juara akan hubungi anda untuk sahkan tempat. Selepas disahkan, baki dan jadual akan muncul di sini.': 'Juara staff will contact you to confirm your seat. Once confirmed, your balance and schedule will appear here.',
+    'Staf Juara akan hubungi anda dalam {0} hari bekerja untuk sahkan tempat dan senarai dokumen.': 'Juara staff will contact you within {0} working day to confirm your seat and the list of documents required.',
+    'Status tempahan boleh disemak di Utama.': 'You can check your booking status on the Home screen.',
+    'Tempahan ini dah ada dalam sistem Juara. Hubungkan IC anda untuk lihat baki dan jadual.': 'This booking is already in the Juara system. Link your IC to view your balance and schedule.',
+    'Untuk padankan tempahan tanpa emel': 'To match bookings without an email', 'Utama jemaah': 'Pilgrim home', 'Tempahan': 'Bookings',
+    'Cari tempahan saya': 'Find my booking', 'Belum dihubungkan': 'Not linked', 'Belum dibayar': 'Unpaid', 'Belum lunas': 'Outstanding',
+    'Lihat bayaran': 'View payments', 'Bayar baki {0}': 'Pay balance {0}', 'Bayaran dan resit': 'Payments and receipts', 'Bayaran deposit': 'Deposit payment',
+    'Tarikh akhir bayaran sudah lepas. Sila jelaskan segera.': 'The payment deadline has passed. Please settle the balance as soon as possible.',
+    'Tarikh belum ditetapkan': 'Date not set yet', 'Perjalanan terakhir': 'Most recent trip', 'Jadual hari ini': 'Today’s schedule', 'Jadual hari pertama': 'Day one schedule',
+    'Kulit pakej yang ditempah': 'Cover image of the booked package', 'Seorang, bilik {0}': 'Per person, {0} room',
+    'Hubungkan tempahan anda di Utama supaya mata dikira daripada bayaran anda.': 'Link your booking on the Home screen so that points are calculated from your payments.',
+    'Hubungkan tempahan anda di Utama supaya peringatan bayaran dan perjalanan muncul di sini.': 'Link your booking on the Home screen so that payment and travel reminders appear here.',
+    'Peringatan bayaran, persediaan dan hari berlepas akan dipaparkan di sini.': 'Reminders for payments, preparation and departure day will be displayed here.',
+    'Peringatan bayaran, persediaan dan hari berlepas akan muncul di sini.': 'Reminders for payments, preparation and departure day will appear here.',
+    'Log masuk untuk lihat notifikasi': 'Log in to view notifications', 'Log masuk untuk hantar dokumen': 'Log in to submit documents',
+    'Mata Juara dan kod rujukan': 'Juara Points and referral code', 'Mata akan direkod selepas umrah pertama anda bersama Juara.': 'Points will be recorded after your first umrah with Juara.',
+    'Bernilai {0} untuk pakej seterusnya': 'Worth {0} towards your next package', '{0} mata selepas umrah akan datang': '{0} points after your upcoming umrah',
+    'atau {0} rujukan': 'or {0} referrals', 'Kod rujukan:': 'Referral code:',
+    // Dokumen
+    'Dokumen jemaah': 'Pilgrim documents', 'Dokumen umrah (pasport, gambar, vaksin)': 'Umrah documents (passport, photo, vaccination)',
+    'Imbas pasport, gambar dan sijil vaksin terus dari telefon. Tak perlu ke cawangan.': 'Scan your passport, photo and vaccination certificate directly from your phone. There is no need to visit a branch.',
+    'Imbas pasport': 'Scan passport', 'Ambil gambar': 'Take photo', 'Muat naik sijil': 'Upload certificate', 'Isi butiran pasport': 'Enter passport details',
+    'Semak butiran pasport': 'Check passport details', 'Butiran pasport disimpan': 'Passport details saved', 'Amaran pasport': 'Passport warning',
+    'Pasport': 'Passport', 'Pasport dibaca. Sila semak butiran.': 'Passport read. Please check the details.', 'Pasport dihantar. Sila isi butiran.': 'Passport submitted. Please enter the details.',
+    'Pasport sah dan diterima. Tiada tindakan lagi.': 'Passport valid and accepted. No further action is needed.',
+    'Dibaca dari kod di bawah halaman pasport. Pastikan betul.': 'Read from the code at the bottom of the passport page. Please make sure it is correct.',
+    'Disimpan. Sila perhatikan amaran pasport.': 'Saved. Please take note of the passport warning.', 'Dokumen dihantar untuk semakan': 'Document submitted for review',
+    'Dokumen diterima': 'Document accepted', 'Jemaah diminta hantar semula': 'Pilgrim asked to resubmit', 'Perlu disemak': 'Needs review', 'Tapis dokumen': 'Filter documents',
+    'Halaman bergambar. Letak rata, tiada silau, nampak keempat-empat bucu.': 'Photo page. Lay it flat, without glare, with all four corners visible.',
+    'Latar putih, muka penuh ke depan, tanpa cermin mata gelap.': 'White background, face fully forward, without dark glasses.',
+    'Latar belakang tidak putih. Sila ambil semula di dinding putih.': 'The background is not white. Please retake the photo against a white wall.',
+    'Sijil ACYW, diambil sekurang-kurangnya {0} hari sebelum berlepas.': 'ACYW certificate, taken at least {0} days before departure.',
+    'Kod pasport tidak dapat dibaca. Sila isi sendiri seperti dalam pasport.': 'The passport code could not be read. Please enter the details as shown in the passport.',
+    'Sebahagian butiran mungkin tidak tepat. Sila semak dengan pasport.': 'Some details may be inaccurate. Please check them against the passport.',
+    'Ahli keluarga baru': 'New family member', 'Maklumat jemaah': 'Pilgrim details', 'Nama suami atau mahram': 'Name of husband or mahram',
+    'Lelaki': 'Male', 'Wanita': 'Female', 'Bapa': 'Father', 'Ibu': 'Mother', 'Anak': 'Child', 'Adik-beradik': 'Sibling', 'Suami': 'Husband', 'Isteri': 'Wife',
+    'Datuk': 'Grandfather', 'Nenek': 'Grandmother', 'Saudara': 'Relative', 'Lain-lain': 'Others', 'Buka dokumen': 'Open document',
+    // Pakej, carian dan tempahan
+    'Dalam bajet anda, tarikh terdekat ialah pada {0}.': 'Within your budget, the nearest date is {0}.',
+    'Pada {0}, pakej bermula dari {1} seorang ({2} tarikh).': 'In {0}, packages start from {1} per person ({2} dates).',
+    'Pakej paling murah sekarang dari {0} seorang.': 'The lowest package price is currently {0} per person.',
+    'Harga dan seat terus dari sistem tempahan Juara. Dikemas kini {0}.': 'Prices and seats come directly from the Juara booking system. Updated {0}.',
+    'Hanya tarikh yang muat {0} orang': n => `Only dates with seats for ${n[0]} ${bil(n[0]) === 1 ? 'person' : 'people'}`,
+    'Muat {0} orang': n => `Fits ${n[0]} ${bil(n[0]) === 1 ? 'person' : 'people'}`, 'untuk {0} orang': n => `for ${n[0]} ${bil(n[0]) === 1 ? 'person' : 'people'}`,
+    'Tiada tarikh pada {0}.': 'No dates in {0}.', 'Tiada pakej': 'No packages', 'Tiada pakej {0}': 'No {0} packages', 'Pakej lain pada {0}': 'Other packages in {0}',
+    'Lihat bulan lain': 'View other months', 'Lihat bulan lain bawah {0}': 'View other months under {0}', 'Lihat semua harga': 'View all prices',
+    'Lihat pakej {0}': 'View {0} packages', 'Tarikh paling awal': 'Earliest date', 'Tempat kurang daripada {0}': 'Fewer than {0} seats', '{0} kumpulan tersedia': j('group available', 'groups available'),
+    'Keluarga boleh dibahagi ke kumpulan sebelah': 'Your family can be split across adjoining groups',
+    'Pakej ini tiada lagi': 'This package is no longer available', 'Pakej ini tiada tarikh akan datang': 'This package has no upcoming dates',
+    'Pilih semula tarikh dari senarai pakej.': 'Please choose a date again from the package list.', 'Tarikh tidak dijumpai': 'Date not found',
+    'Tarikh mungkin sudah penuh atau tamat. Lihat pakej lain.': 'The date may be full or no longer available. Please view other packages.',
+    'Mungkin tarikh sudah penuh atau tamat. Lihat destinasi lain.': 'The date may be full or no longer available. Please view other destinations.',
+    'Tidak dapat memuat pakej': 'Unable to load packages', 'Tempah melalui WhatsApp': 'Book via WhatsApp', 'Mula dengan maklumat anda': 'Start with your details',
+    '1 malam di Taif': '1 night in Taif', 'setiap hari': 'daily', 'Laluan ke {0}': 'Route to {0}', 'Membawa anda ke {0}…': 'Taking you to {0}…',
+    'Bilik: {0} · {1} seorang': 'Room: {0} · {1} per person', 'Bilangan: {0} orang': n => `Travellers: ${n[0]}`, 'Pakej: {0}': 'Package: {0}',
+    'Berlepas: {0} ({1})': 'Departure: {0} ({1})', 'Berlepas: {0}, {1} ({2})': 'Departure: {0}, {1} ({2})', 'Telefon: {0}': 'Phone: {0}', 'Nota: {0}': 'Notes: {0}',
+    'No resit: {0}': 'Receipt no.: {0}', 'Resit akan dihantar ke {0}': 'The receipt will be sent to {0}', 'Salinan resit akan dihantar ke': 'A copy of the receipt will be sent to',
+    'Resit mungkin milik akaun lain.': 'The receipt may belong to another account.', 'Resit tidak dijumpai': 'Receipt not found',
+    'Hantar resit ke Juara': 'Send receipt to Juara', 'Simpan ke kalendar': 'Save to calendar', 'Buka peta': 'Open map', 'Pendaftaran diterima': 'Registration received',
+    'Kursus umrah sesi {0} dihadiri': 'Umrah course session {0} attended', '{0} sesi akan datang': j('upcoming session', 'upcoming sessions'),
+    '{0} sesi di {1} negeri': n => `${n[0]} sessions in ${n[1]} states`, 'Minta dihubungi untuk sesi terdekat': 'Request a call for the nearest session',
+    'Jadual kursus': 'Course schedule', 'Kursus / Pakej': 'Course / Package', 'Ibu pejabat': 'Head office', 'cawangan Juara di seluruh Malaysia.': 'Juara branches throughout Malaysia.',
+    // Bayaran ujian
+    'Pilih bank': 'Choose bank', 'Kod QR contoh': 'Sample QR code', 'Kod QR tidak dapat dipaparkan.': 'The QR code could not be displayed.',
+    'Saya dah imbas dan bayar (ujian)': 'I have scanned and paid (test)', 'Bayar {0} dengan {1} (ujian)': 'Pay {0} with {1} (test)',
+    'Mod ujian: dalam mod sebenar, anda log masuk ke perbankan internet {0} dan sahkan bayaran {1} kepada Juara Travel & Tours Sdn Bhd.': 'Test mode: in live mode, you would log in to {0} internet banking and confirm a payment of {1} to Juara Travel & Tours Sdn Bhd.',
+    'mod ujian, tiada wang sebenar': 'test mode, no actual payment', 'baki': 'balance', 'berlepas': 'departs',
+    // Log masuk dan ralat borang
+    'Log masuk telefon': 'Phone login', 'Kod {0} digit telah dihantar melalui {1} ke': 'A {0}-digit code has been sent via {1} to', 'Hantar kod ke nombor ini': 'Send code to this number',
+    'Akaun ini sudah ada nombor telefon.': 'This account already has a phone number.', 'Alamat ini belum dibenarkan untuk log masuk.': 'This address is not yet authorised for login.',
+    'Had SMS hari ini sudah penuh. Cuba lagi esok atau log masuk dengan Google.': 'Today’s SMS limit has been reached. Please try again tomorrow or log in with Google.',
+    'Log masuk dengan telefon belum dibuka. Sila log masuk dengan Google.': 'Phone login is not available yet. Please log in with Google.',
+    'Log masuk dibatalkan.': 'Login cancelled.', 'Log masuk gagal. Cuba lagi.': 'Login failed. Please try again.', 'Kod salah. Semak semula SMS.': 'Incorrect code. Please check the SMS again.',
+    'Log masuk dengan Google untuk semak status tempahan ini kemudian.': 'Log in with Google to check the status of this booking later.',
+    'Semakan keselamatan gagal. Muat semula halaman dan cuba lagi.': 'The security check failed. Please reload the page and try again.',
+    'Terlalu banyak cubaan. Cuba lagi dalam beberapa minit.': 'Too many attempts. Please try again in a few minutes.', 'Tiada internet. Cuba lagi.': 'No internet connection. Please try again.',
+    'Sila isi nama penuh.': 'Please enter your full name.', 'Sila isi nama penuh seperti dalam pasport.': 'Please enter the full name as shown in the passport.',
+    'Sila isi nombor telefon.': 'Please enter a phone number.', 'Sila isi nombor telefon yang sah.': 'Please enter a valid phone number.',
+    'Sila pilih anggaran bila mahu pergi umrah.': 'Please choose when you plan to perform umrah.', 'Sila pilih sesi kursus, atau "Tiada sesi yang sesuai".': 'Please choose a course session, or "No suitable session".',
+    'Tiada akses': 'Access denied', 'Sedang hantar…': 'Sending…', 'Sedang memproses…': 'Processing…', 'Sedang sahkan…': 'Verifying…', 'Sedang semak…': 'Checking…',
+    'Pilih': 'Choose', 'Sahkan': 'Verify', 'Batal': 'Cancel', 'Tutup': 'Close', 'Buka': 'Open', 'Buka senarai': 'Open list', 'Baru': 'New', 'Baki': 'Balance',
+    'Maklumat': 'Details', 'Jemaah Juara di Jabal Uhud': 'Juara pilgrims at Mount Uhud', 'Tak muat': 'Does not fit', 'tak muat': 'does not fit',
+    'Kumpulan ini berbaki {0} tempat sahaja. Pilih tarikh lain untuk {1} orang.': n => `This group has only ${n[0]} ${bil(n[0]) === 1 ? 'seat' : 'seats'} left. Please choose another date for ${n[1]} ${bil(n[1]) === 1 ? 'person' : 'people'}.`,
+    'Tiada tarikh pada {0} yang muat {1} orang.': n => `No dates in ${n[0]} with seats for ${n[1]} ${bil(n[1]) === 1 ? 'person' : 'people'}.`,
+    '{0}, bulan lain': '{0}, other months', ', tak muat': ', does not fit', ', tak muat {0}': ', does not fit {0}', 'Bawah': 'Under',
+    'Deposit UJIAN {0}': 'TEST deposit {0}', 'resit {0}': 'receipt {0}', 'Ibu pejabat ·': 'Head office ·',
+    'Kod {0} digit telah dihantar melalui WhatsApp ke': 'A {0}-digit code has been sent via WhatsApp to', 'Kod {0} digit telah dihantar melalui SMS ke': 'A {0}-digit code has been sent via SMS to',
     // Bahasa
     'Bahasa: English': 'Language: English', 'Tukar ke Bahasa Melayu': 'Switch to Bahasa Melayu'
   };
@@ -358,6 +450,8 @@
     [/^Berkumpul di kaunter Juara\. Penerbangan (.+) \(([A-Z]{3}) to ([A-Z]{3})\)\.$/, 'Assemble at the Juara counter. Flight: $1 ($2 to $3).'],
     [/^Berkumpul di kaunter Juara\. Penerbangan ([^()]+)\.$/, 'Assemble at the Juara counter. Flight: $1.'],
     [/^Penerbangan ([A-Z0-9]{2,3})$/, 'Flight: $1'],
+    [/^Bayar (RM[\d,.]+) dengan (.+) \(ujian\)$/, 'Pay $1 with $2 (test)'],
+    [/^Mod ujian: dalam mod sebenar, anda log masuk ke perbankan internet (.+) dan sahkan bayaran (RM[\d,.]+) kepada Juara Travel & Tours Sdn Bhd\.$/, 'Test mode: in live mode, you would log in to $1 internet banking and confirm a payment of $2 to Juara Travel & Tours Sdn Bhd.'],
     [/(\d) m ke Masjidil Haram\b/g, '$1 m to Masjidil Haram'], [/(\d) m ke Masjid Nabawi\b/g, '$1 m to Masjid Nabawi'], [/(\d) m ke Haram\b/g, '$1 m to the Haram']
   ];
 
@@ -387,13 +481,16 @@
   }
   window.terjemahEN = terjemah;
 
+  // Terjemahan ikut konteks: perkataan sama, maksud berbeza bergantung pada bahagian skrin
+  const KONTEKS = [['.langkah-h', { 'Diterima': 'Received' }]];
   const ATRIBUT = ['placeholder', 'aria-label', 'title', 'alt'];
   const asal = new WeakMap();
   function teksNod(n) {
     const v = n.nodeValue; if (!v || !/[A-Za-z]/.test(v)) return;
     if (asal.get(n) === v) return;
     const m = v.match(/^(\s*)([\s\S]*?)(\s*)$/), dalam = m[2].replace(/\s+/g, ' ');
-    const h = terjemah(dalam);
+    const p = n.parentElement, kk = p && KONTEKS.find(([sel, k]) => k[dalam] && p.closest(sel));
+    const h = kk ? kk[1][dalam] : terjemah(dalam);
     if (h !== dalam) { const baru = m[1] + h + m[3]; n.nodeValue = baru; asal.set(n, baru); } else asal.set(n, v);
   }
   function elemen(el) {
