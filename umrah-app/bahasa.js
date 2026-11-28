@@ -222,6 +222,12 @@
     'Percutian dalam dan luar negara bersama Juara. Tarikh, harga dan tempat kosong terus dari sistem tempahan.': 'Domestic and international holidays with Juara. Dates, prices and seat availability come directly from the booking system.',
     'Semua pelancongan': 'All tours', 'Itinerari penuh (PDF)': 'Full itinerary (PDF)', 'Aktiviti harian, hotel dan makanan': 'Daily activities, hotels and meals',
     'Tempahan dibuat di laman tempahan rasmi Juara.': 'Bookings are made on the official Juara booking site.', 'Pelancongan': 'Tours',
+    'Destinasi': 'Destination', 'Semua destinasi': 'All destinations', '{0} destinasi': j('destination', 'destinations'),
+    '{0} tarikh ada tempat': j('date available', 'dates available'), 'Terdekat {0}': 'Next departure {0}',
+    'Dewasa ({0} tahun ke atas)': 'Adult ({0} years and above)', 'Kanak-kanak, dengan katil': 'Child, with bed', 'Kanak-kanak, tanpa katil': 'Child, without bed',
+    'Bilik seorang (single)': 'Single room', 'Bayi (bawah {0} tahun)': 'Infant (under {0} years)',
+    'Deposit {0} seorang untuk simpan tempat.': 'A deposit of {0} per person secures your seat.',
+    'Seorang dewasa, {0}': 'Per adult, {0}', 'Dewasa, {0}': 'Adult, {0}',
     // Paparan jemaah
     'Paparan contoh: pakej dan tarikh sebenar dari sistem Juara. Nama dan bayaran rekaan.': 'Sample view: packages and dates are real data from the Juara system. Names and payments are fictitious.',
     'Assalamualaikum,': 'Assalamualaikum,', 'Baki bayaran': 'Balance due', 'Bayar': 'Pay', '{0} hari': j('day', 'days'), 'Jadual': 'Schedule', 'Guna': 'Use',
@@ -351,6 +357,7 @@
     [/\b([A-Z]{3}) ke ([A-Z]{3})\b/g, '$1 to $2'],
     [/^Berkumpul di kaunter Juara\. Penerbangan (.+) \(([A-Z]{3}) to ([A-Z]{3})\)\.$/, 'Assemble at the Juara counter. Flight: $1 ($2 to $3).'],
     [/^Berkumpul di kaunter Juara\. Penerbangan ([^()]+)\.$/, 'Assemble at the Juara counter. Flight: $1.'],
+    [/^Penerbangan ([A-Z0-9]{2,3})$/, 'Flight: $1'],
     [/(\d) m ke Masjidil Haram\b/g, '$1 m to Masjidil Haram'], [/(\d) m ke Masjid Nabawi\b/g, '$1 m to Masjid Nabawi'], [/(\d) m ke Haram\b/g, '$1 m to the Haram']
   ];
 
