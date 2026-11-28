@@ -260,7 +260,7 @@ function kadSolat() {
 }
 const rangka = (n, h) => Array.from({ length: n }, () => `<div class="rangka" style="height:${h}px"></div>`).join('');
 function kosong(kod, label, tajuk, teks, butang) {
-  return `<div class="kad kosong">${gb(kod, label, '')}<h2>${tajuk}</h2><p class="redup" style="max-width:420px">${teks}</p>${butang || ''}</div>`;
+  return `<div class="kad kosong"><span class="kr-ikon kosong-ikon">${ic(({ 'IL-07': 'kalendar', 'IL-08': 'info', 'IL-09': 'info', 'IL-14': 'fail' })[kod] || 'info')}</span><h2>${tajuk}</h2><p class="redup" style="max-width:420px">${teks}</p>${butang || ''}</div>`;
 }
 
 /* Akses pantas (ikon besar, mesra warga emas) */
@@ -1345,13 +1345,27 @@ const aksiBulat = senarai => `<nav class="aksi-bulat" aria-label="Akses pantas">
 
 /* Paparan contoh: skrin sebenar dengan data contoh (bukan reka berasingan) */
 let DEMO_AKTIF = false;
+// Pilih satu tarikh sebenar (50 hingga 160 hari lagi, ada tempat) untuk paparan contoh
+function sediakanDemo() {
+  if (!S.data || sediakanDemo.siap) return;
+  const h = hariIni(), dari = tambahHari(h, 50), hingga = tambahHari(h, 160);
+  const calon = pakejAktif().flatMap(p => p.tarikh.map(t => ({ p, t }))).filter(x => x.t.d >= dari && x.t.d <= hingga && x.t.k > 0 && x.t.makkah).sort((a, b) => a.t.d.localeCompare(b.t.d));
+  const x = calon.find(c => /taif|badar/i.test(c.p.nama)) || calon[0];
+  if (!x) return;
+  const harga = (x.t.bilik && x.t.bilik.quad) || x.t.harga;
+  Object.assign(CONTOH, { pakej: x.p.nama, berlepas: x.t.d, pulang: x.t.p, harga, dibayar: Math.round(harga * 0.4 / 100) * 100, akhirBayar: tambahHari(x.t.d, -45), kod: x.t.kod, pakejId: x.p.id });
+  if (x.t.madinah && CONTOH.hari[0] && CONTOH.hari[0].akt[2]) CONTOH.hari[0].akt[2][3] = x.t.madinah.nama + ' atau setaraf';
+  sediakanDemo.siap = true;
+}
+const demoApps = () => [{ id: 'contoh-resit', masa: new Date(Date.now() - 21 * 864e5).toISOString(), pakej: CONTOH.pakej, tarikh: CONTOH.berlepas, kod: CONTOH.kod || '', bilik: 'quad', bil: 1, jumlah: CONTOH.harga, deposit: 100, resit: 'JT261107-K4M2Q', kaedah: 'FPX · Maybank2u', nama: 'Aminah binti Yusof', status: 'disahkan' }];
 const DEMO_USER = { uid: 'contoh', displayName: 'Aminah binti Yusof', email: '', phoneNumber: '+60123456789' };
 const demoSaya = () => [{ nama: 'AMINAH BINTI YUSOF', pakej: CONTOH.pakej, berlepas: CONTOH.berlepas, pulang: CONTOH.pulang, bilik: 'Q12', bayaran: { harga: CONTOH.harga, upgrade: 0, tambahan: 0, diskaun: 0, jumlah: CONTOH.harga, dibayar: CONTOH.dibayar, baki: CONTOH.harga - CONTOH.dibayar } }];
 function denganDemo(fn) {
   if (DEMO_AKTIF) return fn();
   DEMO_AKTIF = true;
   const lama = [S.saya, S.user, S.tempahanApps, S.authSedia];
-  Object.assign(S, { saya: demoSaya(), user: DEMO_USER, tempahanApps: [], authSedia: true });
+  sediakanDemo();
+  Object.assign(S, { saya: demoSaya(), user: DEMO_USER, tempahanApps: demoApps(), authSedia: true });
   try { return fn(); } finally { [S.saya, S.user, S.tempahanApps, S.authSedia] = lama; DEMO_AKTIF = false; }
 }
 /* Tempahan dari apps yang belum masuk sistem Juara (TravelDesk) */
@@ -1387,11 +1401,14 @@ function vSaya() {
   if (S.demo && !DEMO_AKTIF) return denganDemo(vSaya);
   if (!S.authSedia || (S.sayaMuat && !S.saya)) return rangka(1, 150) + rangka(1, 200) + rangka(1, 160);
   if (S.tempahanApps == null) muatTempahanApps();
-  const r = tempahanUtama(), b = r && r.bayaran, mata = S.demo ? { mata: 1840 } : S.saya ? kiraMata(S.saya, 0) : null;
+  // Tiada rekod TravelDesk lagi: guna tempahan apps terkini (baki = jumlah anggaran tolak deposit)
+  const app = !(S.saya && S.saya.length) && (S.tempahanApps || []).filter(t => t.status !== 'batal' && t.jumlah && t.tarikh >= hariIni()).sort((p, q) => p.tarikh.localeCompare(q.tarikh))[0];
+  const r = tempahanUtama() || (app && { pakej: app.pakej, berlepas: app.tarikh, bayaran: { baki: Math.max(0, app.jumlah - (app.deposit || 0)) }, anggaran: true });
+  const b = r && r.bayaran, mata = S.demo ? { mata: 1840 } : S.saya ? kiraMata(S.saya, 0) : null;
   const dahLepas = r && r.berlepas && r.berlepas < hariIni();
   const notis = senaraiNotis();
   const stat = [
-    ['bayaran', 'Baki bayaran', b ? rm(b.baki) : '-', b && b.baki > 0 ? 'Bayar' : 'Lihat'],
+    [r && r.anggaran ? 'sejarah' : 'bayaran', r && r.anggaran ? 'Baki anggaran' : 'Baki bayaran', b ? rm(b.baki) : '-', b && b.baki > 0 ? 'Bayar' : 'Lihat'],
     ['perjalanan', 'Berlepas', r && r.berlepas && !dahLepas ? `${hariLagi(r.berlepas)} hari` : '-', 'Jadual'],
     ['mata', 'Mata Juara', mata ? ringkasNombor(mata.mata) : '0', 'Guna']
   ];
@@ -1508,6 +1525,7 @@ function vSejarah() {
   ${dep.length && S.user && S.user.email ? `<button class="btn butang-terapung" type="button" data-aksi="emel-resit" data-nilai="">${ic('emel')}Hantar ke emel</button>` : ''}`;
 }
 function vResitBayaran(id) {
+  if (S.demo && !DEMO_AKTIF) return denganDemo(() => vResitBayaran(id));
   if (!S.user) return rangka(1, 300);
   if (S.tempahanApps == null) { muatTempahanApps(); return rangka(1, 420); }
   const t = (S.tempahanApps || []).find(x => x.id === id);
@@ -1768,7 +1786,9 @@ const tambahHari = (d, n) => { const x = new Date(d + 'T00:00:00Z'); x.setUTCDat
 // Bina senarai notifikasi daripada data tempahan sebenar (atau contoh)
 function senaraiNotis() {
   const out = [], akhirHari = (JT.bayaran && JT.bayaran.akhirHari) || 45;
-  const tempahan = S.demo ? [{ pakej: CONTOH.pakej, berlepas: CONTOH.berlepas, bayaran: { baki: CONTOH.harga - CONTOH.dibayar, dibayar: CONTOH.dibayar, jumlah: CONTOH.harga } }] : (S.saya || []);
+  const tempahan = S.demo ? [{ pakej: CONTOH.pakej, berlepas: CONTOH.berlepas, bayaran: { baki: CONTOH.harga - CONTOH.dibayar, dibayar: CONTOH.dibayar, jumlah: CONTOH.harga } }]
+    : S.saya && S.saya.length ? S.saya
+    : (S.tempahanApps || []).filter(t => t.status !== 'batal' && t.tarikh).map(t => ({ pakej: t.pakej, berlepas: t.tarikh, bayaran: { baki: Math.max(0, (t.jumlah || 0) - (t.deposit || 0)) } }));
   for (const t of tempahan) {
     if (!t.berlepas) continue;
     const h = hariKe(t.berlepas), akhir = tambahHari(t.berlepas, -akhirHari);
@@ -1814,6 +1834,7 @@ function laluan() {
 let laluanLepas = null;
 function render(alih = true) {
   let { nama, args } = laluan();
+  if (S.demo) sediakanDemo();
   if (nama === 'contoh') { S.demo = true; store.set('demo', true); location.replace('#/saya'); return; }
   if (JEMAAH.has(nama) && !S.demo && !S.user && S.authSedia) { location.replace('#/masuk'); return; }
   if (S.user && (nama === '' || nama === 'masuk')) { location.replace('#/saya'); return; }
@@ -1831,7 +1852,7 @@ function render(alih = true) {
   $('bawah').innerHTML = nav.map(([k, n, i]) => k === 'mata' ? `<a href="#/${k}"${kini(k)} class="tengah"><span class="ikon-tengah">${ic(i)}</span>${n}</a>` : `<a href="#/${k}"${kini(k)}><span class="ikon-nav">${ic(i)}${k === 'notifikasi' && bilNotis ? `<span class="bil-nav">${bilNotis}</span>` : ''}</span>${n}</a>`).join('');
   const jalur = $('contoh');
   jalur.hidden = !S.demo;
-  if (S.demo) jalur.innerHTML = `<span>Paparan contoh: data di bawah bukan data sebenar</span><button type="button" data-aksi="keluar-contoh">Keluar</button>`;
+  if (S.demo) jalur.innerHTML = `<span>Paparan contoh: pakej dan tarikh sebenar dari sistem Juara. Nama dan bayaran rekaan.</span><button type="button" data-aksi="keluar-contoh">Keluar</button>`;
 
   const V = { profil: vProfil, sejarah: vSejarah, resit: () => vResitBayaran(args[0]), notifikasi: vNotifikasi, 'senarai-barang': vSenaraiBarang, lawatan: () => args[0] ? vLawatanButiran(args[0]) : vLawatan(), dokumen: vDokumen, mata: vMata, bayar: vBayar, '': vUtama, pakej: () => args[0] ? vButiran(args[0]) : vPakej(), tempah: () => vTempah(args[0], args[1]), kursus: vKursus, cawangan: vCawangan, solat: vSolat, masuk: vMasuk, 'masuk-tel': vMasukTel, kredit: vKredit, admin: vAdmin, saya: vSaya, perjalanan: vPerjalanan, bayaran: vBayaran, persediaan: vPersediaan, akaun: vAkaun };
   $('isi').innerHTML = (V[nama] || vUtama)();
