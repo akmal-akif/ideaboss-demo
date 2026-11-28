@@ -85,7 +85,7 @@ Fungsi lain: `hantarPeringatan` (setiap 10 minit) dan `bersihDokumen` (setiap ha
 ## Belum siap atau menunggu keputusan
 
 1. **Penghantar emel (Resend):** kod siap (`functions/emel.js`, fungsi `hantarEmel` setiap 5 minit). Tinggal: akaun Resend, sahkan domain, `firebase functions:secrets:set RESEND_KEY`, isi `EMEL_DARI` dalam `functions/.env.juaratravel-apps`, deploy.
-2. **Wabot:** dah diperbaharui (Wabot Plus hingga 29 Dis 2026). Kod siap (`functions/wabot.js`, `POST app.wabot.io/api/send`). Peranan *Service Account Token Creator* dah diberi kepada akaun servis compute. Tinggal: template AUTHENTICATION `kod_juara` diluluskan Meta, `firebase functions:secrets:set WABOT_TOKEN`, `WABOT_AKTIF=ya`, deploy. Peringatan teks biasa hanya sampai dalam tetingkap 24 jam; luar itu perlu template UTILITY.
+2. **Wabot:** dah diperbaharui (Wabot Plus hingga 29 Dis 2026). Kod siap (`functions/wabot.js`, `POST app.wabot.io/api/send`). Peranan *Service Account Token Creator* dah diberi kepada akaun servis compute. **OTP WhatsApp live dan diuji (28 Nov 2026):** template AUTHENTICATION `kod_juara` (ms) aktif, dihantar melalui endpoint Graph Wabot `/api/cloud/v23.0/{instance}/messages`, `WABOT_TOKEN` diset, `WABOT_AKTIF=ya`. Tinggal: peringatan berjadual masih tutup (`WABOT_PERINGATAN=tidak`); teks biasa hanya sampai dalam tetingkap 24 jam, jadi perlu template UTILITY peringatan dulu.
 3. **Gerbang bayaran sebenar dan nombor akaun bank rasmi Juara.** Jangan guna key OneBytes yang tersebar di laman awam.
 4. **Izin guna gambar:** wajah jemaah dalam video dan foto, serta foto cawangan. Kemudian tukar `sedia: true` dan `pratonton: false`.
 5. **Foto 12 cawangan lagi.** Foto Puchong ialah sepanduk "akan dibuka". Alamat Bangi perlu disahkan.
