@@ -763,3 +763,6 @@ a.baris-senarai:hover{background:#FAFAF9;color:var(--dakwat)}
 .caw-foto img{display:block;width:100%;height:auto}
 .caw-foto .tag-hiasan{position:absolute;left:10px;bottom:10px}
 .caw-foto .tag-hiasan{top:auto}
+.caw-foto{overflow:hidden;isolation:isolate}
+.caw-foto::before{content:"";position:absolute;inset:-24px;z-index:-1;background:var(--bg) center/cover;filter:blur(18px) brightness(.8)}
+.caw-foto img{aspect-ratio:4/3;object-fit:contain}

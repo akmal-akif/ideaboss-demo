@@ -944,7 +944,7 @@ function vCawangan() {
   const z = S.zon && zon.includes(S.zon) ? S.zon : '', senarai = c.filter(x => !z || x.zon === z);
   const telBersih = t => String(t || '').split('/')[0].replace(/[^\d+]/g, '');
   // Foto premis ikut id cawangan: yang diluluskan sahaja, atau semua dalam pratonton dalaman (bertanda)
-  const fc = JT.fotoCawangan || {}, fotoCaw = x => { const f = (fc.senarai || {})[String(x.id)]; return f && f.fail && (f.sedia || fc.pratonton) ? `<figure class="caw-foto"><img src="${esc(f.fail)}" alt="${esc(f.alt || 'Premis Juara Travel ' + x.nama)}" loading="lazy">${f.sedia ? '' : '<span class="tag-hiasan">Foto semakan</span>'}</figure>` : ''; };
+  const fc = JT.fotoCawangan || {}, fotoCaw = x => { const f = (fc.senarai || {})[String(x.id)]; return f && f.fail && (f.sedia || fc.pratonton) ? `<figure class="caw-foto" style="--bg:url('${esc(f.fail)}')"><img src="${esc(f.fail)}" alt="${esc(f.alt || 'Premis Juara Travel ' + x.nama)}" loading="lazy">${f.sedia ? '' : '<span class="tag-hiasan">Foto semakan</span>'}</figure>` : ''; };
   const kad = x => `<article class="kad cawangan">${fotoCaw(x)}<div class="pad stack" style="gap:6px;flex:1">
       <span class="kecil redup" style="font-weight:600">${x.utama ? 'Ibu pejabat · ' : ''}${esc(x.negeri || x.zon)}</span>
       <b style="font-size:17px">Juara Travel ${esc(x.nama)}</b>
