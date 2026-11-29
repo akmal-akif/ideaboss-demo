@@ -29,7 +29,7 @@ rm -rf public && cp -r ../../ideaboss-demo/umrah-app public && rm -rf public/.gi
 sed -i "s#apiJuara: ''#apiJuara: '/api'#" public/juara-tetapan.js
 npx -y firebase-tools@13 hosting:channel:deploy revamp --project juaratravel-apps --only juaratravel-apps
 ```
-Naikkan juga versi cache dalam `umrah-app/sw.js` (`juara-travel-vNN`, kini v31) setiap kali apps diubah.
+Naikkan juga versi cache dalam `umrah-app/sw.js` (`juara-travel-vNN`, kini v32) setiap kali apps diubah.
 
 **Server:**
 ```
@@ -91,7 +91,11 @@ Fungsi lain: `hantarPeringatan` (setiap 10 minit) dan `bersihDokumen` (setiap ha
 - **Pelancongan:** pakej dari TravelCRM (salinan dalam Firestore, kemudian `lawatan-demo.js` jika gagal). Tempah dalam apps: bilangan peserta, takaful pilihan, bayar deposit, kemudian imbas pasport sahaja dengan kamera (`#/dokumen/pasport`).
 - **Kod jemaah (29 Nov 2026):** ketua tempahan beri setiap jemaah kod sendiri di Utama (panel "Apps untuk setiap jemaah"). Ketua isi IC jemaah, server buat kod `JT-XXXXXX` (sekali guna, luput 30 hari, kunci 1 jam selepas 5 IC salah). Jemaah masuk di `#/masuk-kod/<kod>` dengan kod + IC. IC tidak disimpan, hanya HMAC. Server: `functions/jemputan.js`, koleksi `jemputan` dan `profil`, medan `sambung` dan `ahli` dalam `pendaftaran`. Jemaah nampak baris sendiri sahaja, bukan resit atau bayaran ketua.
 - **IC dari pasport:** MRZ pasport Malaysia dibaca untuk nombor IC (digit semak mesti sah). Selepas imbas, apps terus cari rekod TravelDesk. Pasport yang diterima dengan nama sepadan juga dikira sebagai pengesahan pemilik rekod.
-- **Ejen Juara:** senarai dari TravelDesk `GET /api/viewAgents` (963 aktif, cache 1 jam, hanya id, nama, cawangan, telefon dan emel disimpan dalam memori). Kod ejen `AG<id>`, pautan `?ejen=AG<id>` disimpan 60 hari dan dihantar bersama setiap pendaftaran (`ejen` dalam Firestore, lajur CSV). Kotak "Ada kod ejen" dalam borang umrah, pelancongan, kursus dan haji. Panel ejen `#/ejen`: ejen log masuk dengan emel atau telefon yang sama seperti dalam TravelDesk. Server: `functions/ejen.js`.
+- **Ejen Juara:** senarai dari TravelDesk `GET /api/viewAgents` (963 aktif, cache 1 jam, hanya id, nama, cawangan, telefon dan emel disimpan dalam memori). Kod ejen `AG<id>`, pautan `?ejen=AG<id>` disimpan dan dihantar bersama setiap pendaftaran (`ejen` dalam Firestore, lajur CSV). Kotak "Ada kod ejen" dalam borang umrah, pelancongan, kursus dan haji. Panel ejen `#/ejen`: ejen log masuk dengan emel atau telefon yang sama seperti dalam TravelDesk. Server: `functions/ejen.js`.
+
+- **Persetujuan PDPA:** pengguna yang log masuk mesti setuju notis privasi dan tandatangan di skrin sebelum guna apps (`#/persetujuan`). Pemasaran (WhatsApp/SMS, emel, telefon) pilihan berasingan, boleh ditukar di `#/privasi`. Tandatangan PNG dalam Storage `persetujuan/<uid>/`, rekod dalam `profil/<uid>.persetujuan` dan audit `persetujuanLog`. Senarai staf: `/api/admin/persetujuan?format=csv`. Teks notis perlu disemak pegawai PDPA Juara.
+- **Imbas IC:** `/dokumen/baca-ic` baca nombor IC dari gambar MyKad (gambar tidak disimpan) untuk hubungkan tempahan.
+- **Ejen kekal:** pautan ejen tiada had masa; pelanggan yang log masuk diikat kepada ejen pertama (`profil/<uid>.ejen`). Staf (ADMIN_EMAILS) yang bukan ejen guna kod HQ `AG0` (Pasukan HQ Juara).
 
 ## Belum siap atau menunggu keputusan
 
