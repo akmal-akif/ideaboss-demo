@@ -1321,6 +1321,7 @@ async function buatKod(f) {
   const icNo = String(d.ic || '').replace(/\D/g, '');
   if (d.nama !== undefined && String(d.nama).trim().length < 2) { salah.textContent = 'Sila isi nama jemaah.'; return; }
   if (icNo.length !== 12) { salah.textContent = 'Nombor IC mesti 12 digit.'; return; }
+  if (S.demo) { S.kodBaru = { k: f.dataset.id + ':' + f.dataset.indeks, kod: 'JT-' + Math.random().toString(36).slice(2, 8).toUpperCase().replace(/[01ILO]/g, '7'), nama: d.nama || '', tamat: new Date(Date.now() + 30 * 864e5).toISOString() }; S.kodBuka = null; render(false); return; }
   btn.disabled = true; btn.textContent = 'Sedang buat…';
   try {
     const r = await fetch(apiUrl('/jemputan/buat'), { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + await S.user.getIdToken() }, body: JSON.stringify({ id: f.dataset.id, indeks: +f.dataset.indeks, ic: icNo, nama: d.nama }) });
@@ -1361,9 +1362,15 @@ async function muatEjenSaya() {
   } catch (e) { S.ejenSaya = { tiada: true, ralat: 'Tiada internet. Cuba lagi.' }; }
   muatEjenSaya.sedang = false; render(false);
 }
+const DEMO_EJEN = () => ({ kod: 'AG0', nama: 'Hafiz Rahman', cawangan: 'Ibu Pejabat, Ampang', rujukan: [
+  { jenis: 'tempah', nama: 'NORAINI BINTI ISMAIL', tel: '', pakej: CONTOH.pakej, bil: 4, status: 'disahkan', masa: new Date(Date.now() - 2 * 864e5).toISOString() },
+  { jenis: 'kursus', nama: 'MOHD AZLAN BIN RAZAK', tel: '', pakej: 'Kursus umrah percuma', bil: 2, status: 'baru', masa: new Date(Date.now() - 864e5).toISOString() },
+  { jenis: 'haji', nama: 'ROSLAN BIN OMAR', tel: '', pakej: 'Haji Al-Furqan', bil: 2, status: 'diproses', masa: new Date(Date.now() - 5 * 864e5).toISOString() },
+  { jenis: 'tempah', nama: 'SITI AISYAH BINTI KAMAL', tel: '', pakej: CONTOH.pakej, bil: 1, status: 'baru', masa: new Date(Date.now() - 3600e3).toISOString() }] });
 function vEjen() {
+  if (S.demo && !DEMO_AKTIF) return denganDemo(() => { const lama = S.ejenSaya; S.ejenSaya = DEMO_EJEN(); try { return vEjen(); } finally { S.ejenSaya = lama; } });
   if (!S.user) return rangka(1, 200);
-  if (!JT.apiJuara) return kosong('IL-07', 'Panel ejen', 'Panel ejen belum tersedia', 'Panel ejen hanya berfungsi dalam apps sebenar.', '<a class="btn" href="#/akaun">Kembali</a>');
+  if (!JT.apiJuara && !S.demo) return kosong('IL-07', 'Panel ejen', 'Panel ejen belum tersedia', 'Panel ejen hanya berfungsi dalam apps sebenar.', '<a class="btn" href="#/akaun">Kembali</a>');
   if (S.ejenSaya == null) { muatEjenSaya(); return '<h1>Panel ejen</h1>' + rangka(2, 120); }
   const e = S.ejenSaya;
   if (e.tiada) return `
@@ -2078,7 +2085,7 @@ function sediakanDemo() {
   if (x.t.madinah && CONTOH.hari[0] && CONTOH.hari[0].akt[2]) CONTOH.hari[0].akt[2][3] = x.t.madinah.nama + ' atau setaraf';
   sediakanDemo.siap = true;
 }
-const demoApps = () => [{ id: 'contoh-resit', masa: new Date(Date.now() - 21 * 864e5).toISOString(), pakej: CONTOH.pakej, tarikh: CONTOH.berlepas, kod: CONTOH.kod || '', bilik: 'quad', bil: 1, jumlah: CONTOH.harga, deposit: 100, resit: 'JT261107-K4M2Q', kaedah: 'FPX · Maybank2u', nama: 'Aminah binti Yusof', status: 'disahkan' }];
+const demoApps = () => [{ id: 'contoh-resit', masa: new Date(Date.now() - 21 * 864e5).toISOString(), pakej: CONTOH.pakej, tarikh: CONTOH.berlepas, kod: CONTOH.kod || '', bilik: 'quad', bil: 3, jumlah: CONTOH.harga * 3, deposit: 300, peranan: 'ketua', jemaah: [{ nama: 'AMINAH BINTI YUSOF', apps: true }, { nama: 'YUSOF BIN AHMAD', apps: false, kod: tambahHari(hariIni(), 25) }, { nama: '', apps: false, kod: '' }], resit: 'JT261107-K4M2Q', kaedah: 'FPX · Maybank2u', nama: 'Aminah binti Yusof', status: 'disahkan' }];
 const DEMO_USER = { uid: 'contoh', displayName: 'Aminah binti Yusof', email: '', phoneNumber: '+60123456789' };
 const demoSaya = () => [{ nama: 'AMINAH BINTI YUSOF', pakej: CONTOH.pakej, berlepas: CONTOH.berlepas, pulang: CONTOH.pulang, bilik: 'Q12', bayaran: { harga: CONTOH.harga, upgrade: 0, tambahan: 0, diskaun: 0, jumlah: CONTOH.harga, dibayar: CONTOH.dibayar, baki: CONTOH.harga - CONTOH.dibayar } }];
 function denganDemo(fn) {
