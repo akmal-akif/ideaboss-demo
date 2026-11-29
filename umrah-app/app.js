@@ -1119,7 +1119,7 @@ function vTempah(id, kod) {
   </div>`;
 }
 
-const BANK_FPX = [['maybank', 'Maybank2u', 'gambar/BANK/maybank.png'], ['cimb', 'CIMB Clicks', 'gambar/BANK/cimb.png'], ['bimb', 'Bank Islam', ''], ['rakyat', 'Bank Rakyat', ''], ['rhb', 'RHB Now', ''], ['pbb', 'Public Bank', ''], ['hlb', 'Hong Leong Connect', ''], ['ambank', 'AmOnline', ''], ['affin', 'Affin Bank', ''], ['muamalat', 'Bank Muamalat', ''], ['bsn', 'myBSN', ''], ['agro', 'Agronet', '']];
+const BANK_FPX = [['maybank', 'Maybank2u', 'gambar/BANK/maybank.png'], ['cimb', 'CIMB Clicks', 'gambar/BANK/cimb.png'], ['bimb', 'Bank Islam', 'gambar/BANK/bimb.png'], ['rakyat', 'Bank Rakyat', 'gambar/BANK/rakyat.png'], ['rhb', 'RHB Now', 'gambar/BANK/rhb.png'], ['pbb', 'Public Bank', 'gambar/BANK/pbb.png'], ['hlb', 'Hong Leong Connect', 'gambar/BANK/hlb.png'], ['ambank', 'AmOnline', 'gambar/BANK/ambank.png'], ['affin', 'Affin Bank', 'gambar/BANK/affin.png'], ['muamalat', 'Bank Muamalat', 'gambar/BANK/muamalat.png'], ['bsn', 'myBSN', 'gambar/BANK/bsn.png'], ['agro', 'Agronet', 'gambar/BANK/agro.png']];
 // Pustaka QR dimuat bila perlu sahaja
 function muatQr() {
   if (window.QRCode || muatQr.p) return muatQr.p || Promise.resolve();
@@ -1143,7 +1143,7 @@ function vBayar() {
   </div>`;
   const k = S.kaedah || 'fpx', bank = S.bankPilih || 'maybank';
   const kaedahIsi = k === 'fpx'
-    ? `<div class="senarai-bank" role="radiogroup" aria-label="Pilih bank">${BANK_FPX.map(([id, n, logo]) => `<button type="button" role="radio" aria-checked="${bank === id}" class="bank${bank === id ? ' dipilih' : ''}" data-aksi="pilih-bank" data-nilai="${id}">${logo ? `<img src="${logo}" alt="${esc(n)}">` : `<span>${esc(n)}</span>`}</button>`).join('')}</div>`
+    ? `<div class="senarai-bank" role="radiogroup" aria-label="Pilih bank">${BANK_FPX.map(([id, n, logo]) => `<button type="button" role="radio" aria-checked="${bank === id}" class="bank${bank === id ? ' dipilih' : ''}" data-aksi="pilih-bank" data-nilai="${id}">${logo ? `<img src="${logo}" alt="" loading="lazy">` : ''}<span>${esc(n)}</span></button>`).join('')}</div>`
     : k === 'kad' ? `<div class="nota">${ic('info')}<span>Dalam mod sebenar, anda dibawa ke halaman selamat penyedia pembayaran untuk isi butiran kad. Apps Juara tidak menyimpan nombor kad.</span></div>`
     : `<div class="qr-kotak"><span class="qr-label">DuitNow QR · CONTOH</span><div id="qr-ujian" class="qr" aria-label="Kod QR contoh"></div><b class="num" style="font-size:22px">${rm(b.jumlah)}</b><span class="kecil redup">Imbas dengan Touch 'n Go, Boost, GrabPay, MAE atau apps bank.<br><b>Kod ini contoh sahaja dan tidak boleh digunakan untuk bayar.</b></span></div>`;
   if (k === 'qr') setTimeout(lukisQr, 0);
