@@ -221,7 +221,10 @@
     // Pelancongan
     'Senarai pelancongan tidak dapat dimuat': 'The tour list could not be loaded', 'Senarai pelancongan tidak dapat dimuat.': 'The tour list could not be loaded.',
     'Senarai pelancongan belum tersedia dalam paparan ini.': 'The tour list is not available in this view.',
-    'Percutian dalam dan luar negara bersama Juara. Tarikh, harga dan tempat kosong terus dari sistem tempahan.': 'Domestic and international holidays with Juara. Dates, prices and seat availability come directly from the booking system.',
+    'Percutian dalam dan luar negara bersama Juara.': 'Domestic and international holidays with Juara.',
+    'Tarikh dan baki tempat dalam senarai ini tentatif. Sahkan dengan staf Juara sebelum tempah.': 'Dates and seat availability in this list are tentative. Please confirm with Juara staff before booking.',
+    'Staf Juara akan sahkan tarikh dan tempat melalui WhatsApp.': 'Juara staff will confirm the date and seats via WhatsApp.',
+    'Percutian dalam dan luar negara bersama Juara. Tarikh, harga dan tempat kosong terus dari sistem tempahan.':'Domestic and international holidays with Juara. Dates, prices and seat availability come directly from the booking system.',
     'Semua pelancongan': 'All tours', 'Itinerari penuh (PDF)': 'Full itinerary (PDF)', 'Aktiviti harian, hotel dan makanan': 'Daily activities, hotels and meals',
     'Tempahan dibuat di laman tempahan rasmi Juara.': 'Bookings are made on the official Juara booking site.', 'Pelancongan': 'Tours',
     'Destinasi': 'Destination', 'Semua destinasi': 'All destinations', '{0} destinasi': j('destination', 'destinations'),

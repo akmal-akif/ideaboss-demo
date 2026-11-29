@@ -277,11 +277,19 @@ async function muatLawatan() {
   try {
     const api = (JT.apiJuara || '').replace(/\/$/, '');
     if (!api) throw new Error('Senarai pelancongan belum tersedia dalam paparan ini.');
-    const r = await fetch(api + '/lawatan'), j = await r.json().catch(() => ({}));
+    const r = await fetch(api + '/lawatan', { signal: AbortSignal.timeout(7000) }), j = await r.json().catch(() => ({}));
     if (!r.ok || !j.data) throw new Error(j.ralat || 'Senarai pelancongan tidak dapat dimuat.');
-    S.lawatan = j.data.lawatan; S.lawatanRalat = '';
-  } catch (e) { S.lawatanRalat = e.message; }
+    S.lawatan = j.data.lawatan; S.lawatanDemo = false; S.lawatanRalat = '';
+  } catch (e) {
+    // TravelCRM tidak dapat dihubungi: guna senarai contoh (tarikh tentatif) supaya halaman tidak kosong
+    try { await muatSkrip('lawatan-demo.js'); S.lawatan = window.LAWATAN_DEMO.lawatan; S.lawatanDemo = true; S.lawatanRalat = ''; }
+    catch { S.lawatanRalat = e.message; }
+  }
   muatLawatan.sedang = false; render(false);
+}
+function muatSkrip(src) {
+  if (window.LAWATAN_DEMO) return Promise.resolve();
+  return new Promise((ok, gagal) => { const el = document.createElement('script'); el.src = src; el.onload = ok; el.onerror = gagal; document.head.appendChild(el); });
 }
 // Gambar dari URL luar (TravelCRM). Jika tiada, kotak bercorak dengan nama negara.
 const gbUrl = (src, alt, kelas = 'r169', label = '') => src
@@ -313,7 +321,7 @@ function vLawatan() {
   const n = S.lawatanNegara && negara.includes(S.lawatanNegara) ? S.lawatanNegara : '';
   const senarai = S.lawatan.filter(t => !n || t.negara === n);
   return `
-  <div class="stack" style="gap:6px"><h1>Pelancongan</h1><p class="redup">Percutian dalam dan luar negara bersama Juara. Tarikh, harga dan tempat kosong terus dari sistem tempahan.</p></div>
+  <div class="stack" style="gap:6px"><h1>Pelancongan</h1><p class="redup">Percutian dalam dan luar negara bersama Juara. ${S.lawatanDemo ? '' : 'Tarikh, harga dan tempat kosong terus dari sistem tempahan.'}</p>${S.lawatanDemo ? '<p class="kecil redup">Tarikh dan baki tempat dalam senarai ini tentatif. Sahkan dengan staf Juara sebelum tempah.</p>' : ''}</div>
   <section class="panel penapis"><div class="penapis-bawah" style="border:0;padding:0"><label class="medan" style="flex:1 1 240px;max-width:360px">Destinasi<select class="input" data-pilih="lawatan-negara">${['', ...negara].map(v => `<option value="${esc(v)}"${n === v ? ' selected' : ''}>${v ? esc(v) : 'Semua destinasi'}</option>`).join('')}</select></label><b class="kecil">${senarai.length} destinasi</b></div></section>
   <div class="grid-pakej">${senarai.map(kadLawatan).join('')}</div>`;
 }
@@ -329,7 +337,8 @@ function vLawatanButiran(id) {
   const g = t.gambar.slice(0, 5);
   const tanya = wa(`Assalamualaikum Juara Travel. Saya nak tanya pakej pelancongan ${t.negara}: ${t.tajuk}, ${sel.label}.`);
   const harga = [['Dewasa (12 tahun ke atas)', h.dewasa], ['Kanak-kanak, dengan katil', h.kanak], ['Kanak-kanak, tanpa katil', h.kanakTanpaKatil], ['Bilik seorang (single)', h.bujang], ['Bayi (bawah 2 tahun)', h.bayi]].filter(([, v]) => v);
-  const butangTempah = sel.baki > 0 && sel.tempah ? `<a class="btn penuh" href="${esc(sel.tempah)}" target="_blank" rel="noopener">Tempah ${tarikhPendek(sel.d)}</a>` : `<button class="btn penuh" type="button" disabled>${sel.baki > 0 ? 'Tempah melalui WhatsApp' : 'Tarikh ini penuh'}</button>`;
+  const pautTempah = sel.tempah || wa(`Assalamualaikum Juara Travel. Saya nak tempah pakej pelancongan ${t.negara}: ${t.tajuk}, ${sel.label}.`);
+  const butangTempah = sel.baki > 0 ? `<a class="btn penuh" href="${esc(pautTempah)}" target="_blank" rel="noopener">${sel.tempah ? `Tempah ${tarikhPendek(sel.d)}` : 'Tempah melalui WhatsApp'}</a>` : `<button class="btn penuh" type="button" disabled>Tarikh ini penuh</button>`;
   return `
   <a href="#/lawatan" class="kecil" style="font-weight:600;display:inline-flex;align-items:center;gap:4px;margin-bottom:-12px">${ic('kembali')}Semua pelancongan</a>
   ${g.length ? `<div class="galeri n${g.length}">${g.map((src, i) => `<figure class="gal">${gbUrl(src, `${t.tajuk} ${i + 1}`, 'r169')}</figure>`).join('')}</div>` : `<div class="galeri n1"><figure class="gal">${gbUrl('', t.tajuk, 'r169', t.negara)}</figure></div>`}
@@ -358,14 +367,14 @@ function vLawatanButiran(id) {
         <span class="kecil ${sel.baki <= 5 ? 'seat-sikit' : 'seat-ok'}">${sel.baki > 0 ? `Baki ${sel.baki} tempat` : 'Penuh'}</span>
         ${butangTempah}
         <a class="btn garis penuh" href="${tanya}" target="_blank" rel="noopener">Tanya melalui WhatsApp</a>
-        <span class="kecil redup">Tempahan dibuat di laman tempahan rasmi Juara.</span>
+        <span class="kecil redup">${sel.tempah ? 'Tempahan dibuat di laman tempahan rasmi Juara.' : 'Staf Juara akan sahkan tarikh dan tempat melalui WhatsApp.'}</span>
       </div>
     </aside>
   </div>
   <div class="bar-tempah">
     <span style="display:flex;flex-direction:column;flex:1"><span class="kecil redup">Dewasa, ${tarikhPendek(sel.d)}</span><b class="num" style="font-size:20px">${rm(h.dewasa)}</b></span>
     <a class="btn garis kecil" href="${tanya}" target="_blank" rel="noopener" aria-label="Tanya melalui WhatsApp">${ic('telefon')}</a>
-    ${sel.baki > 0 && sel.tempah ? `<a class="btn kecil" href="${esc(sel.tempah)}" target="_blank" rel="noopener">Tempah</a>` : `<button class="btn kecil" type="button" disabled>Penuh</button>`}
+    ${sel.baki > 0 ? `<a class="btn kecil" href="${esc(pautTempah)}" target="_blank" rel="noopener">Tempah</a>` : `<button class="btn kecil" type="button" disabled>Penuh</button>`}
   </div>`;
 }
 

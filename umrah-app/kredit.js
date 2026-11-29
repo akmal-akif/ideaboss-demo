@@ -272,5 +272,446 @@ const KREDIT = [
   "lesen": "CC BY-SA 4.0",
   "sumber": "https://commons.wikimedia.org/wiki/File:Hilton_Hotel_Makkah.jpg",
   "nota": "Gambar hiasan hotel. Dikecilkan dan ditukar ke WebP"
+ },
+ {
+  "fail": "gambar/TR/tr-alishan-0.webp",
+  "pencipta": "CEphoto, Uwe Aranas",
+  "lesen": "CC BY-SA 3.0",
+  "sumber": "https://commons.wikimedia.org/wiki/File:Alishan_Taiwan_Alishan-Forest-Railway-02.jpg",
+  "nota": "Gambar hiasan destinasi pelancongan. Dipotong ke 16:9 dan ditukar ke WebP"
+ },
+ {
+  "fail": "gambar/TR/tr-alishan-1.webp",
+  "pencipta": "CEphoto, Uwe Aranas",
+  "lesen": "CC BY-SA 3.0",
+  "sumber": "https://commons.wikimedia.org/wiki/File:Alishan_Taiwan_Alishan-Forest-Railway-03.jpg",
+  "nota": "Gambar hiasan destinasi pelancongan. Dipotong ke 16:9 dan ditukar ke WebP"
+ },
+ {
+  "fail": "gambar/TR/tr-beijing-0.webp",
+  "pencipta": "User:kallgan",
+  "lesen": "CC BY-SA 3.0",
+  "sumber": "https://commons.wikimedia.org/wiki/File:Sunset_of_the_Forbidden_City_2006.JPG",
+  "nota": "Gambar hiasan destinasi pelancongan. Dipotong ke 16:9 dan ditukar ke WebP"
+ },
+ {
+  "fail": "gambar/TR/tr-beijing-1.webp",
+  "pencipta": "Ermell",
+  "lesen": "CC BY-SA 4.0",
+  "sumber": "https://commons.wikimedia.org/wiki/File:Beijing_forbidden_city_Belvedere_of_Embodying_Benevolence-20071018-RM-142403.jpg",
+  "nota": "Gambar hiasan destinasi pelancongan. Dipotong ke 16:9 dan ditukar ke WebP"
+ },
+ {
+  "fail": "gambar/TR/tr-bromo-0.webp",
+  "pencipta": "Thomas Hirsch (= user Ravn)",
+  "lesen": "CC BY-SA 3.0",
+  "sumber": "https://commons.wikimedia.org/wiki/File:Mount_Bromo_at_sunrise,_showing_its_volcanoes_and_Mount_Semeru_(background).jpg",
+  "nota": "Gambar hiasan destinasi pelancongan. Dipotong ke 16:9 dan ditukar ke WebP"
+ },
+ {
+  "fail": "gambar/TR/tr-bromo-1.webp",
+  "pencipta": "Jakub Hałun",
+  "lesen": "CC BY-SA 4.0",
+  "sumber": "https://commons.wikimedia.org/wiki/File:Mount_Bromo,_Java,_Indonesia,_20220820_0611_9485.jpg",
+  "nota": "Gambar hiasan destinasi pelancongan. Dipotong ke 16:9 dan ditukar ke WebP"
+ },
+ {
+  "fail": "gambar/TR/tr-chengdu-0.webp",
+  "pencipta": "Suicasmo",
+  "lesen": "CC0",
+  "sumber": "https://commons.wikimedia.org/wiki/File:Panda_Lake_(Jiuzhaigou).jpg",
+  "nota": "Gambar hiasan destinasi pelancongan. Dipotong ke 16:9 dan ditukar ke WebP"
+ },
+ {
+  "fail": "gambar/TR/tr-chengdu-1.webp",
+  "pencipta": "Suicasmo",
+  "lesen": "CC0",
+  "sumber": "https://commons.wikimedia.org/wiki/File:Long_Lake_(Jiuzhaigou)_20260511-1.jpg",
+  "nota": "Gambar hiasan destinasi pelancongan. Dipotong ke 16:9 dan ditukar ke WebP"
+ },
+ {
+  "fail": "gambar/TR/tr-danang-0.webp",
+  "pencipta": "DvTor8303",
+  "lesen": "CC0",
+  "sumber": "https://commons.wikimedia.org/wiki/File:Golden_Bridge_at_Ba_Na_Hills_20250718.jpg",
+  "nota": "Gambar hiasan destinasi pelancongan. Dipotong ke 16:9 dan ditukar ke WebP"
+ },
+ {
+  "fail": "gambar/TR/tr-danang-2.webp",
+  "pencipta": "Vivu Vietnam",
+  "lesen": "CC BY-SA 4.0",
+  "sumber": "https://commons.wikimedia.org/wiki/File:Golden_Bridge_above_the_clouds_Ba_Na_Hills_Da_Nang_Vietnam.jpg",
+  "nota": "Gambar hiasan destinasi pelancongan. Dipotong ke 16:9 dan ditukar ke WebP"
+ },
+ {
+  "fail": "gambar/TR/tr-eropah-0.webp",
+  "pencipta": "Jorge Royan",
+  "lesen": "CC BY-SA 3.0",
+  "sumber": "https://commons.wikimedia.org/wiki/File:Paris_-_The_Eiffel_Tower_in_spring_-_2307.jpg",
+  "nota": "Gambar hiasan destinasi pelancongan. Dipotong ke 16:9 dan ditukar ke WebP"
+ },
+ {
+  "fail": "gambar/TR/tr-eropah-1.webp",
+  "pencipta": "Getfunky Paris",
+  "lesen": "CC BY 2.0",
+  "sumber": "https://commons.wikimedia.org/wiki/File:Eiffel_Tower_and_Pont_Alexandre_III_at_night.jpg",
+  "nota": "Gambar hiasan destinasi pelancongan. Dipotong ke 16:9 dan ditukar ke WebP"
+ },
+ {
+  "fail": "gambar/TR/tr-fuji-0.webp",
+  "pencipta": "Midori",
+  "lesen": "CC BY 3.0",
+  "sumber": "https://commons.wikimedia.org/wiki/File:Lake_Kawaguchiko_Sakura_Mount_Fuji_4.JPG",
+  "nota": "Gambar hiasan destinasi pelancongan. Dipotong ke 16:9 dan ditukar ke WebP"
+ },
+ {
+  "fail": "gambar/TR/tr-fuji-2.webp",
+  "pencipta": "LMP 2001",
+  "lesen": "CC BY-SA 4.0",
+  "sumber": "https://commons.wikimedia.org/wiki/File:Mount_Fuji_view_from_Lake_Kawaguchi_2024-12-01.jpg",
+  "nota": "Gambar hiasan destinasi pelancongan. Dipotong ke 16:9 dan ditukar ke WebP"
+ },
+ {
+  "fail": "gambar/TR/tr-greatwall-0.webp",
+  "pencipta": "Velatrix",
+  "lesen": "CC0",
+  "sumber": "https://commons.wikimedia.org/wiki/File:Great_Wall_of_China_July_2006.JPG",
+  "nota": "Gambar hiasan destinasi pelancongan. Dipotong ke 16:9 dan ditukar ke WebP"
+ },
+ {
+  "fail": "gambar/TR/tr-greatwall-2.webp",
+  "pencipta": "xiquinhosilva",
+  "lesen": "CC BY 2.0",
+  "sumber": "https://commons.wikimedia.org/wiki/File:67054-The-Great-Wall,_Mutianyu.jpg",
+  "nota": "Gambar hiasan destinasi pelancongan. Dipotong ke 16:9 dan ditukar ke WebP"
+ },
+ {
+  "fail": "gambar/TR/tr-guangzhou-0.webp",
+  "pencipta": "Tim Wu",
+  "lesen": "CC BY-SA 4.0",
+  "sumber": "https://commons.wikimedia.org/wiki/File:Canton_Tower_20241027.jpg",
+  "nota": "Gambar hiasan destinasi pelancongan. Dipotong ke 16:9 dan ditukar ke WebP"
+ },
+ {
+  "fail": "gambar/TR/tr-guangzhou-2.webp",
+  "pencipta": "Tim Wu",
+  "lesen": "CC BY-SA 4.0",
+  "sumber": "https://commons.wikimedia.org/wiki/File:Canton_Tower_20220626_(cropped).jpg",
+  "nota": "Gambar hiasan destinasi pelancongan. Dipotong ke 16:9 dan ditukar ke WebP"
+ },
+ {
+  "fail": "gambar/TR/tr-guilin-0.webp",
+  "pencipta": "chensiyuan",
+  "lesen": "CC BY-SA 4.0",
+  "sumber": "https://commons.wikimedia.org/wiki/File:1_li_jiang_guilin_yangshuo_2011.jpg",
+  "nota": "Gambar hiasan destinasi pelancongan. Dipotong ke 16:9 dan ditukar ke WebP"
+ },
+ {
+  "fail": "gambar/TR/tr-guilin-1.webp",
+  "pencipta": "Luka Peternel",
+  "lesen": "CC BY-SA 4.0",
+  "sumber": "https://commons.wikimedia.org/wiki/File:Yangshuo-Li-River-2019-Luka-Peternel.jpg",
+  "nota": "Gambar hiasan destinasi pelancongan. Dipotong ke 16:9 dan ditukar ke WebP"
+ },
+ {
+  "fail": "gambar/TR/tr-guilin-2.webp",
+  "pencipta": "Nicholas Kenrick",
+  "lesen": "CC BY 2.0",
+  "sumber": "https://commons.wikimedia.org/wiki/File:Lijiang_River,_Guilin,_1988.jpg",
+  "nota": "Gambar hiasan destinasi pelancongan. Dipotong ke 16:9 dan ditukar ke WebP"
+ },
+ {
+  "fail": "gambar/TR/tr-halong-0.webp",
+  "pencipta": "Thomas Hirsch / User:Ravn",
+  "lesen": "CC BY-SA 3.0",
+  "sumber": "https://commons.wikimedia.org/wiki/File:Halong_Bay_in_Vietnam.jpg",
+  "nota": "Gambar hiasan destinasi pelancongan. Dipotong ke 16:9 dan ditukar ke WebP"
+ },
+ {
+  "fail": "gambar/TR/tr-halong-1.webp",
+  "pencipta": "Jakub Hałun",
+  "lesen": "CC BY 4.0",
+  "sumber": "https://commons.wikimedia.org/wiki/File:View_of_sea_from_Titov_Island,_Ha_Long_Bay,_Vietnam,_20240128_1337_3732.jpg",
+  "nota": "Gambar hiasan destinasi pelancongan. Dipotong ke 16:9 dan ditukar ke WebP"
+ },
+ {
+  "fail": "gambar/TR/tr-harbin-0.webp",
+  "pencipta": "Rincewind42 from China",
+  "lesen": "CC BY 2.0",
+  "sumber": "https://commons.wikimedia.org/wiki/File:Snow_sculpture,_Harbin_International_Ice_and_Snow_Sculpture_Festival_(3238491776).jpg",
+  "nota": "Gambar hiasan destinasi pelancongan. Dipotong ke 16:9 dan ditukar ke WebP"
+ },
+ {
+  "fail": "gambar/TR/tr-kashmir-1.webp",
+  "pencipta": "Fulvio Spada from Torino, Italy",
+  "lesen": "CC BY-SA 2.0",
+  "sumber": "https://commons.wikimedia.org/wiki/File:Empty_shikara_on_Dal_Lake,_Srinagar,_India_2013-08-23_(flickr_9967093983).jpg",
+  "nota": "Gambar hiasan destinasi pelancongan. Dipotong ke 16:9 dan ditukar ke WebP"
+ },
+ {
+  "fail": "gambar/TR/tr-kashmir-2.webp",
+  "pencipta": "Dashrathgoyal85",
+  "lesen": "CC BY-SA 4.0",
+  "sumber": "https://commons.wikimedia.org/wiki/File:Dal_Lake,_Srinagar,_Jammu_and_Kashmir.jpg",
+  "nota": "Gambar hiasan destinasi pelancongan. Dipotong ke 16:9 dan ditukar ke WebP"
+ },
+ {
+  "fail": "gambar/TR/tr-kazakhstan-1.webp",
+  "pencipta": "Ds02006",
+  "lesen": "Public domain",
+  "sumber": "https://commons.wikimedia.org/wiki/File:Big_Almaty_Lake_(Bolshaya_Almatinka)_in_June.jpg",
+  "nota": "Gambar hiasan destinasi pelancongan. Dipotong ke 16:9 dan ditukar ke WebP"
+ },
+ {
+  "fail": "gambar/TR/tr-kazakhstan-2.webp",
+  "pencipta": "Exxocette",
+  "lesen": "CC BY-SA 4.0",
+  "sumber": "https://commons.wikimedia.org/wiki/File:%D0%91%D0%90%D0%9E,_%D0%91%D0%BE%D0%BB%D1%8C%D1%88%D0%BE%D0%B5_%D0%90%D0%BB%D0%BC%D0%B0%D1%82%D0%B8%D0%BD%D1%81%D0%BA%D0%BE%D0%B5_%D0%BE%D0%B7%D0%B5%D1%80%D0%BE._(_Big_Almaty_Lake).jpg",
+  "nota": "Gambar hiasan destinasi pelancongan. Dipotong ke 16:9 dan ditukar ke WebP"
+ },
+ {
+  "fail": "gambar/TR/tr-koreaspring-0.webp",
+  "pencipta": "WANGYIFAN2024",
+  "lesen": "CC0",
+  "sumber": "https://commons.wikimedia.org/wiki/File:Cherry_blossoms_in_Seoul_Forest,_South_Korea2.jpg",
+  "nota": "Gambar hiasan destinasi pelancongan. Dipotong ke 16:9 dan ditukar ke WebP"
+ },
+ {
+  "fail": "gambar/TR/tr-koreaspring-2.webp",
+  "pencipta": "Alexey Komarov",
+  "lesen": "CC BY 3.0",
+  "sumber": "https://commons.wikimedia.org/wiki/File:Cherry_Blossom_in_Yeouido_Park_-_panoramio.jpg",
+  "nota": "Gambar hiasan destinasi pelancongan. Dipotong ke 16:9 dan ditukar ke WebP"
+ },
+ {
+  "fail": "gambar/TR/tr-kundasang-0.webp",
+  "pencipta": "kallerna",
+  "lesen": "CC BY-SA 4.0",
+  "sumber": "https://commons.wikimedia.org/wiki/File:Kinabalu_Sabah_Borneo_Kampong_Kundasang_7.jpg",
+  "nota": "Gambar hiasan destinasi pelancongan. Dipotong ke 16:9 dan ditukar ke WebP"
+ },
+ {
+  "fail": "gambar/TR/tr-kundasang-2.webp",
+  "pencipta": "kallerna",
+  "lesen": "CC BY-SA 4.0",
+  "sumber": "https://commons.wikimedia.org/wiki/File:Kinabalu_Sabah_Borneo_Kampong_Kundasang_panorama_4.jpg",
+  "nota": "Gambar hiasan destinasi pelancongan. Dipotong ke 16:9 dan ditukar ke WebP"
+ },
+ {
+  "fail": "gambar/TR/tr-kyoto-0.webp",
+  "pencipta": "Basile Morin",
+  "lesen": "CC BY-SA 4.0",
+  "sumber": "https://commons.wikimedia.org/wiki/File:Torii_path_with_lantern_at_Fushimi_Inari_Taisha_Shrine,_Kyoto,_Japan.jpg",
+  "nota": "Gambar hiasan destinasi pelancongan. Dipotong ke 16:9 dan ditukar ke WebP"
+ },
+ {
+  "fail": "gambar/TR/tr-kyoto-1.webp",
+  "pencipta": "Paul Vlaar",
+  "lesen": "CC BY-SA 3.0",
+  "sumber": "https://commons.wikimedia.org/wiki/File:KyotoFushimiInariLarge.jpg",
+  "nota": "Gambar hiasan destinasi pelancongan. Dipotong ke 16:9 dan ditukar ke WebP"
+ },
+ {
+  "fail": "gambar/TR/tr-mabul-1.webp",
+  "pencipta": "Marcin Falenczyk",
+  "lesen": "CC BY-SA 3.0",
+  "sumber": "https://commons.wikimedia.org/wiki/File:Semporna_Waterfront.jpg",
+  "nota": "Gambar hiasan destinasi pelancongan. Dipotong ke 16:9 dan ditukar ke WebP"
+ },
+ {
+  "fail": "gambar/TR/tr-muine-0.webp",
+  "pencipta": "Vyacheslav Argenberg",
+  "lesen": "CC BY 4.0",
+  "sumber": "https://commons.wikimedia.org/wiki/File:Vietnam,_Mui_Ne_sand_dune.jpg",
+  "nota": "Gambar hiasan destinasi pelancongan. Dipotong ke 16:9 dan ditukar ke WebP"
+ },
+ {
+  "fail": "gambar/TR/tr-muine-1.webp",
+  "pencipta": "Vyacheslav Argenberg",
+  "lesen": "CC BY 4.0",
+  "sumber": "https://commons.wikimedia.org/wiki/File:Vietnam,_Mui_Ne_sand_dunes,_trees_on_the_sand.jpg",
+  "nota": "Gambar hiasan destinasi pelancongan. Dipotong ke 16:9 dan ditukar ke WebP"
+ },
+ {
+  "fail": "gambar/TR/tr-muine-2.webp",
+  "pencipta": "Vyacheslav Argenberg",
+  "lesen": "CC BY 4.0",
+  "sumber": "https://commons.wikimedia.org/wiki/File:Vietnam,_Mui_Ne_sand_dunes,_blue_sky_and_trees_on_the_sand.jpg",
+  "nota": "Gambar hiasan destinasi pelancongan. Dipotong ke 16:9 dan ditukar ke WebP"
+ },
+ {
+  "fail": "gambar/TR/tr-osaka-0.webp",
+  "pencipta": "Martin Falbisoner",
+  "lesen": "CC BY-SA 4.0",
+  "sumber": "https://commons.wikimedia.org/wiki/File:Osaka_Castle_Outer_Moat_and_Osaka_Business_Park,_November_2016.jpg",
+  "nota": "Gambar hiasan destinasi pelancongan. Dipotong ke 16:9 dan ditukar ke WebP"
+ },
+ {
+  "fail": "gambar/TR/tr-osaka-1.webp",
+  "pencipta": "663highland",
+  "lesen": "CC BY 2.5",
+  "sumber": "https://commons.wikimedia.org/wiki/File:Osaka_Castle_02bs3200.jpg",
+  "nota": "Gambar hiasan destinasi pelancongan. Dipotong ke 16:9 dan ditukar ke WebP"
+ },
+ {
+  "fail": "gambar/TR/tr-phuquoc-0.webp",
+  "pencipta": "Elmschrat",
+  "lesen": "CC0",
+  "sumber": "https://commons.wikimedia.org/wiki/File:1_Phu_Quoc_beach_Saigon_Phu_Quoc_Resort_and_Spa.jpg",
+  "nota": "Gambar hiasan destinasi pelancongan. Dipotong ke 16:9 dan ditukar ke WebP"
+ },
+ {
+  "fail": "gambar/TR/tr-phuquoc-1.webp",
+  "pencipta": "Elmschrat",
+  "lesen": "CC BY-SA 4.0",
+  "sumber": "https://commons.wikimedia.org/wiki/File:Phu_Quoc_beach_01.jpg",
+  "nota": "Gambar hiasan destinasi pelancongan. Dipotong ke 16:9 dan ditukar ke WebP"
+ },
+ {
+  "fail": "gambar/TR/tr-phuquoc-2.webp",
+  "pencipta": "Elmschrat",
+  "lesen": "CC BY-SA 4.0",
+  "sumber": "https://commons.wikimedia.org/wiki/File:3_Phu_Quoc_beach_and_airplane.jpg",
+  "nota": "Gambar hiasan destinasi pelancongan. Dipotong ke 16:9 dan ditukar ke WebP"
+ },
+ {
+  "fail": "gambar/TR/tr-sapa-1.webp",
+  "pencipta": "Jakub Hałun",
+  "lesen": "CC BY 4.0",
+  "sumber": "https://commons.wikimedia.org/wiki/File:Road_and_paddy_fields_in_Sa_Pa,_Vietnam,_20240126_1203_3590.jpg",
+  "nota": "Gambar hiasan destinasi pelancongan. Dipotong ke 16:9 dan ditukar ke WebP"
+ },
+ {
+  "fail": "gambar/TR/tr-sapa-2.webp",
+  "pencipta": "Christophe95",
+  "lesen": "CC BY-SA 4.0",
+  "sumber": "https://commons.wikimedia.org/wiki/File:Rice_terraces_in_Sa_Pa_03.jpg",
+  "nota": "Gambar hiasan destinasi pelancongan. Dipotong ke 16:9 dan ditukar ke WebP"
+ },
+ {
+  "fail": "gambar/TR/tr-seoul-0.webp",
+  "pencipta": "UNC - CFC - USFK",
+  "lesen": "CC BY 2.0",
+  "sumber": "https://commons.wikimedia.org/wiki/File:View_from_Namsan_Tower_1998.jpg",
+  "nota": "Gambar hiasan destinasi pelancongan. Dipotong ke 16:9 dan ditukar ke WebP"
+ },
+ {
+  "fail": "gambar/TR/tr-seoulwinter-1.webp",
+  "pencipta": "Korea.net / Korean Culture and Information Service (Jeon Han)",
+  "lesen": "CC BY-SA 2.0",
+  "sumber": "https://commons.wikimedia.org/wiki/File:KOCIS_Korea_Snowfall_in_Gyeongbokgung_14_(11318929223).jpg",
+  "nota": "Gambar hiasan destinasi pelancongan. Dipotong ke 16:9 dan ditukar ke WebP"
+ },
+ {
+  "fail": "gambar/TR/tr-seoulwinter-2.webp",
+  "pencipta": "Korea.net / Korean Culture and Information Service (Jeon Han)",
+  "lesen": "CC BY-SA 2.0",
+  "sumber": "https://commons.wikimedia.org/wiki/File:KOCIS_Korea_Snowfall_in_Gyeongbokgung_19_(11318862306).jpg",
+  "nota": "Gambar hiasan destinasi pelancongan. Dipotong ke 16:9 dan ditukar ke WebP"
+ },
+ {
+  "fail": "gambar/TR/tr-shanghai-0.webp",
+  "pencipta": "King of Hearts",
+  "lesen": "CC BY-SA 4.0",
+  "sumber": "https://commons.wikimedia.org/wiki/File:Pudong_Shanghai_November_2017_panorama.jpg",
+  "nota": "Gambar hiasan destinasi pelancongan. Dipotong ke 16:9 dan ditukar ke WebP"
+ },
+ {
+  "fail": "gambar/TR/tr-shanghai-1.webp",
+  "pencipta": "King of Hearts",
+  "lesen": "CC BY-SA 4.0",
+  "sumber": "https://commons.wikimedia.org/wiki/File:Pudong_Shanghai_November_2017_HDR_panorama.jpg",
+  "nota": "Gambar hiasan destinasi pelancongan. Dipotong ke 16:9 dan ditukar ke WebP"
+ },
+ {
+  "fail": "gambar/TR/tr-shenzhen-1.webp",
+  "pencipta": "Vikarna",
+  "lesen": "CC BY-SA 4.0",
+  "sumber": "https://commons.wikimedia.org/wiki/File:Futian_20220624.jpg",
+  "nota": "Gambar hiasan destinasi pelancongan. Dipotong ke 16:9 dan ditukar ke WebP"
+ },
+ {
+  "fail": "gambar/TR/tr-swiss-0.webp",
+  "pencipta": "Keith Halstead",
+  "lesen": "CC BY-SA 3.0",
+  "sumber": "https://commons.wikimedia.org/wiki/File:Lauterbrunnen-valley.jpg",
+  "nota": "Gambar hiasan destinasi pelancongan. Dipotong ke 16:9 dan ditukar ke WebP"
+ },
+ {
+  "fail": "gambar/TR/tr-swiss-1.webp",
+  "pencipta": "chensiyuan",
+  "lesen": "CC BY-SA 4.0",
+  "sumber": "https://commons.wikimedia.org/wiki/File:1_lauterbrunnen_valley_2012.jpg",
+  "nota": "Gambar hiasan destinasi pelancongan. Dipotong ke 16:9 dan ditukar ke WebP"
+ },
+ {
+  "fail": "gambar/TR/tr-taipei-0.webp",
+  "pencipta": "CEphoto, Uwe Aranas",
+  "lesen": "CC BY-SA 3.0",
+  "sumber": "https://commons.wikimedia.org/wiki/File:Taipei_Taiwan_Taipei-101-Tower-01.jpg",
+  "nota": "Gambar hiasan destinasi pelancongan. Dipotong ke 16:9 dan ditukar ke WebP"
+ },
+ {
+  "fail": "gambar/TR/tr-taipei-2.webp",
+  "pencipta": "Andrew Van Ova",
+  "lesen": "CC BY 2.0",
+  "sumber": "https://commons.wikimedia.org/wiki/File:Taipei_skyline_2014.jpg",
+  "nota": "Gambar hiasan destinasi pelancongan. Dipotong ke 16:9 dan ditukar ke WebP"
+ },
+ {
+  "fail": "gambar/TR/tr-turkiye-1.webp",
+  "pencipta": "Benh LIEU SONG (Flickr)",
+  "lesen": "CC BY-SA 4.0",
+  "sumber": "https://commons.wikimedia.org/wiki/File:Cappadocia_Aerial_View_Landscape.jpg",
+  "nota": "Gambar hiasan destinasi pelancongan. Dipotong ke 16:9 dan ditukar ke WebP"
+ },
+ {
+  "fail": "gambar/TR/tr-turkiye-2.webp",
+  "pencipta": "Bernard Gagnon",
+  "lesen": "CC BY-SA 3.0",
+  "sumber": "https://commons.wikimedia.org/wiki/File:Hot_air_balloon_in_Cappadocia_02.jpg",
+  "nota": "Gambar hiasan destinasi pelancongan. Dipotong ke 16:9 dan ditukar ke WebP"
+ },
+ {
+  "fail": "gambar/TR/tr-xian-0.webp",
+  "pencipta": "xiquinhosilva",
+  "lesen": "CC BY 2.0",
+  "sumber": "https://commons.wikimedia.org/wiki/File:51714-Terracota-Army.jpg",
+  "nota": "Gambar hiasan destinasi pelancongan. Dipotong ke 16:9 dan ditukar ke WebP"
+ },
+ {
+  "fail": "gambar/TR/tr-xian-1.webp",
+  "pencipta": "Gary Todd",
+  "lesen": "CC0",
+  "sumber": "https://commons.wikimedia.org/wiki/File:Qin_Shihuang_Terracotta_Army,_Pit_1.jpg",
+  "nota": "Gambar hiasan destinasi pelancongan. Dipotong ke 16:9 dan ditukar ke WebP"
+ },
+ {
+  "fail": "gambar/TR/tr-yunnan-0.webp",
+  "pencipta": "chensiyuan",
+  "lesen": "CC BY-SA 4.0",
+  "sumber": "https://commons.wikimedia.org/wiki/File:1_lijiang_old_town_night.jpg",
+  "nota": "Gambar hiasan destinasi pelancongan. Dipotong ke 16:9 dan ditukar ke WebP"
+ },
+ {
+  "fail": "gambar/TR/tr-yunnan-1.webp",
+  "pencipta": "CEphoto, Uwe Aranas",
+  "lesen": "CC BY-SA 3.0",
+  "sumber": "https://commons.wikimedia.org/wiki/File:Lijiang_Yunnan_Heritage-shops-in-old-town-01.jpg",
+  "nota": "Gambar hiasan destinasi pelancongan. Dipotong ke 16:9 dan ditukar ke WebP"
+ },
+ {
+  "fail": "gambar/TR/tr-zhangjiajie-1.webp",
+  "pencipta": "xiquinhosilva",
+  "lesen": "CC BY 2.0",
+  "sumber": "https://commons.wikimedia.org/wiki/File:Zhangjiajie_National_Forest_Park_38023-Zhangjiajie_(48757574461).jpg",
+  "nota": "Gambar hiasan destinasi pelancongan. Dipotong ke 16:9 dan ditukar ke WebP"
+ },
+ {
+  "fail": "gambar/TR/tr-zhangjiajie-2.webp",
+  "pencipta": "xiquinhosilva",
+  "lesen": "CC BY 2.0",
+  "sumber": "https://commons.wikimedia.org/wiki/File:Zhangjiajie_National_Forest_Park_38099-Zhangjiajie_(48757253473).jpg",
+  "nota": "Gambar hiasan destinasi pelancongan. Dipotong ke 16:9 dan ditukar ke WebP"
  }
 ];
