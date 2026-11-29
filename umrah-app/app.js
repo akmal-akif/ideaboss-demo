@@ -52,6 +52,7 @@ const IKON = {
   fail: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',
   loceng: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>',
   main: '<path d="M7 4v16l13-8z" fill="currentColor" stroke="none"/>',
+  tren: '<rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M9 21l-2-3M15 21l2-3M8.5 14.5h.01M15.5 14.5h.01"/>',
   katil: '<path d="M2 4v16M2 8h18a2 2 0 0 1 2 2v10M2 17h20M6 8v9"/>'
 };
 const ic = (n, cls = '') => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${IKON[n] || ''}</svg>`;
@@ -492,8 +493,9 @@ function vUtama() {
     <label class="medan">Berapa orang?${pilihOrang('data-f="orang"', orangCari())}</label>
     <button class="btn" type="submit">${ic('cari')}Cari pakej</button>
   </form>
-  ${panel('', aksesPantas([['pakej', 'Umrah', 'cari'], ['lawatan', 'Percutian', 'kapal'], ['kursus', 'Kursus', 'buku'], ['cawangan', 'Cawangan', 'pin']]), '', 'panel-akses')}
+  ${panel('', aksesPantas([['pakej', 'Umrah', 'cari'], ['haji', 'Haji', 'bulan'], ['lawatan', 'Percutian', 'kapal'], ['kursus', 'Kursus', 'buku'], ['cawangan', 'Cawangan', 'pin']]), '', 'panel-akses')}
   ${panel('Pakej umrah', `<div class="rel">${kat.map(x => `<a class="kad-foto" href="#/pakej" data-aksi="kat" data-nilai="${esc(x.k)}">${gb(x.kod, '', '', x.k)}<span class="kf-teks"><span class="kf-kecil">${x.bil} pakej</span><b>${esc(x.k)}</b><span>Dari ${rm(x.min)}</span></span></a>`).join('')}</div>`, `<a href="#/pakej">Semua</a>`)}
+  ${typeof HAJI !== 'undefined' ? panel(`Haji ${HAJI.musim}`, `<p class="kecil redup" style="margin:-6px 0 0">Untuk jemaah yang menerima surat tawaran haji Tabung Haji.</p><div class="rel">${HAJI.pakej.map(h => `<a class="kad-foto" href="#/haji/${esc(h.id)}">${gb(h.gambar, '', '', h.nama)}<span class="kf-teks"><span class="kf-kecil">${esc(h.lencana)}</span><b>${esc(h.nama)}</b><span>Dari ${rm(hajiMin(h))}</span></span></a>`).join('')}</div>`, `<a href="#/haji">Semua</a>`) : ''}
   ${panel('Tempat yang anda akan jejaki', `<p class="kecil redup" style="margin:-6px 0 0">Rakaman jemaah Juara sendiri di Tanah Suci.</p><div class="rel">${TEMPAT_UTAMA.map(([v, n, b]) => `<div class="kad-foto">${media(v, '', n, '')}<span class="kf-teks"><span class="kf-kecil">${b}</span><b>${n}</b></span></div>`).join('')}</div>`)}
   ${panel('Percutian bersama Juara', pilihTour.length ? `<div class="rel">${pilihTour.map(t => `<a class="kad-foto" href="#/lawatan/${esc(t.id)}">${gbUrl(t.gambar[0], t.tajuk, '')}<span class="kf-teks"><span class="kf-kecil">${esc(t.negara)}</span><b>${esc(t.tajuk)}</b><span>Dari ${rm(t.hargaMin)}</span></span></a>`).join('')}</div>`
     : S.lawatanRalat ? `<a class="btn garis" href="#/lawatan">Lihat pakej pelancongan</a>` : `<div class="rel">${rangka(3, 260)}</div>`, `<a href="#/lawatan">Semua</a>`)}
@@ -573,6 +575,205 @@ function vTiada(f) {
 }
 
 /* ===== Butiran pakej: hero video, tarikh dropdown, laluan perjalanan bervideo ===== */
+/* ===== Itinerari hari demi hari =====
+   Jadual contoh dijana dari pakej (tempoh, laluan penerbangan, hotel, Taif, Badar, tren, Turki).
+   Masa ditulis ikut waktu (Subuh, Pagi, Petang) sahaja kerana jam sebenar ikut jadual kumpulan. */
+const MAKAN3 = 'Sarapan, makan tengah hari dan makan malam';
+function janaItinerari(p, sel) {
+  const n = (p.nama || '').toLowerCase(), N = Math.max(7, parseInt(p.hari, 10) || 12);
+  const makkahDulu = /^\s*JED/i.test(sel.laluan || ''), pulangJed = /ke JED\s*$/i.test(sel.laluan || '') || !sel.laluan;
+  const taif = /taif/.test(n), bermalamTaif = /malam di taif|bermalam/.test(n), badar = /badar/.test(n), tren = /train|tren/.test(n), turki = /turki|istanbul/.test(((p.kat || '') + ' ' + n).toLowerCase());
+  const mk = (sel.makkah && sel.makkah.nama) || 'Hotel di Makkah', md = (sel.madinah && sel.madinah.nama) || 'Hotel di Madinah';
+  const syk = sel.syarikat || 'Penerbangan';
+  const hTurki = turki ? 3 : 0, baki = Math.max(4, N - 3 - hTurki);
+  const hMd = Math.max(2, Math.round(baki * 0.42)), hMk = Math.max(2, baki - hMd);
+  const MD = [
+    { tajuk: 'Masjid Nabawi dan Raudhah', ringkas: 'Hari penuh pertama di Madinah. Solat berjemaah di Masjid Nabawi dan ziarah Raudhah ikut giliran permit Nusuk.', gambar: 'IT-03', akt: [['Subuh', 'IT-03', 'Subuh berjemaah', 'Berkumpul di lobi hotel sebelum Subuh'], ['Pagi', 'IT-04', 'Taklimat adab di Masjid Nabawi', 'Bersama mutawwif kumpulan'], ['Malam', 'IT-04', 'Ziarah Raudhah', 'Ikut giliran permit Nusuk, lelaki dan wanita berasingan']] },
+    { tajuk: 'Ziarah luar Madinah', ringkas: 'Lawatan ke tempat bersejarah di sekitar Madinah dengan bas bersama mutawwif.', gambar: 'IT-05', akt: [['Pagi', 'IT-05', 'Masjid Quba', 'Solat sunat dua rakaat, pahala seperti umrah'], ['Pagi', 'IT-06', 'Jabal Uhud dan Makam Syuhada', 'Imbas kisah Perang Uhud'], ['Tengah hari', 'IT-08', 'Ladang kurma', 'Masa membeli kurma dan buah tangan']] },
+    { tajuk: 'Ziarah dalam Madinah', ringkas: 'Ziarah masjid bersejarah dalam kota dan kuliah sirah bersama mutawwif.', gambar: 'IT-07', akt: [['Pagi', 'IT-07', 'Masjid Qiblatain', 'Masjid dua kiblat'], ['Petang', 'JR-madinah-poster', 'Kuliah sirah Nabi', 'Di hotel bersama mutawwif'], ['Malam', 'IT-03', 'Ibadah di Masjid Nabawi', 'Masa bebas untuk beribadah']] },
+    { tajuk: 'Ibadah di Masjid Nabawi', ringkas: 'Hari bebas untuk memperbanyak ibadah di Masjid Nabawi.', gambar: 'JR-nabawi-payung', akt: [['Subuh', 'IT-03', 'Subuh berjemaah', 'Masjid Nabawi'], ['Pagi', 'JR-nabawi-payung', 'Masa bebas', 'Beribadah atau berehat'], ['Malam', 'IT-04', 'Ziarah makam Rasulullah', 'Selepas Isyak, ikut keadaan']] }
+  ];
+  const MK = [
+    { tajuk: 'Ziarah luar Makkah', ringkas: "Lawatan ke tempat bersejarah di sekitar Makkah dan niat umrah kedua dari Ji'ranah.", gambar: 'IT-11', akt: [['Pagi', 'IT-22', 'Jabal Thawr', 'Gua tempat Rasulullah berlindung semasa hijrah'], ['Pagi', 'IT-11', 'Padang Arafah dan Jabal Rahmah', 'Tempat wukuf jemaah haji'], ['Pagi', 'IT-12', 'Mina dan Muzdalifah', 'Dilihat dari dalam bas'], ['Tengah hari', 'JR-ziarah-makkah', "Miqat Ji'ranah", 'Niat umrah kedua, kemudian tawaf dan saie']] },
+    taif && { tajuk: bermalamTaif ? 'Ke Taif dan bermalam' : 'Ziarah Taif', ringkas: 'Perjalanan ke Taif, bandar tanah tinggi yang sejuk, melalui jalan pergunungan Al Hada.', gambar: 'IT-21', akt: [['Pagi', 'IT-21', 'Jalan pergunungan Al Hada', 'Pemandangan dari atas bukit'], ['Tengah hari', 'IT-15', 'Bandar Taif dan ladang ros', 'Ikut musim'], ['Petang', 'IT-02', 'Miqat Qarnul Manazil', 'Niat umrah, kemudian pulang ke Makkah']], tidur: bermalamTaif ? 'Hotel di Taif' : '' },
+    { tajuk: "Umrah sunat dari Tan'im", ringkas: "Niat umrah sunat di Masjid Tan'im (Masjid Aisyah) dan melihat Jabal Nur.", gambar: 'IT-14', akt: [['Pagi', 'IT-13', 'Jabal Nur, Gua Hira', 'Dilihat dari kaki bukit'], ['Pagi', 'IT-14', "Masjid Tan'im", 'Niat umrah sunat'], ['Tengah hari', 'IT-09', 'Tawaf dan saie', 'Bersama mutawwif']] },
+    { tajuk: 'Ibadah di Masjidil Haram', ringkas: 'Hari bebas untuk tawaf sunat dan beribadah di Masjidil Haram.', gambar: 'JR-kaabah-malam', akt: [['Subuh', 'JR-kaabah-siang', 'Subuh berjemaah', 'Masjidil Haram'], ['Pagi', 'JR-ziarah-makkah', 'Kuliah agama', 'Di hotel bersama mutawwif'], ['Malam', 'JR-kaabah-malam', 'Tawaf sunat', 'Masa bebas']] }
+  ].filter(Boolean);
+  const isi = (L, k) => Array.from({ length: k }, (_, i) => ({ ...(L[i] || L[L.length - 1]) }));
+  const blokMd = isi(MD, hMd).map(d => ({ ...d, tempat: 'Madinah', tidur: d.tidur || md, makan: MAKAN3 }));
+  const blokMk = isi(MK, hMk).map(d => ({ ...d, tempat: d.gambar === 'IT-21' ? 'Taif' : 'Makkah', tidur: d.tidur || mk, makan: MAKAN3 }));
+  const D = [];
+  if (makkahDulu) D.push({ tempat: 'Kuala Lumpur ke Makkah', tajuk: 'Berlepas ke Jeddah', ringkas: 'Berkumpul di kaunter Juara KLIA dan terbang ke Jeddah, kemudian bas ke Makkah untuk umrah pertama.', gambar: 'IT-01', akt: [['Pagi', 'IT-01', 'Berkumpul di KLIA', 'Kaunter Juara. Bawa pasport, pakai ihram sebelum naik pesawat'], ['Tengah hari', 'IT-19', 'Penerbangan ke Jeddah', `${syk} · lebih kurang 9 jam. Niat ihram sebelum miqat`], ['Malam', 'IT-09', 'Umrah pertama', 'Tawaf, saie dan tahallul bersama mutawwif']], tidur: mk, makan: 'Dalam penerbangan dan makan malam' });
+  else D.push({ tempat: 'Kuala Lumpur ke Madinah', tajuk: 'Berlepas ke Madinah', ringkas: 'Berkumpul di kaunter Juara KLIA dan terbang ke Madinah, kemudian daftar masuk hotel.', gambar: 'IT-01', akt: [['Pagi', 'IT-01', 'Berkumpul di KLIA', 'Kaunter Juara. Bawa pasport'], ['Tengah hari', 'IT-19', 'Penerbangan ke Madinah', `${syk} · lebih kurang 9 jam`], ['Malam', 'HT-madinah-1', 'Daftar masuk hotel', md]], tidur: md, makan: 'Dalam penerbangan dan makan malam' });
+  const pindahKeMakkah = () => tren
+    ? { tempat: 'Madinah ke Makkah', tajuk: 'Tren laju Haramain ke Makkah', ringkas: 'Pakai ihram di hotel. Perjalanan dengan tren laju Haramain, kemudian umrah di Makkah.', gambar: 'IT-23', akt: [['Pagi', 'IT-23', 'Stesen Haramain Madinah', 'Pakai ihram sebelum bertolak'], ['Pagi', 'JR-tren', 'Tren ke Makkah', 'Niat ihram ketika melalui miqat'], ['Malam', 'IT-09', 'Umrah', 'Tawaf, saie dan tahallul bersama mutawwif']], tidur: mk, makan: MAKAN3 }
+    : { tempat: 'Madinah ke Makkah', tajuk: badar ? 'Ziarah Badar dan ke Makkah' : 'Bertolak ke Makkah', ringkas: `Bas ke Makkah${badar ? ', singgah di Badar' : ''}. Niat ihram di Bir Ali, kemudian umrah setiba di Makkah.`, gambar: badar ? 'IT-16' : 'IT-02', akt: [['Pagi', 'IT-02', 'Miqat Bir Ali', 'Solat sunat ihram dan niat umrah'], badar && ['Tengah hari', 'IT-16', 'Ziarah Badar', 'Tapak Perang Badar'], ['Malam', 'IT-09', 'Umrah', 'Tawaf, saie dan tahallul bersama mutawwif']].filter(Boolean), tidur: mk, makan: MAKAN3 };
+  const pindahKeMadinah = () => ({ tempat: 'Makkah ke Madinah', tajuk: tren ? 'Tren laju Haramain ke Madinah' : badar ? 'Ziarah Badar dan ke Madinah' : 'Bertolak ke Madinah', ringkas: `Tawaf wida' sebelum meninggalkan Makkah, kemudian ${tren ? 'tren' : 'bas'} ke Madinah.`, gambar: tren ? 'IT-18' : badar ? 'IT-16' : 'JR-nabawi-payung', akt: [['Pagi', 'IT-09p', "Tawaf wida'", 'Tawaf selamat tinggal'], tren ? ['Tengah hari', 'JR-tren', 'Tren ke Madinah', 'Tren laju Haramain'] : badar ? ['Tengah hari', 'IT-16', 'Ziarah Badar', 'Tapak Perang Badar'] : ['Tengah hari', 'JR-nabawi-payung', 'Perjalanan bas', 'Bersama petugas Juara'], ['Malam', 'HT-madinah-1', 'Daftar masuk hotel', md]], tidur: md, makan: MAKAN3 });
+  if (makkahDulu) { D.push(...blokMk, pindahKeMadinah(), ...blokMd); }
+  else { D.push(...blokMd, pindahKeMakkah(), ...blokMk); }
+  if (turki) D.push(
+    { tempat: 'Ke Istanbul', tajuk: 'Terbang ke Istanbul', ringkas: 'Penerbangan dari Arab Saudi ke Istanbul dan daftar masuk hotel.', gambar: 'IT-20', akt: [['Pagi', 'IT-19', 'Penerbangan ke Istanbul', 'Lebih kurang 4 jam'], ['Malam', 'IT-20', 'Daftar masuk hotel', 'Istanbul']], tidur: 'Hotel di Istanbul', makan: MAKAN3 },
+    { tempat: 'Istanbul', tajuk: 'Ziarah Istanbul', ringkas: 'Ziarah masjid dan tempat bersejarah di Istanbul.', gambar: 'IT-20', akt: [['Pagi', 'IT-20', 'Masjid Biru dan Hagia Sophia', 'Kawasan Sultanahmet'], ['Petang', 'IT-20', 'Selat Bosphorus', 'Ikut jadual kumpulan']], tidur: 'Hotel di Istanbul', makan: MAKAN3 },
+    { tempat: 'Istanbul', tajuk: 'Masa bebas di Istanbul', ringkas: 'Masa bebas dan membeli-belah sebelum pulang.', gambar: 'IT-20', akt: [['Pagi', 'IT-20', 'Grand Bazaar', 'Masa membeli-belah']], tidur: 'Hotel di Istanbul', makan: MAKAN3 });
+  const dariMd = !turki && !pulangJed;
+  D.push({ tempat: 'Pulang ke Malaysia', tajuk: 'Pulang ke tanah air', ringkas: turki ? 'Penerbangan pulang dari Istanbul ke Kuala Lumpur.' : dariMd ? "Ziarah wida' di Masjid Nabawi, kemudian ke lapangan terbang Madinah untuk pulang." : "Tawaf wida', kemudian bas ke Jeddah untuk penerbangan pulang.", gambar: turki ? 'IT-19' : dariMd ? 'IT-03' : 'IT-17',
+    akt: (turki ? [['Pagi', 'IT-19', 'Penerbangan pulang', 'Istanbul ke Kuala Lumpur']] : dariMd ? [['Pagi', 'IT-04', "Ziarah wida'", 'Masjid Nabawi'], ['Petang', 'IT-19', 'Penerbangan pulang', 'Madinah ke Kuala Lumpur']] : [['Pagi', 'IT-09p', "Tawaf wida'", 'Masjidil Haram'], ['Tengah hari', 'IT-17', 'Ke Jeddah', 'Singgah di Masjid Terapung jika masa mengizinkan'], ['Malam', 'IT-19', 'Penerbangan pulang', 'Jeddah ke Kuala Lumpur']]).concat([['Tiba', 'IT-01', 'Tiba di KLIA', 'Petugas Juara bantu urusan bagasi']]), tidur: '', makan: 'Sarapan dan dalam penerbangan' });
+  // Laraskan bilangan hari dengan tempoh pakej
+  while (D.length > N) { const i = D.findIndex((d, j) => j > 0 && /^Ibadah di/.test(d.tajuk)); D.splice(i > 0 ? i : D.length - 2, 1); }
+  while (D.length < N) { const i = D.findIndex(d => /^Pulang ke tanah/.test(d.tajuk)); D.splice(i, 0, { ...MK[MK.length - 1], tempat: 'Makkah', tidur: mk, makan: MAKAN3 }); }
+  const out = D.map((d, i) => ({ ...d, no: i + 1, tarikh: sel.d ? tambahHari(sel.d, i) : '' }));
+  out.malam = parseInt(String(p.hari || '').split(/hari/i)[1], 10) || 0;
+  return out;
+}
+function lukisItinerari(D, buka = 2) {
+  const kota = [];
+  D.slice(0, -1).forEach(d => {
+    const k = /Istanbul/.test(d.tempat) ? 'Istanbul' : /Taif/.test(d.tempat) || /ke Makkah$|^Makkah/.test(d.tempat) ? 'Makkah' : /ke Madinah$|^Madinah/.test(d.tempat) ? 'Madinah' : '';
+    if (!k) return; const x = kota[kota.length - 1]; if (x && x[0] === k) x[1]++; else kota.push([k, 1]);
+  });
+  // Malam terakhir biasanya dalam penerbangan pulang: ikut bilangan malam pakej
+  let lebih = kota.reduce((a, x) => a + x[1], 0) - (D.malam || 99);
+  for (let i = kota.length - 1; i >= 0 && lebih > 0; i--) { const t = Math.min(lebih, kota[i][1] - 1); kota[i][1] -= t; lebih -= t; }
+  return `<div class="itin-laluan">${['Kuala Lumpur', ...kota.map(([k, m]) => `${k} <span class="redup">${m} malam</span>`), 'Kuala Lumpur'].map(x => `<span>${x}</span>`).join(ic('kanan'))}</div>
+  <div class="itin">${D.reduce((G, d) => { const x = G[G.length - 1]; if (x && /^Ibadah di/.test(d.tajuk) && x.tajuk === d.tajuk) x.akhir = d; else G.push({ ...d }); return G; }, []).map((d, i) => `
+    <details class="itin-hari"${i < buka ? ' open' : ''}>
+      <summary>
+        <span class="itin-no"><span>Hari</span><b class="num">${d.no}${d.akhir ? `<small>hingga ${d.akhir.no}</small>` : ""}</b></span>
+        <span class="itin-tajuk"><b>${esc(d.tajuk)}</b><span class="kecil redup">${d.tarikh ? (d.akhir ? `${fTkh(d.tarikh)} hingga ${fTkh(d.akhir.tarikh)} · ` : `${fHari(d.tarikh)}, ${fTkh(d.tarikh)} · `) : ''}${esc(d.tempat)}${d.akhir ? ` · ${d.akhir.no - d.no + 1} hari` : ''}</span></span>
+        <span class="itin-panah">${ic('kanan')}</span>
+      </summary>
+      <div class="itin-isi">
+        <figure class="itin-gambar">${gb(d.gambar, '', 'r169', LABEL_IT[d.gambar] || d.tajuk)}</figure>
+        <div class="itin-teks">
+          <p>${esc(d.ringkas)}</p>
+          <ol class="itin-akt">${d.akt.map(([m, k, t, nt]) => `<li>${gb(k, '', 'r11', t)}<span><span class="itin-masa">${esc(m)}</span><b>${esc(t)}</b>${nt ? `<span class="kecil redup">${esc(nt)}</span>` : ''}</span></li>`).join('')}</ol>
+          <div class="itin-meta">${d.tidur ? `<span>${ic('katil')}<span><span class="kecil redup">Penginapan</span><b>${esc(d.tidur)}</b></span></span>` : ''}${d.makan ? `<span>${ic('betul')}<span><span class="kecil redup">Makan</span><b>${esc(d.makan)}</b></span></span>` : ''}</div>
+        </div>
+      </div>
+    </details>`).join('')}</div>`;
+}
+
+/* ===== Haji (pakej swasta 1448H, data dari haji.js) ===== */
+const cariHaji = id => typeof HAJI !== 'undefined' && HAJI.pakej.find(x => x.id === id);
+const hajiMin = h => Math.min(...h.harga.map(x => x[3]));
+const MANASIK_GB = [[/tiba/i, 'IT-19'], [/arafah/i, 'IT-11'], [/muzdalifah/i, 'HJ-muzdalifah'], [/jamrat|jamarat/i, 'HJ-jamrah'], [/khemah|mina/i, 'HJ-mina'], [/tawaf/i, 'HJ-tawaf'], [/saie/i, 'IT-10'], [/aziziyah/i, 'HJ-mina-malam'], [/hotel|makkah|haram/i, 'IT-09p']];
+const gbManasik = t => (MANASIK_GB.find(([r]) => r.test(t)) || [0, ''])[1];
+const PERJALANAN_HAJI = [
+  ['IT-19', 'Tiba di Tanah Suci', 'Penerbangan sewa khas ke Jeddah atau Madinah, tarikh ikut ketentuan TH.'],
+  ['IT-03', 'Madinah', 'Solat di Masjid Nabawi, ziarah Raudhah dan tempat bersejarah.'],
+  ['IT-09', 'Makkah', 'Umrah bersama pembimbing dan ibadah di Masjidil Haram sementara menunggu hari wukuf.'],
+  ['HJ-mina', '8 Zulhijjah · Mina', 'Hari Tarwiyah. Jemaah bergerak ke khemah di Mina (ikut pakej).'],
+  ['IT-11', '9 Zulhijjah · Arafah', 'Wukuf di Arafah, rukun haji yang paling utama.'],
+  ['HJ-muzdalifah', 'Malam 10 Zulhijjah · Muzdalifah', 'Mabit atau murur dan mengutip batu untuk melontar.'],
+  ['HJ-jamrah', '10 hingga 13 Zulhijjah · Jamrat', 'Melontar Jamrat Kubra, bercukur, kemudian mabit di Mina pada hari tasyrik.'],
+  ['HJ-tawaf', 'Tawaf dan saie haji', 'Menyempurnakan rukun haji di Masjidil Haram, kemudian tawaf wida sebelum pulang.']
+];
+const hajiTutup = () => typeof HAJI !== 'undefined' && hariIni() > HAJI.tutup;
+function kadHaji(h) {
+  const hk = h.hotel.map(k => HAJI.hotel[k]).filter(x => x.kota === 'Makkah' || x.kota === 'Madinah');
+  return `<article class="kad pk haji-kad">
+    <a class="pk-gambar" href="#/haji/${esc(h.id)}" tabindex="-1" aria-hidden="true">${gb(h.gambar, '', 'r169', h.nama)}<span class="pk-lihat">Lihat butiran ${ic('kanan')}</span><span class="lencana pk-lencana haji-lencana">${esc(h.lencana)}</span></a>
+    <div class="isi">
+      <span class="kat">Haji ${esc(HAJI.musim)}</span>
+      <a class="nama" href="#/haji/${esc(h.id)}">${esc(h.nama)}</a>
+      <ul class="ciri">
+        ${hk.map(x => `<li>${ic('katil')}<span>${esc(x.nama)} <span class="redup">· ${esc(x.kota)}, ${esc(x.jarak.replace(/ ke dataran.*/, ''))}</span></span></li>`).join('')}
+        <li>${ic('kalendar')}<span>±40 hari <span class="redup">· penerbangan sewa khas</span></span></li>
+      </ul>
+      <div class="harga-bilik">${h.harga.map(([, n, , hr]) => `<span><span class="redup">${esc(n.replace('Bilik ber-', ''))} sebilik</span><b class="num">${rm(hr)}</b></span>`).join('')}</div>
+      <div class="harga"><span><span class="kecil redup">Dari, seorang</span><br><b class="num">${rm(hajiMin(h))}</b></span></div>
+      <div class="pk-butang">
+        <a class="btn garis kecil" href="#/haji/${esc(h.id)}">Butiran</a>
+        <a class="btn kecil" href="#/haji/${esc(h.id)}" data-aksi="haji-daftar">Daftar minat</a>
+      </div>
+    </div>
+  </article>`;
+}
+const heroGambar = kod => `<img class="hero-media" src="${esc((JT.gambar && JT.gambar[kod]) || '')}" alt="" aria-hidden="true">`;
+function vHaji() {
+  if (typeof HAJI === 'undefined') return kosong('IL-09', 'Ralat', 'Data haji tidak dapat dimuat', 'Cuba muat semula halaman.', '');
+  return `
+  <section class="hero hero-pakej">
+    ${heroGambar('HJ-tawaf')}
+    <div class="hero-teks">
+      <span class="hero-label">Haji ${esc(HAJI.musim)}</span>
+      <h1>Tunaikan haji dengan selesa</h1>
+      <p>Pakej swasta untuk jemaah yang menerima surat tawaran haji daripada Tabung Haji.</p>
+    </div>
+  </section>
+  <div class="haji-fakta">
+    <div>${ic('perisai')}<span><b>${esc(HAJI.lesen)}</b><span class="kecil redup">Lesen pengelola haji Tabung Haji</span></span></div>
+    <div>${ic('kalendar')}<span><b>±40 hari</b><span class="kecil redup">Penerbangan sewa khas, makan 3 kali sehari</span></span></div>
+    <div>${ic('dompet')}<span><b>Termasuk bayaran PJH ${rm(HAJI.pjh)}</b><span class="kecil redup">Didebit dari akaun Tabung Haji anda</span></span></div>
+  </div>
+  ${hajiTutup() ? `<p class="nota">${ic('info')}<span>Tarikh tutup pendaftaran pakej swasta ${esc(HAJI.musim)} ialah ${fTkh(HAJI.tutup, 1)}. Hantar maklumat anda, konsultan haji Juara akan semak kekosongan.</span></p>` : ''}
+  ${panel('Pilih pakej haji', `<p class="kecil redup" style="margin:-6px 0 0">Harga seorang, ikut bilangan penghuni bilik. Semua pakej sah di bawah Tabung Haji.</p><div class="grid-pakej">${HAJI.pakej.map(kadHaji).join('')}</div>`)}
+  ${panel('Perjalanan haji anda', `<ol class="haji-laluan">${PERJALANAN_HAJI.map(([g, t, d], i) => `<li><figure>${gb(g, '', 'r169', t)}<span class="haji-no num">${i + 1}</span></figure><b>${esc(t)}</b><span class="kecil redup">${esc(d)}</span></li>`).join('')}</ol>`)}
+  ${panel('Dalam setiap pakej', `<ul class="senarai-semak">${HAJI.semua.map(x => `<li>${ic('betul')}<span>${esc(x)}</span></li>`).join('')}</ul>`)}
+  ${panel('Perkhidmatan pilihan', `<p class="kecil redup" style="margin:-6px 0 0">Caj tambahan, boleh ditambah selepas mendaftar.</p><div class="haji-pilihan">${HAJI.pilihan.map(([n, d]) => `<div><b>${esc(n)}</b><span class="kecil redup">${esc(d)}</span></div>`).join('')}</div>`)}
+  <a class="promo-kursus" href="#/haji/${esc(HAJI.pakej[2].id)}" data-aksi="haji-daftar">
+    ${gb('HJ-mina-malam', '', '', 'Khemah Mina')}
+    <span class="pk-teks"><span class="kf-kecil">Dah terima surat tawaran?</span><b>Bincang dengan konsultan haji Juara</b><span>Kami bantu pilih pakej ikut bajet dan keperluan anda.</span><span class="btn putih kecil">Daftar minat ${ic('kanan')}</span></span>
+  </a>`;
+}
+function vHajiButiran(id) {
+  const h = cariHaji(id);
+  if (!h) return kosong('IL-07', 'Tiada', 'Pakej haji tidak dijumpai', 'Lihat senarai pakej haji.', `<a class="btn" href="#/haji">Pakej haji</a>`);
+  if (S.hajiSiap === id) return `
+    <div class="kad kosong">
+      <span class="lencana hijau">${ic('betul')}Maklumat diterima</span>
+      <h1 style="font-size:1.6rem">Terima kasih. Konsultan haji Juara akan hubungi anda.</h1>
+      <p class="redup" style="max-width:460px">Kami akan semak kekosongan pakej ${esc(h.nama)} dan terangkan langkah seterusnya melalui WhatsApp atau panggilan telefon.</p>
+      <a class="btn" href="${wa(`Assalamualaikum Juara Travel. Saya baru daftar minat pakej Haji ${HAJI.musim} ${h.nama}.`)}" target="_blank" rel="noopener">${ic('telefon')}WhatsApp konsultan</a>
+      <a href="#/haji">Lihat pakej haji lain</a>
+    </div>`;
+  if (S.hajiLompat) { S.hajiLompat = false; setTimeout(() => { const f = document.querySelector('.id-daftar-haji'); if (f) f.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 80); }
+  const draf = S.draf || {};
+  const hotel = h.hotel.map(k => HAJI.hotel[k]);
+  return `
+  <a href="#/haji" class="kecil" style="font-weight:600;display:inline-flex;align-items:center;gap:4px;margin-bottom:-14px">${ic('kembali')}Semua pakej haji</a>
+  <section class="hero hero-pakej">
+    ${heroGambar(h.gambar)}
+    <div class="hero-teks">
+      <span class="hero-label">Haji ${esc(HAJI.musim)} · ${esc(h.lencana)}</span>
+      <h1>${esc(h.nama)}</h1>
+      <p>±40 hari · penerbangan sewa khas · dari ${rm(hajiMin(h))} seorang</p>
+    </div>
+  </section>
+  <div class="dua-lajur">
+    <div class="kiri">
+      ${panel('Sekilas pakej', `<ul class="senarai-semak">${h.ringkas.map(x => `<li>${ic('betul')}<span>${esc(x)}</span></li>`).join('')}</ul>`)}
+      ${panel('Harga seorang', `<div class="bilik-pilih haji-harga">${h.harga.map(([kd, n, o, hr]) => `<div class="bilik"><span class="bilik-nama">${esc(n)}</span><span class="bilik-kecil">${o} orang sebilik · ${esc(kd)}</span><b class="num">${rm(hr)}</b><span class="bilik-kecil">seorang</span></div>`).join('')}</div>
+        ${h.nota ? `<p class="kecil redup" style="margin:0">${esc(h.nota)}</p>` : ''}
+        <p class="kecil redup" style="margin:0">Harga termasuk bayaran haji PJH ${rm(HAJI.pjh)} yang didebit dari akaun Tabung Haji anda.</p>`)}
+      ${panel('Hotel dan khemah', `<div class="grid-pakej">${hotel.map(x => `<div class="kad hotel" style="overflow:hidden">${gb(x.gambar, '', 'r169', x.nama)}<div class="pad stack" style="gap:2px"><span class="kecil redup">${esc(x.kota)}${x.kelas ? ' · ' + esc(x.kelas) : ''}</span><b>${esc(x.nama)}</b><span class="kecil" style="color:var(--dakwat2)">${esc(x.jarak)}</span></div></div>`).join('')}</div><p class="kecil redup" style="margin:0">Gambar hiasan. Gambar sebenar hotel dalam poster rasmi di bawah.</p>`)}
+      ${panel('Manasik haji pakej ini', `<ol class="manasik">${h.manasik.map((m, i) => { const g = gbManasik(m); return `<li><span class="titik">${i + 1}</span>${g ? gb(g, '', 'r11', m) : '<span class="manasik-kosong"></span>'}<span>${esc(m)}</span></li>`; }).join('')}</ol>`)}
+      ${h.kelebihan.map(([t, L]) => panel(esc(t), `<ul class="senarai-semak dua">${L.map(x => `<li>${ic('betul')}<span>${esc(x)}</span></li>`).join('')}</ul>`)).join('')}
+      ${panel('Poster rasmi', `<a href="${esc(h.poster)}" target="_blank" rel="noopener" class="poster-haji"><img src="${esc(h.poster)}" alt="Poster harga pakej haji ${esc(h.nama)}" loading="lazy"><span class="kecil">Tekan untuk besarkan</span></a>`)}
+    </div>
+    <aside class="kanan" aria-label="Daftar minat">
+      <form class="kad ringkasan id-daftar-haji" id="daftar-haji" data-borang="haji" data-id="${esc(h.id)}" novalidate>
+        <div><span class="kecil redup">Dari, seorang</span><br><b class="num" style="font-size:30px;line-height:1.1">${rm(hajiMin(h))}</b></div>
+        <b>Daftar minat untuk pakej ini</b>
+        <label class="medan">Nama penuh<input class="input" name="nama" autocomplete="name" required value="${esc(draf.nama || (S.user && S.user.displayName) || '')}"></label>
+        <label class="medan">Nombor telefon (WhatsApp)<input class="input" name="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="012-345 6789" required value="${esc(draf.tel || '')}"></label>
+        <label class="medan">Bilik<select class="input" name="bilik">${h.harga.map(([kd, n, , hr]) => `<option value="${esc(kd)}">${esc(n)} · ${rm(hr)}</option>`).join('')}</select></label>
+        <label class="medan">Bilangan jemaah${pilihOrang('name="bil"', 1, 10)}</label>
+        <label class="medan">Surat tawaran haji ${esc(HAJI.musim.split(' ')[0])}<select class="input" name="tawaran"><option value="">Pilih status</option><option>Sudah terima (giliran)</option><option>Sudah terima (selepas rayuan)</option><option>Belum terima</option></select></label>
+        <label style="display:flex;gap:12px;align-items:flex-start;font-size:13px;color:var(--dakwat2)"><input type="checkbox" name="setuju" style="width:22px;height:22px;flex:none;accent-color:var(--merah);margin-top:1px"><span>Saya bersetuju maklumat ini digunakan oleh Juara Travel untuk menghubungi saya tentang pakej haji, mengikut Akta Perlindungan Data Peribadi 2010.</span></label>
+        <p class="kecil redup" id="ralat-haji" role="alert" style="margin:0"></p>
+        <button class="btn penuh" type="submit">Hantar maklumat</button>
+        <a class="btn garis penuh" href="${wa(`Assalamualaikum Juara Travel. Saya nak tanya pakej Haji ${HAJI.musim} ${h.nama}.`)}" target="_blank" rel="noopener">${ic('telefon')}Tanya melalui WhatsApp</a>
+        <span class="kecil redup">Tiada bayaran dalam apps untuk haji. Konsultan akan terangkan bayaran dan dokumen Tabung Haji.</span>
+      </form>
+    </aside>
+  </div>
+  <div class="bar-tempah">
+    <span style="display:flex;flex-direction:column;flex:1"><span class="kecil redup">Dari, seorang</span><b class="num" style="font-size:20px">${rm(hajiMin(h))}</b></span>
+    <a class="btn kecil" href="#/haji/${esc(h.id)}" data-aksi="lompat" data-nilai="daftar-haji">Daftar minat</a>
+  </div>`;
+}
+
 function cariPakej(id) { return S.data && S.data.pakej.find(p => p.id === id); }
 // Hentian perjalanan disusun ikut nama pakej dan laluan penerbangan (JED dahulu = Makkah dahulu)
 function hentian(p, sel) {
@@ -670,6 +871,7 @@ function vButiran(id) {
       ${panel('Perjalanan anda', `
         <ol class="laluan">${H.map((x, i) => { const m = media(x.v, x.g, x.t); return `<li class="hentian${m ? '' : ' tanpa-media'}"><span class="titik">${i + 1}</span><div class="hentian-isi">${m ? `<div class="hentian-media">${m}</div>` : ''}<div class="hentian-teks"><b>${esc(x.t)}</b>${x.sub ? `<span class="kecil" style="color:var(--dakwat2)">${esc(x.sub)}</span>` : ''}${x.d ? `<p class="kecil redup">${esc(x.d)}</p>` : ''}${x.ekstra ? `<div class="ekstra">${x.ekstra.map(([v, nm]) => `<figure>${media(v, '', nm, 'r45')}<figcaption>${nm}</figcaption></figure>`).join('')}</div>` : ''}</div></div></li>`; }).join('')}</ol>
         <p class="kecil redup" style="margin:0">Video daripada rakaman jemaah Juara. Senarai ziarah dan jadual harian yang tepat ada dalam itinerari kumpulan anda.</p>`)}
+      ${panel('Itinerari hari demi hari', `<p class="kecil redup" style="margin:-6px 0 0">Contoh jadual untuk ${esc(p.hari)}, berlepas ${fTkh(sel.d, 1)}. Jadual rasmi kumpulan diberi selepas tempahan disahkan.</p>${lukisItinerari(janaItinerari(p, sel))}`, '', 'panel-itin')}
       ${mk || md ? panel('Hotel', `<div class="grid-pakej">${hotelKad('Makkah', mk, sm, 'Haram')}${hotelKad('Madinah', md, sd, 'Nabawi')}</div>`) : ''}
       ${g.length > 1 ? panel('Gambar', `<div class="galeri n${g.length}">${g.map((k, i) => `<figure class="gal">${gb(k, '', 'r169', LABEL_IT[k] || p.nama)}${i && LABEL_IT[k] ? `<figcaption>${esc(LABEL_IT[k])}</figcaption>` : ''}</figure>`).join('')}</div>`) : ''}
     </div>
@@ -682,6 +884,19 @@ function vButiran(id) {
   </div>`;
 }
 
+// Tambahan pilihan semasa tempah umrah: takaful perjalanan dan tiket tren Haramain (harga dalam juara-tetapan.js)
+const trenTermasuk = p => /train|tren/i.test(p.nama || '');
+function kiraUmrah(t, bk, bil, ins, tren) {
+  const seorang = (t.bilik && t.bilik[bk]) || t.harga, hi = (JT.insurans && JT.insurans.umrah) || 0, ht = (JT.tren && JT.tren.harga) || 0;
+  const insurans = ins ? hi * bil : 0, trenJ = tren ? ht * bil : 0, deposit = JT.depositSeorang * bil;
+  return { seorang, pakej: seorang * bil, insurans, tren: trenJ, tambahan: insurans + trenJ, deposit, bayar: deposit + insurans + trenJ, jumlah: seorang * bil + insurans + trenJ };
+}
+const kotakTambahan = (aksi, on, ikon, tajuk, liputan, harga) => `<label class="kad pad insurans${on ? ' dipilih' : ''}">
+    <input type="checkbox" data-pilih="${aksi}"${on ? ' checked' : ''}>
+    <span class="ins-ikon">${ic(ikon)}</span>
+    <span class="stack" style="gap:4px;flex:1;min-width:0"><b>${tajuk}</b><span class="kecil redup">${liputan}</span></span>
+    <span class="ins-harga"><b class="num">${rm(harga)}</b><span class="kecil redup">seorang</span></span>
+  </label>`;
 function vTempah(id, kod) {
   if (!S.data) return rangka(1, 400);
   const p = cariPakej(id), t = p && p.tarikh.find(x => x.kod === kod);
@@ -697,35 +912,53 @@ function vTempah(id, kod) {
   const bilikAda = BILIK.filter(([k]) => t.bilik && t.bilik[k]);
   const bk = S.bilik[id] && t.bilik[S.bilik[id]] ? S.bilik[id] : (bilikAda[0] && bilikAda[0][0]);
   const bil = Math.min(S.bil[id] || orangCari(), Math.max(1, t.k));
-  const bkI = BILIK.find(([k]) => k === bk), harga = (t.bilik && t.bilik[bk]) || t.harga;
-  const draf = S.draf || {};
+  const bkI = BILIK.find(([k]) => k === bk), draf = S.draf || {};
+  const adaTren = !trenTermasuk(p) && JT.tren, ins = S.umrahIns === true, tren = !!adaTren && S.umrahTren === true;
+  const k = kiraUmrah(t, bk, bil, ins, tren), [st, sc] = seatTeks(t.k);
   return `
   <a href="#/pakej/${esc(id)}" class="kecil" style="font-weight:600;display:inline-flex;align-items:center;gap:4px;margin-bottom:-12px">${ic('kembali')}Kembali</a>
   <div class="dua-lajur">
-    <form class="kiri" data-borang="tempah" data-id="${esc(id)}" data-kod="${esc(kod)}" novalidate>
+    <form class="kiri" id="borang-tu" data-borang="tempah" data-id="${esc(id)}" data-kod="${esc(kod)}" novalidate>
       <h1 style="font-size:clamp(1.5rem,3vw,2.2rem)">Tempah tarikh ini</h1>
       <div class="kad ringkasan-tempah">
-        <div class="stack" style="gap:2px"><b>${esc(p.nama)}</b><span class="redup">${fTkh(t.d)} hingga ${fTkh(t.p, 1)} · ${esc(t.kod)}</span><span class="kecil ${seatTeks(t.k)[1]}">${seatTeks(t.k)[0]}</span></div>
+        <div class="tl-kepala">${gb(kodPakej(p)[0], '', 'r169', p.nama)}<div class="stack" style="gap:2px"><span class="kecil redup">${esc(p.kat)} · ${esc(p.hari)}</span><b>${esc(p.nama)}</b><span class="redup">${fHari(t.d)}, ${fTkh(t.d)} hingga ${fTkh(t.p, 1)}</span><span class="kecil"><span class="${sc}">${st}</span> <span class="redup">· ${esc(t.kod)}</span></span></div></div>
         <div class="stack" style="gap:8px"><span class="label-medan">Pilih bilik</span>${pilihBilik(id, bilikAda, t, bkI)}<input type="hidden" name="bilik" value="${esc(bk)}"></div>
         <label class="medan">Bilangan jemaah${pilihOrang('name="bil" data-pilih="bil"', bil, t.k, ` data-id="${esc(id)}"`)}</label>
-        <div class="jumlah">
-          <div class="baris"><span class="redup">${rm(harga)} seorang × ${bil} jemaah${bkI ? ` · ${bkI[2]} orang sebilik` : ''}</span></div>
-          <div class="baris"><span>Jumlah anggaran</span><b class="num" style="font-size:22px">${rm(harga * bil)}</b></div>
-          <div class="baris"><span>Deposit untuk ${bil} jemaah</span><b class="num">${rm(JT.depositSeorang * bil)}</b></div>
-        </div>
         <a class="kecil" href="#/pakej/${esc(id)}" style="font-weight:600">Ubah tarikh atau pakej</a>
       </div>
+      <section class="stack" style="gap:10px">
+        <div class="tajuk-seksyen" style="margin:0"><h2>Tambahan untuk perjalanan anda</h2><span class="kecil redup">Pilihan</span></div>
+        ${JT.insurans && JT.insurans.umrah ? kotakTambahan('umrah-ins', ins, 'perisai', esc(JT.insurans.nama), esc(JT.insurans.liputan), JT.insurans.umrah) : ''}
+        ${adaTren ? kotakTambahan('umrah-tren', tren, 'tren', esc(JT.tren.nama), esc(JT.tren.liputan), JT.tren.harga) : `<p class="semak">${ic('betul')}Tiket tren laju Haramain sudah termasuk dalam pakej ini</p>`}
+      </section>
       <h2 style="margin-top:8px">Maklumat anda</h2>
-      <label class="medan">Nama penuh<input class="input" name="nama" autocomplete="name" required value="${esc(draf.nama || '')}"></label>
+      <label class="medan">Nama penuh seperti pasport<input class="input" name="nama" autocomplete="name" required value="${esc(draf.nama || (S.user && S.user.displayName) || '')}"></label>
       <label class="medan">Nombor telefon (WhatsApp)<input class="input" name="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="012-345 6789" required value="${esc(draf.tel || '')}"></label>
       <label class="medan">Emel (untuk resit)<input class="input" name="emel" type="email" inputmode="email" autocomplete="email" value="${esc(draf.emel || (S.user && S.user.email) || '')}"></label>
       <label class="medan">Kod rujukan (pilihan)<input class="input" name="ruj" autocapitalize="characters" placeholder="Contoh: JT4K9Q2A" value="${esc(draf.ruj || store.get('ruj', ''))}"></label>
       <label class="medan">Nota (pilihan)<textarea class="input" name="nota" placeholder="Contoh: warga emas, perlu kerusi roda">${esc(draf.nota || '')}</textarea></label>
       <p class="kecil redup" id="ralat-tempah" role="alert"></p>
-      <p class="nota" style="margin:0">${ic('info')}<span>Staf Juara akan semak tempat dan sahkan tempahan selepas deposit diterima.</span></p>
-      <button class="btn penuh" type="submit" name="cara" value="bayar">Bayar deposit ${rm(JT.depositSeorang * bil)}</button>
-      <button class="btn garis penuh" type="submit" name="cara" value="wa">Teruskan ke WhatsApp tanpa bayar dahulu</button>
     </form>
+    <aside class="kanan" aria-label="Ringkasan bayaran">
+      <div class="kad ringkasan">
+        <b style="font-size:17px">Ringkasan bayaran</b>
+        <div class="jumlah" style="border:0;padding:0">
+          <div class="baris"><span><span class="redup">Harga pakej</span><br><span class="kecil redup">${rm(k.seorang)} × ${bil} orang${bkI ? ` · ${esc(bkI[1])}` : ''}</span></span><span class="num">${rm(k.pakej)}</span></div>
+          ${k.insurans ? `<div class="baris"><span class="redup">${esc(JT.insurans.nama)} × ${bil}</span><span class="num">${rm(k.insurans)}</span></div>` : ''}
+          ${k.tren ? `<div class="baris"><span class="redup">Tiket tren Haramain × ${bil}</span><span class="num">${rm(k.tren)}</span></div>` : ''}
+          <div class="baris baris-jumlah"><span>Jumlah</span><b class="num" style="font-size:22px">${rm(k.jumlah)}</b></div>
+        </div>
+        <div class="baris-bayar-kini"><span>Bayar sekarang<br><span class="kecil redup">Deposit ${rm(k.deposit)}${k.tambahan ? ` + tambahan ${rm(k.tambahan)}` : ''}</span></span><b class="num" style="font-size:26px">${rm(k.bayar)}</b></div>
+        <span class="kecil redup">Baki ${rm(k.jumlah - k.bayar)} dibayar sebelum berlepas. Jadual bayaran dalam apps selepas tempahan disahkan.</span>
+        <button class="btn penuh" type="submit" form="borang-tu" name="cara" value="bayar">Bayar ${rm(k.bayar)}</button>
+        <button class="pautan-wa" type="submit" form="borang-tu" name="cara" value="wa">Atau tempah melalui WhatsApp tanpa bayar dahulu</button>
+        <div class="langkah-mini">${[['dompet', 'Bayar deposit'], ['buku', 'Hantar dokumen dalam apps'], ['betul', 'Staf sahkan tempat']].map(([i, n], x) => `<span>${ic(i)}<b>${x + 1}</b> ${n}</span>`).join('')}</div>
+      </div>
+    </aside>
+  </div>
+  <div class="bar-tempah">
+    <span style="display:flex;flex-direction:column;flex:1"><span class="kecil redup">Bayar sekarang</span><b class="num" style="font-size:20px">${rm(k.bayar)}</b></span>
+    <button class="btn kecil" type="submit" form="borang-tu" name="cara" value="bayar">Bayar</button>
   </div>`;
 }
 
@@ -764,7 +997,7 @@ function vBayar() {
     <div class="kad pad stack" style="gap:6px">
       <span class="kecil redup">Bayar kepada Juara Travel & Tours Sdn Bhd</span>
       <b class="num" style="font-size:32px">${rm(b.jumlah)}</b>
-      <span class="redup">${b.lawatan ? `Deposit ${b.bil} peserta${b.insurans ? ' + insurans perjalanan' : ''}` : `Deposit ${b.bil} jemaah`} · ${esc(b.pakej)} · ${fTkh(b.d, 1)} (${esc(b.kod)})</span>
+      <span class="redup">${b.lawatan ? `Deposit ${b.bil} peserta${b.insurans ? ' + insurans perjalanan' : ''}` : `Deposit ${b.bil} jemaah${b.insurans || b.tren ? ' + tambahan' : ''}`} · ${esc(b.pakej)} · ${fTkh(b.d, 1)} (${esc(b.kod)})</span>
     </div>
     <h2>Kaedah bayaran</h2>
     <div class="cips" role="group" aria-label="Kaedah bayaran">${[['fpx', 'FPX perbankan internet'], ['qr', 'DuitNow QR'], ['kad', 'Kad debit / kredit']].map(([v, n]) => `<button type="button" class="cip" aria-pressed="${k === v}" data-aksi="kaedah" data-nilai="${v}">${n}</button>`).join('')}</div>
@@ -784,12 +1017,12 @@ function bayarUjian() {
     const d = new Date(Date.now() + 8 * 3600e3);
     b.resit = 'JT' + d.toISOString().slice(2, 10).replace(/-/g, '') + '-' + Math.random().toString(36).slice(2, 7).toUpperCase();
     b.masa = new Date().toISOString(); b.proses = false; b.alih = false;
-    hantarDaftar({ jenis: b.lawatan ? 'lawatan' : 'tempah', insurans: b.insurans || 0, tarikhId: b.tarikhId || '', nama: b.nama, tel: b.tel, emel: b.emel, bil: b.bil, pakej: b.pakej, tarikh: b.d, kod: b.kod, bilik: b.bilik, nota: [b.nota, `Deposit UJIAN ${rm(b.jumlah)} · ${b.kaedah} · resit ${b.resit}`].filter(Boolean).join(' | '), resit: b.resit, kaedah: b.kaedah, setuju: true }, true).then(simpanTuntut).then(() => muatTempahanApps()).catch(() => {});
+    hantarDaftar({ jenis: b.lawatan ? 'lawatan' : 'tempah', insurans: b.insurans || 0, tren: b.tren || 0, tarikhId: b.tarikhId || '', nama: b.nama, tel: b.tel, emel: b.emel, bil: b.bil, pakej: b.pakej, tarikh: b.d, kod: b.kod, bilik: b.bilik, nota: [b.nota, `Deposit UJIAN ${rm(b.jumlah)} · ${b.kaedah} · resit ${b.resit}`].filter(Boolean).join(' | '), resit: b.resit, kaedah: b.kaedah, setuju: true }, true).then(simpanTuntut).then(() => muatTempahanApps()).catch(() => {});
     render();
   }, k === 'fpx' ? 2600 : 1400);
 }
 function vResit(b) {
-  const msg = ['Assalamualaikum Juara Travel. Saya telah membayar deposit (UJIAN):', `No resit: ${b.resit}`, `Jumlah: ${rm(b.jumlah)} (${b.kaedah})`, `Pakej: ${b.pakej}`, `Berlepas: ${fTkh(b.d, 1)} (${b.kod})`, (b.lawatan ? `Peserta: ${b.bil} orang` + (b.insurans ? ` · insurans ${rm(b.insurans)}` : '') : `Bilik: ${b.bilikN} · ${b.bil} orang`), `Nama: ${b.nama}`, `Telefon: ${b.tel}`].join('\n');
+  const msg = ['Assalamualaikum Juara Travel. Saya telah membayar deposit (UJIAN):', `No resit: ${b.resit}`, `Jumlah: ${rm(b.jumlah)} (${b.kaedah})`, `Pakej: ${b.pakej}`, `Berlepas: ${fTkh(b.d, 1)} (${b.kod})`, (b.lawatan ? `Peserta: ${b.bil} orang` + (b.insurans ? ` · insurans ${rm(b.insurans)}` : '') : `Bilik: ${b.bilikN} · ${b.bil} orang` + (b.insurans ? ` · takaful ${rm(b.insurans)}` : '') + (b.tren ? ` · tren ${rm(b.tren)}` : '')), `Nama: ${b.nama}`, `Telefon: ${b.tel}`].join('\n');
   return `
   <div class="stack resit" style="gap:16px;max-width:560px;margin:0 auto">
     <div class="jalur-ujian">${ic('info')}<span><b>Resit ujian.</b> Tiada wang sebenar dibayar.</span></div>
@@ -799,11 +1032,11 @@ function vResit(b) {
       <div class="jadual-harga" style="border:1px solid var(--garis);border-radius:10px">
         <div><span>Pakej</span><b style="text-align:right">${esc(b.pakej)}</b></div>
         <div><span>Berlepas</span><b>${fTkh(b.d, 1)} · ${esc(b.kod)}</b></div>
-        ${b.lawatan ? `<div><span>Peserta</span><b>${b.bil} orang</b></div>${b.insurans ? `<div><span>${esc(JT.insurans.nama)}</span><b class="num">${rm(b.insurans)}</b></div>` : ''}` : `<div><span>Bilik</span><b>${esc(b.bilikN)} · ${b.bil} orang</b></div>`}
+        ${b.lawatan ? `<div><span>Peserta</span><b>${b.bil} orang</b></div>${b.insurans ? `<div><span>${esc(JT.insurans.nama)}</span><b class="num">${rm(b.insurans)}</b></div>` : ''}` : `<div><span>Bilik</span><b>${esc(b.bilikN)} · ${b.bil} orang</b></div>${b.insurans ? `<div><span>${esc(JT.insurans.nama)}</span><b class="num">${rm(b.insurans)}</b></div>` : ''}${b.tren ? `<div><span>Tiket tren Haramain</span><b class="num">${rm(b.tren)}</b></div>` : ''}`}
         <div><span>Nama</span><b>${esc(b.nama)}</b></div>
         <div><span>Kaedah</span><b>${esc(b.kaedah)}</b></div>
         <div><span>Tarikh bayar</span><b>${new Date(b.masa).toLocaleString('ms-MY', { dateStyle: 'medium', timeStyle: 'short' })}</b></div>
-        <div><span>${b.lawatan && b.insurans ? 'Dibayar (deposit + insurans)' : 'Deposit dibayar'}</span><b class="num">${rm(b.jumlah)}</b></div>
+        <div><span>${b.lawatan && b.insurans ? 'Dibayar (deposit + insurans)' : b.insurans || b.tren ? 'Dibayar (deposit + tambahan)' : 'Deposit dibayar'}</span><b class="num">${rm(b.jumlah)}</b></div>
         <div><span class="redup">Baki anggaran</span><span class="num redup">${rm(b.jumlahPenuh - b.jumlah)}</span></div>
       </div>
       ${b.emel ? `<p class="kecil" style="margin:0">${ic('betul')} Salinan resit akan dihantar ke <b>${esc(b.emel)}</b>.</p>` : ''}
@@ -979,7 +1212,7 @@ function vAdmin() {
   return `
   <h1>Panel staf</h1>${tabStaf}
   <div class="baris" style="flex-wrap:wrap"><h2>Pendaftaran</h2><button class="btn garis kecil" type="button" data-aksi="muat-csv">Muat turun Excel (CSV)</button></div>
-  <div class="cips" role="group" aria-label="Jenis">${[['', 'Semua'], ['kursus', 'Kursus'], ['tempah', 'Tempahan'], ['lawatan', 'Pelancongan']].map(([k, n]) => `<button type="button" class="cip" aria-pressed="${(S.adminJenis || '') === k}" data-aksi="admin-jenis" data-nilai="${k}">${n}</button>`).join('')}</div>
+  <div class="cips" role="group" aria-label="Jenis">${[['', 'Semua'], ['kursus', 'Kursus'], ['tempah', 'Tempahan'], ['lawatan', 'Pelancongan'], ['haji', 'Haji']].map(([k, n]) => `<button type="button" class="cip" aria-pressed="${(S.adminJenis || '') === k}" data-aksi="admin-jenis" data-nilai="${k}">${n}</button>`).join('')}</div>
   <p class="kecil redup">${rows.length} rekod</p>
   <div class="kad" style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:14px;min-width:760px">
     <thead><tr style="text-align:left;color:var(--kelabu)">${['Masa', 'Jenis', 'Nama', 'Telefon', 'Kursus / Pakej', 'Anggaran umrah', 'Bil.', 'Status tempahan'].map(h => `<th style="padding:10px 12px;border-bottom:1px solid var(--garis)">${h}</th>`).join('')}</tr></thead>
@@ -1113,17 +1346,18 @@ function vSayaContoh() {
 }
 
 function vPerjalananContoh() {
+  const pk = cariPakej(CONTOH.pakejId), sel = pk && pk.tarikh.find(t => t.kod === CONTOH.kod);
+  const p = pk || { nama: CONTOH.pakej, hari: '12 hari 10 malam', kat: '' };
+  const s = sel || { d: CONTOH.berlepas, p: CONTOH.pulang, laluan: 'JED ke MED', syarikat: 'Saudia', makkah: { nama: 'Mkarem Rose' }, madinah: { nama: 'Kayan International' } };
+  const D = janaItinerari(p, s), hi = hariIni(), kini = D.findIndex(d => d.tarikh === hi);
   return `
-  <div class="stack" style="gap:6px"><h1>Perjalanan</h1><p class="redup">${CONTOH.pakej} · ${fTkh(CONTOH.berlepas, 1)} hingga ${fTkh(CONTOH.pulang, 1)}</p></div>
-  <div class="grid-pakej" style="align-items:start">${CONTOH.hari.map(d => `
-    <article class="kad hari-kad" style="overflow:hidden">
-      ${gb(d.img[0], d.img[1])}
-      <div class="pad stack">
-        <span><span class="kecil redup" style="font-weight:600">${d.label}</span><br><b style="font-size:19px">${d.tajuk}</b></span>
-        ${d.akt.map(([m, k, t, n]) => `<div class="aktiviti"><b class="num">${m}</b>${gb(k, '', '')}<span><b style="font-size:15px">${t}</b><br><span class="kecil redup">${n}</span></span></div>`).join('')}
-        <div class="nota kecil">${d.nota}</div>
-      </div>
-    </article>`).join('')}</div>`;
+  <div class="stack" style="gap:6px"><h1>Perjalanan</h1><p class="redup">${esc(CONTOH.pakej)} · ${fTkh(CONTOH.berlepas, 1)} hingga ${fTkh(CONTOH.pulang, 1)}</p></div>
+  <div class="kad pad itin-ringkas">
+    <div><span class="kecil redup">Berlepas</span><b>${fHari(CONTOH.berlepas)}, ${fTkh(CONTOH.berlepas, 1)}</b><span class="kecil redup">KLIA T1, kaunter Juara</span></div>
+    <div><span class="kecil redup">${kini >= 0 ? 'Hari ini' : 'Lagi'}</span><b class="num">${kini >= 0 ? 'Hari ' + (kini + 1) : hariLagi(CONTOH.berlepas) + ' hari'}</b><span class="kecil redup">${D.length} hari perjalanan</span></div>
+  </div>
+  ${lukisItinerari(D, kini >= 0 ? kini + 1 : 2)}
+  <p class="kecil redup">Paparan contoh. Jadual sebenar dikemas kini oleh Juara untuk kumpulan anda.</p>`;
 }
 
 function vBayaranContoh() {
@@ -1497,7 +1731,7 @@ function vSaya() {
     <div class="statistik">${stat.map(([h, l, n, a]) => `<a href="#/${h}"><span class="st-label">${l}</span><b class="num">${n}</b><span class="st-aksi">${a}</span></a>`).join('')}</div>
   </section>
   ${r ? kadPerjalanan(r) : ''}
-  ${aksiBulat([['dokumen', 'Dokumen', 'fail'], ['sejarah', 'Resit', 'resit'], ['perjalanan', 'Jadual', 'kalendar'], ['senarai-barang', 'Barang', 'beg'], ['kursus', 'Kursus', 'buku'], ['cawangan', 'Cawangan', 'pin'], ['lawatan', 'Percutian', 'kapal'], ['pakej', 'Umrah', 'cari']])}
+  ${aksiBulat([['dokumen', 'Dokumen', 'fail'], ['sejarah', 'Resit', 'resit'], ['perjalanan', 'Jadual', 'kalendar'], ['senarai-barang', 'Barang', 'beg'], ['kursus', 'Kursus', 'buku'], ['cawangan', 'Cawangan', 'pin'], ['lawatan', 'Percutian', 'kapal'], ['haji', 'Haji', 'bulan'], ['pakej', 'Umrah', 'cari']])}
   ${notis.length ? panel('Perlu tindakan', `<div class="senarai-baris">${notis.slice(0, 3).map(barisNotis).join('')}</div>`, notis.length > 3 ? '<a href="#/notifikasi">Semua</a>' : '') : ''}
   ${kadTempahanProses()}
   ${S.saya ? '' : `<section class="panel">${vHubung()}</section>`}
@@ -1946,7 +2180,7 @@ const NAV_JEMAAH = [['saya', 'Utama', 'rumah'], ['pakej', 'Umrah', 'cari'], ['ma
 // Pautan tambahan di menu atas (desktop) untuk jemaah
 const NAV_JEMAAH_ATAS = [['kursus', 'Kursus'], ['dokumen', 'Dokumen'], ['cawangan', 'Cawangan'], ['bayaran', 'Bayaran'], ['mata', 'Mata Juara']];
 const JEMAAH = new Set(['saya', 'perjalanan', 'bayaran', 'persediaan', 'akaun', 'dokumen', 'profil', 'sejarah', 'resit']);
-const TAJUK = { profil: 'Maklumat peribadi', sejarah: 'Sejarah bayaran', resit: 'Resit', '': 'Juara Travel', pakej: 'Pakej umrah', kursus: 'Kursus umrah', cawangan: 'Cawangan', masuk: 'Log masuk', 'masuk-tel': 'Log masuk telefon', solat: 'Waktu solat', kredit: 'Kredit gambar', admin: 'Pendaftaran', tempah: 'Tempah', bayar: 'Bayaran deposit', mata: 'Mata Juara', lawatan: 'Pelancongan', 'tempah-lawatan': 'Tempah pelancongan', notifikasi: 'Notifikasi', 'senarai-barang': 'Senarai barang', dokumen: 'Dokumen umrah', saya: 'Utama jemaah', perjalanan: 'Perjalanan', bayaran: 'Bayaran', persediaan: 'Persediaan', akaun: 'Akaun' };
+const TAJUK = { profil: 'Maklumat peribadi', sejarah: 'Sejarah bayaran', resit: 'Resit', '': 'Juara Travel', pakej: 'Pakej umrah', kursus: 'Kursus umrah', cawangan: 'Cawangan', masuk: 'Log masuk', 'masuk-tel': 'Log masuk telefon', solat: 'Waktu solat', kredit: 'Kredit gambar', admin: 'Pendaftaran', tempah: 'Tempah', bayar: 'Bayaran deposit', mata: 'Mata Juara', haji: 'Haji', lawatan: 'Pelancongan', 'tempah-lawatan': 'Tempah pelancongan', notifikasi: 'Notifikasi', 'senarai-barang': 'Senarai barang', dokumen: 'Dokumen umrah', saya: 'Utama jemaah', perjalanan: 'Perjalanan', bayaran: 'Bayaran', persediaan: 'Persediaan', akaun: 'Akaun' };
 
 function laluan() {
   const [nama = '', ...args] = location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent);
@@ -1967,7 +2201,7 @@ function render(alih = true) {
 
   $('atas').innerHTML = `<div class="dalam">
     <a class="logo" href="#/${jemaah ? 'saya' : ''}" aria-label="Juara Travel, utama"><img src="logo-juara.png" alt="Juara Travel"></a>
-    <nav aria-label="Menu utama">${nav.filter(([k]) => k !== 'masuk' && k !== 'akaun').map(([k, n]) => `<a href="#/${k}"${kini(k)}>${n}</a>`).join('')}${jemaah ? NAV_JEMAAH_ATAS.map(([k, n]) => `<a href="#/${k}"${kini(k)}>${n}</a>`).join('') : '<a href="#/cawangan"' + kini('cawangan') + '>Cawangan</a><a href="#/mata"' + kini('mata') + '>Mata Juara</a>'}</nav>
+    <nav aria-label="Menu utama">${nav.filter(([k]) => k !== 'masuk' && k !== 'akaun').map(([k, n]) => `<a href="#/${k}"${kini(k)}>${n}</a>${k === 'pakej' ? `<a href="#/haji"${kini('haji')}>Haji</a>` : ''}`).join('')}${jemaah ? NAV_JEMAAH_ATAS.map(([k, n]) => `<a href="#/${k}"${kini(k)}>${n}</a>`).join('') : '<a href="#/cawangan"' + kini('cawangan') + '>Cawangan</a><a href="#/mata"' + kini('mata') + '>Mata Juara</a>'}</nav>
     <span class="kanan"><button class="pil pil-bahasa" type="button" data-aksi="tukar-bahasa" aria-label="${window.JT_BAHASA === 'en' ? 'Tukar ke Bahasa Melayu' : 'Switch to English'}">${window.JT_BAHASA === 'en' ? 'BM' : 'EN'}</button>${jemaah ? `<a class="pil loceng" href="#/notifikasi" aria-label="Notifikasi">${ic('loceng')}${(n => n ? `<span class="bilangan">${n}</span>` : '')(senaraiNotis().filter(x => x.tahap === 'merah' || x.tahap === 'amber').length)}</a><a class="pil" href="#/akaun">${ic('orang')}Akaun</a>` : `<a class="pil" href="#/masuk">Log masuk</a>`}</span>
   </div>`;
   const bilNotis = jemaah ? senaraiNotis().filter(x => x.tahap === 'merah' || x.tahap === 'amber').length : 0;
@@ -1976,7 +2210,7 @@ function render(alih = true) {
   jalur.hidden = !S.demo;
   if (S.demo) jalur.innerHTML = `<span>Paparan contoh: pakej dan tarikh sebenar dari sistem Juara. Nama dan bayaran rekaan.</span><button type="button" data-aksi="keluar-contoh">Keluar</button>`;
 
-  const V = { profil: vProfil, sejarah: vSejarah, resit: () => vResitBayaran(args[0]), notifikasi: vNotifikasi, 'senarai-barang': vSenaraiBarang, lawatan: () => args[0] ? vLawatanButiran(args[0]) : vLawatan(), 'tempah-lawatan': () => vTempahLawatan(args[0], args[1]), dokumen: () => vDokumen(args[0]), mata: vMata, bayar: vBayar, '': vUtama, pakej: () => args[0] ? vButiran(args[0]) : vPakej(), tempah: () => vTempah(args[0], args[1]), kursus: vKursus, cawangan: vCawangan, solat: vSolat, masuk: vMasuk, 'masuk-tel': vMasukTel, kredit: vKredit, admin: vAdmin, saya: vSaya, perjalanan: vPerjalanan, bayaran: vBayaran, persediaan: vPersediaan, akaun: vAkaun };
+  const V = { profil: vProfil, sejarah: vSejarah, resit: () => vResitBayaran(args[0]), notifikasi: vNotifikasi, 'senarai-barang': vSenaraiBarang, haji: () => args[0] ? vHajiButiran(args[0]) : vHaji(), lawatan: () => args[0] ? vLawatanButiran(args[0]) : vLawatan(), 'tempah-lawatan': () => vTempahLawatan(args[0], args[1]), dokumen: () => vDokumen(args[0]), mata: vMata, bayar: vBayar, '': vUtama, pakej: () => args[0] ? vButiran(args[0]) : vPakej(), tempah: () => vTempah(args[0], args[1]), kursus: vKursus, cawangan: vCawangan, solat: vSolat, masuk: vMasuk, 'masuk-tel': vMasukTel, kredit: vKredit, admin: vAdmin, saya: vSaya, perjalanan: vPerjalanan, bayaran: vBayaran, persediaan: vPersediaan, akaun: vAkaun };
   $('isi').innerHTML = (V[nama] || vUtama)();
   aturVideo();
   document.body.classList.toggle('ada-bar', (nama === 'pakej' || nama === 'lawatan') && !!args[0]);
@@ -2009,6 +2243,7 @@ document.addEventListener('click', e => {
   else if (a === 'bayar-ujian') bayarUjian();
   else if (a === 'cetak') window.print();
   else if (a === 'salin') { (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(() => toast('Kod disalin')).catch(() => toast(v)); }
+  else if (a === 'haji-daftar') { S.hajiLompat = true; if (location.hash === el.getAttribute('href')) render(false); }
   else if (a === 'lompat') { e.preventDefault(); const t = document.querySelector('.id-' + v); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
   else if (a === 'emel-resit') emelResit(v);
   else if (a === 'main-video') mainVideo(+v);
@@ -2057,6 +2292,7 @@ document.addEventListener('change', e => {
   else if (el.dataset.pilih === 'tarikh' || el.dataset.pilih === 'kumpulan') { S.pilih[el.dataset.id] = el.value; render(false); }
   else if (el.dataset.pilih === 'lawatan-tarikh') { S.lawatanPilih = el.value; render(false); }
   else if (el.dataset.pilih === 'lawatan-negara') { S.lawatanNegara = el.value; render(false); }
+  else if (el.dataset.pilih === 'umrah-ins' || el.dataset.pilih === 'umrah-tren') { const fm = $('borang-tu'); if (fm) { const fd = new FormData(fm); S.draf = { nama: fd.get('nama'), tel: fd.get('tel'), emel: fd.get('emel'), nota: fd.get('nota'), ruj: fd.get('ruj') }; } if (el.dataset.pilih === 'umrah-ins') S.umrahIns = el.checked; else S.umrahTren = el.checked; render(false); }
   else if (el.dataset.pilih === 'lawatan-bil' || el.dataset.pilih === 'lawatan-ins') { simpanDrafTl(); if (el.dataset.pilih === 'lawatan-bil') S.lawatanBil = +el.value; else S.lawatanIns = el.checked; render(false); }
   else if (el.dataset.aksiUbah === 'negeri-kursus') { S.kursusNegeri = el.value; S.kursusPilih = null; render(false); }
   else if (el.name === 'kursusId') { S.kursusPilih = el.value; }
@@ -2114,6 +2350,19 @@ document.addEventListener('submit', e => {
     if (icNo.length !== 12) { $('ralat-hubung').textContent = 'No IC mesti 12 digit.'; return; }
     muatSaya(icNo);
   }
+  else if (f.dataset.borang === 'haji') {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(f)), h = cariHaji(f.dataset.id), salah = $('ralat-haji'), btn = f.querySelector('button[type=submit]');
+    const tel = String(d.tel || '').replace(/[^\d+]/g, '');
+    S.draf = { ...(S.draf || {}), nama: d.nama, tel: d.tel };
+    const ralat = String(d.nama || '').trim().length < 2 ? 'Sila isi nama penuh.' : tel.replace(/\D/g, '').length < 9 ? 'Sila isi nombor telefon yang sah.' : !d.setuju ? 'Sila tandakan persetujuan notis privasi.' : '';
+    if (ralat) { salah.textContent = ralat; salah.style.color = 'var(--merah)'; return; }
+    const bk = h.harga.find(x => x[0] === d.bilik);
+    btn.disabled = true; btn.textContent = 'Sedang hantar…'; salah.textContent = '';
+    hantarDaftar({ jenis: 'haji', nama: String(d.nama).trim(), tel, bil: d.bil, pakej: `Haji ${HAJI.musim}: ${h.nama}`, kod: d.bilik, bilik: bk ? bk[1] : '', nota: 'Surat tawaran: ' + (d.tawaran || 'tidak dinyatakan') + (bk ? ` | ${bk[1]} ${rm(bk[3])} seorang` : ''), setuju: true })
+      .then(() => { S.hajiSiap = h.id; render(); })
+      .catch(err => { salah.textContent = err.message; salah.style.color = 'var(--merah)'; btn.disabled = false; btn.textContent = 'Hantar maklumat'; });
+  }
   else if (f.dataset.borang === 'tempah-lawatan') {
     e.preventDefault();
     const d = Object.fromEntries(new FormData(f)), t = cariLawatan(f.dataset.id), sel = t && t.tarikh.find(x => x.id === f.dataset.tid);
@@ -2136,10 +2385,11 @@ document.addEventListener('submit', e => {
     S.bilik[id] = d.bilik; S.bil[id] = +d.bil; S.draf = { nama: d.nama, tel: d.tel, emel: d.emel, nota: d.nota, ruj: d.ruj };
     const ruj = String(d.ruj || '').trim().toUpperCase(); if (ruj) d.nota = [d.nota && d.nota.trim(), 'Kod rujukan: ' + ruj].filter(Boolean).join(' | ');
     if (e.submitter && e.submitter.value === 'bayar') {
-      S.bayar = { id, kod, d: t.d, pakej: p.nama, nama: String(d.nama).trim(), tel, emel: String(d.emel || '').trim(), bil: +d.bil, bilik: d.bilik, bilikN: bk ? bk[1] : d.bilik, nota: (d.nota || '').trim(), jumlah: JT.depositSeorang * +d.bil, jumlahPenuh: (t.bilik[d.bilik] || t.harga) * +d.bil };
+      const kU = kiraUmrah(t, d.bilik, +d.bil, S.umrahIns === true, !trenTermasuk(p) && S.umrahTren === true);
+      S.bayar = { id, kod, d: t.d, pakej: p.nama, nama: String(d.nama).trim(), tel, emel: String(d.emel || '').trim(), bil: +d.bil, bilik: d.bilik, bilikN: bk ? bk[1] : d.bilik, nota: (d.nota || '').trim(), insurans: kU.insurans, tren: kU.tren, jumlah: kU.bayar, jumlahPenuh: kU.jumlah };
       location.hash = '#/bayar'; return;
     }
-    const msg = ['Assalamualaikum Juara Travel. Saya ingin menempah:', `Pakej: ${p.nama}`, `Berlepas: ${fHari(t.d)}, ${fTkh(t.d, 1)} (${t.kod})`, `Bilik: ${bk ? bk[1] : d.bilik} · ${rm(t.bilik[d.bilik])} seorang`, `Bilangan: ${d.bil} orang`, `Jumlah anggaran: ${rm(t.bilik[d.bilik] * d.bil)} · deposit ${rm(JT.depositSeorang * d.bil)}`, `Nama: ${String(d.nama).trim()}`, `Telefon: ${tel}`].concat(d.nota && d.nota.trim() ? [`Nota: ${d.nota.trim()}`] : []).join('\n');
+    const msg = ['Assalamualaikum Juara Travel. Saya ingin menempah:', `Pakej: ${p.nama}`, `Berlepas: ${fHari(t.d)}, ${fTkh(t.d, 1)} (${t.kod})`, `Bilik: ${bk ? bk[1] : d.bilik} · ${rm(t.bilik[d.bilik])} seorang`, `Bilangan: ${d.bil} orang`, `Jumlah anggaran: ${rm(t.bilik[d.bilik] * d.bil)} · deposit ${rm(JT.depositSeorang * d.bil)}`].concat(S.umrahIns ? [`Tambah: ${JT.insurans.nama}`] : [], S.umrahTren && !trenTermasuk(p) ? [`Tambah: ${JT.tren.nama}`] : [], [`Nama: ${String(d.nama).trim()}`, `Telefon: ${tel}`]).concat(d.nota && d.nota.trim() ? [`Nota: ${d.nota.trim()}`] : []).join('\n');
     S.tempahWa = wa(msg); S.tempahSiap = kod;
     window.open(S.tempahWa, '_blank', 'noopener');
     // Simpan juga sebagai rekod bakal pelanggan untuk susulan staf
@@ -2147,7 +2397,7 @@ document.addEventListener('submit', e => {
     render();
   }
 });
-window.addEventListener('hashchange', () => { tutupKamera(); const n = laluan().nama; if (n !== 'lawatan') { S.lawatanPilih = null; S.lawatanSemua = null; } if (n !== 'tempah') S.tempahSiap = null; if (n !== 'bayar' && n !== 'tempah' && n !== 'tempah-lawatan') S.bayar = null; if (n !== 'tempah-lawatan' && n !== 'bayar') { S.lawatanBil = null; S.lawatanIns = null; } if (n !== 'kursus') S.kursusSiap = null; if (n !== 'admin') S.admin = null; render(); });
+window.addEventListener('hashchange', () => { tutupKamera(); const n = laluan().nama; if (n !== 'lawatan') { S.lawatanPilih = null; S.lawatanSemua = null; } if (n !== 'tempah') S.tempahSiap = null; if (n !== 'bayar' && n !== 'tempah' && n !== 'tempah-lawatan') S.bayar = null; if (n !== 'tempah-lawatan' && n !== 'bayar') { S.lawatanBil = null; S.lawatanIns = null; } if (n !== 'tempah' && n !== 'bayar') { S.umrahIns = null; S.umrahTren = null; } if (n !== 'kursus') S.kursusSiap = null; if (n !== 'haji') S.hajiSiap = null; if (n !== 'admin') S.admin = null; render(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - S.dimuat > 15 * 60 * 1000) muat(); });
 setInterval(() => { const n = laluan().nama; if (n === '' || n === 'solat' || n === 'saya') render(false); }, 60000);
 

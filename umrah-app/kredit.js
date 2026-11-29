@@ -713,5 +713,75 @@ const KREDIT = [
   "lesen": "CC BY 2.0",
   "sumber": "https://commons.wikimedia.org/wiki/File:Zhangjiajie_National_Forest_Park_38099-Zhangjiajie_(48757253473).jpg",
   "nota": "Gambar hiasan destinasi pelancongan. Dipotong ke 16:9 dan ditukar ke WebP"
+ },
+ {
+  "fail": "gambar/IT/it-01-klia.webp",
+  "pencipta": "Maksym Kozlenko",
+  "lesen": "CC BY-SA 4.0",
+  "sumber": "https://commons.wikimedia.org/wiki/File:Kuala_Lumpur_airport_terminal.jpg",
+  "nota": "Dipotong ke 16:9 dan ditukar ke WebP"
+ },
+ {
+  "fail": "gambar/IT/it-19-pesawat.webp",
+  "pencipta": "N509FZ",
+  "lesen": "CC BY-SA 4.0",
+  "sumber": "https://commons.wikimedia.org/wiki/File:HZ-ARE@PKX_(20250620181346).jpg",
+  "nota": "Dipotong ke 16:9 dan ditukar ke WebP"
+ },
+ {
+  "fail": "gambar/IT/it-21-taif-hada.webp",
+  "pencipta": "Richard Mortel",
+  "lesen": "CC BY 2.0",
+  "sumber": "https://commons.wikimedia.org/wiki/File:Al-Hada_mountain_road,_al-Taif_region,_Saudi_Arabia_(4).jpg",
+  "nota": "Dipotong ke 16:9 dan ditukar ke WebP"
+ },
+ {
+  "fail": "gambar/IT/it-22-thawr.webp",
+  "pencipta": "Abdul Razzaq Phulpot…",
+  "lesen": "CC BY-SA 3.0",
+  "sumber": "https://commons.wikimedia.org/wiki/File:Jabele_thor_-_panoramio.jpg",
+  "nota": "Dipotong ke 16:9 dan ditukar ke WebP"
+ },
+ {
+  "fail": "gambar/IT/it-23-stesen-haramain.webp",
+  "pencipta": "amanderson2",
+  "lesen": "CC BY 2.0",
+  "sumber": "https://commons.wikimedia.org/wiki/File:Haramain_High_Speed_Railway_Station_Interior_2022.jpg",
+  "nota": "Dipotong ke 16:9 dan ditukar ke WebP"
+ },
+ {
+  "fail": "gambar/HJ/hj-mina.webp",
+  "pencipta": "Omar Chatriwala of Al Jazeera English",
+  "lesen": "CC BY-SA 2.0",
+  "sumber": "https://commons.wikimedia.org/wiki/File:Arriving_in_Mina_quickly,_mid-morning_on_Wednesday_-_Flickr_-_Al_Jazeera_English.jpg",
+  "nota": "Dipotong ke 16:9 dan ditukar ke WebP"
+ },
+ {
+  "fail": "gambar/HJ/hj-mina-malam.webp",
+  "pencipta": "Arisdp",
+  "lesen": "CC BY-SA 3.0",
+  "sumber": "https://commons.wikimedia.org/wiki/File:Mina%27s_tents.JPG",
+  "nota": "Dipotong ke 16:9 dan ditukar ke WebP"
+ },
+ {
+  "fail": "gambar/HJ/hj-muzdalifah.webp",
+  "pencipta": "Arisdp",
+  "lesen": "CC BY-SA 3.0",
+  "sumber": "https://commons.wikimedia.org/wiki/File:Mabit_in_Muzdalifah.JPG",
+  "nota": "Dipotong ke 16:9 dan ditukar ke WebP"
+ },
+ {
+  "fail": "gambar/HJ/hj-jamrah.webp",
+  "pencipta": "Fadi El Binni of Al Jazeera English",
+  "lesen": "CC BY-SA 2.0",
+  "sumber": "https://commons.wikimedia.org/wiki/File:While_tossing_their_pebbles,_pilgrims_recall_a_story_of_the_Prophet_Abraham._-_Flickr_-_Al_Jazeera_English.jpg",
+  "nota": "Dipotong ke 16:9 dan ditukar ke WebP"
+ },
+ {
+  "fail": "gambar/HJ/hj-tawaf.webp",
+  "pencipta": "Adli Wahid",
+  "lesen": "CC BY-SA 4.0",
+  "sumber": "https://commons.wikimedia.org/wiki/File:The_Kaaba_during_Hajj_-_edited.jpg",
+  "nota": "Dipotong ke 16:9 dan ditukar ke WebP"
  }
 ];

@@ -18,7 +18,16 @@ const JT = {
     nama: 'Takaful perjalanan',
     liputan: 'Perubatan kecemasan di luar negara, pembatalan perjalanan dan kehilangan bagasi. Terma ikut polisi penyedia.',
     harga: { domestik: 15, asia: 45, jauh: 85 },          // seorang, ikut destinasi
-    jauh: ['Eropah', 'Turkiye', 'Asia Tengah']           // negara dalam senarai ini guna harga 'jauh'
+    jauh: ['Eropah', 'Turkiye', 'Asia Tengah'],          // negara dalam senarai ini guna harga 'jauh'
+    umrah: 45                                             // pakej umrah (Arab Saudi), seorang
+  },
+
+  // Tiket tren laju Haramain, tambahan pilihan semasa tempah umrah. HARGA CONTOH, tukar ikut harga sebenar.
+  // Pakej yang namanya ada "train" sudah termasuk tren, jadi tawaran ini tidak dipaparkan.
+  tren: {
+    nama: 'Tiket tren laju Haramain',
+    liputan: 'Sehala antara Madinah dan Makkah, kelas ekonomi. Perjalanan lebih kurang 2 jam 30 minit, ganti perjalanan bas.',
+    harga: 250                                            // seorang
   },
 
   // Foto premis cawangan, dipadankan dengan id cawangan dari API (bukan susunan senarai).
@@ -117,6 +126,11 @@ const JT = {
     // Gambar hiasan hotel (Wikimedia) bila gambar hotel sebenar belum ada
     'HT-makkah-1': 'gambar/HT/ht-makkah-1.webp', 'HT-madinah-1': 'gambar/HT/ht-madinah-1.webp', 'HT-madinah-2': 'gambar/HT/ht-madinah-2.webp', 'HT-madinah-3': 'gambar/HT/ht-madinah-3.webp',
     'IT-09p': 'gambar/IT/it-09-pintu-haram.webp',
+    // Itinerari harian dan Haji (Wikimedia Commons, kredit dalam gambar/Kredit-dan-sumber.csv)
+    'IT-01': 'gambar/IT/it-01-klia.webp', 'IT-19': 'gambar/IT/it-19-pesawat.webp', 'IT-21': 'gambar/IT/it-21-taif-hada.webp',
+    'IT-22': 'gambar/IT/it-22-thawr.webp', 'IT-23': 'gambar/IT/it-23-stesen-haramain.webp',
+    'HJ-mina': 'gambar/HJ/hj-mina.webp', 'HJ-mina-malam': 'gambar/HJ/hj-mina-malam.webp', 'HJ-muzdalifah': 'gambar/HJ/hj-muzdalifah.webp',
+    'HJ-jamrah': 'gambar/HJ/hj-jamrah.webp', 'HJ-tawaf': 'gambar/HJ/hj-tawaf.webp',
     'IL-07': 'gambar/IL/il-07-tiada-tempahan.svg',
     'IL-14': 'gambar/IL/il-14-dokumen.svg',
     'IL-08': 'gambar/IL/il-08-tiada-internet.svg',

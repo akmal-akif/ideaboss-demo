@@ -29,7 +29,7 @@ rm -rf public && cp -r ../../ideaboss-demo/umrah-app public && rm -rf public/.gi
 sed -i "s#apiJuara: ''#apiJuara: '/api'#" public/juara-tetapan.js
 npx -y firebase-tools@13 hosting:channel:deploy revamp --project juaratravel-apps --only juaratravel-apps
 ```
-Naikkan juga versi cache dalam `umrah-app/sw.js` (`juara-travel-vNN`, kini v25) setiap kali apps diubah.
+Naikkan juga versi cache dalam `umrah-app/sw.js` (`juara-travel-vNN`, kini v27) setiap kali apps diubah.
 
 **Server:**
 ```
@@ -47,6 +47,8 @@ Fungsi lain: `hantarPeringatan` (setiap 10 minit) dan `bersihDokumen` (setiap ha
   - Peraturan Mata Juara.
   - Kolam gambar pakej (`poolPakej`) dan peta `gambar`.
   - `fotoCawangan`: `pratonton: true` dan `sedia: false`.
+- **`haji.js`:** pakej Haji 1448H (4 pakej, harga, hotel, kelebihan, manasik) dari poster rasmi Juara. Ubah di sini sahaja.
+- **`lawatan-demo.js`:** 38 pakej pelancongan contoh (tarikh dan baki tempat rekaan), dipakai bila TravelCRM tidak dapat dihubungi.
 - **`bahasa.js`:** pilihan bahasa BM/EN (butang di bahagian atas, disimpan dalam `jt.bahasa`). Teks apps kekal ditulis dalam BM; dalam mod English, teks dipaparkan diterjemah melalui kamus `EN` selepas skrin dilukis (nombor, tarikh dan harga ditukar ke `{0}`). Teks baharu dalam apps perlu ditambah ke kamus. Nama pakej dari TravelDesk tidak diterjemah. OTP WhatsApp dan SMS ikut bahasa yang dipilih.
 - **`app.css`:** reka bentuk berlapis, dengan peraturan terkini di hujung fail. Fon Poppins, corak songket di `gambar/BR`.
 - **Server `functions/`:**
@@ -69,6 +71,9 @@ Fungsi lain: `hantarPeringatan` (setiap 10 minit) dan `bersihDokumen` (setiap ha
   - Butiran pakej: hero video, dropdown tarikh dan kumpulan, kad bilik, laluan perjalanan bervideo setiap tempat, hotel dan galeri.
 - **Video tempat:** `video/tempat/*.mp4`, klip 6 saat tanpa bunyi. Diputar bila kelihatan di skrin, dan hanya poster bila pengguna minta kurang animasi atau dalam mod jimat data.
 - **Tempah dan bayar:** pilih bilik, deposit dengan FPX, QR atau kad (mod ujian), resit, dan barisan emel.
+- **Tambahan semasa tempah umrah:** takaful perjalanan dan tiket tren Haramain (`JT.insurans.umrah`, `JT.tren`). Dibayar bersama deposit. **Harga contoh**, tukar sebelum lancar. Pakej bernama "train" tidak ditawarkan tren.
+- **Itinerari hari demi hari:** `janaItinerari(p, sel)` menjana jadual contoh bergambar ikut tempoh, laluan, hotel, Taif, Badar, tren dan Turki. Dipapar dalam butiran pakej dan skrin Perjalanan contoh. Masa ditulis ikut waktu (Pagi, Petang) sahaja.
+- **Haji (`#/haji`):** 4 pakej 1448H, perjalanan haji bergambar, perkhidmatan pilihan, poster rasmi dan borang daftar minat (jenis `haji` dalam `/api/daftar`, tab Haji di panel staf). Tiada bayaran dalam apps.
 - **Log masuk:** Google, atau telefon dengan OTP SMS (Firebase Phone, dihadkan kepada Malaysia). Bertukar ke WhatsApp secara automatik bila `wabot.sedia = true`.
 - **Skrin jemaah:**
   - Utama: ringkasan baki, hari berlepas dan mata.
@@ -81,17 +86,18 @@ Fungsi lain: `hantarPeringatan` (setiap 10 minit) dan `bersihDokumen` (setiap ha
   - Peringatan bayaran, barang dan hari berlepas.
 - **Dokumen:** imbas pasport, gambar dan vaksin. Panel staf di `#/admin`.
 - **Cawangan:** 25 dari API. 13 ada foto (`gambar/CW`), bertanda "Foto semakan".
-- **Pelancongan:** 40 pakej dari TravelCRM.
+- **Pelancongan:** pakej dari TravelCRM (salinan dalam Firestore, kemudian `lawatan-demo.js` jika gagal). Tempah dalam apps: bilangan peserta, takaful pilihan, bayar deposit, kemudian imbas pasport sahaja dengan kamera (`#/dokumen/pasport`).
 
 ## Belum siap atau menunggu keputusan
 
 1. **Penghantar emel (Resend):** kod siap (`functions/emel.js`, fungsi `hantarEmel` setiap 5 minit). Tinggal: akaun Resend, sahkan domain, `firebase functions:secrets:set RESEND_KEY`, isi `EMEL_DARI` dalam `functions/.env.juaratravel-apps`, deploy.
 2. **Wabot:** dah diperbaharui (Wabot Plus hingga 29 Dis 2026). Kod siap (`functions/wabot.js`, `POST app.wabot.io/api/send`). Peranan *Service Account Token Creator* dah diberi kepada akaun servis compute. **OTP WhatsApp live dan diuji (28 Nov 2026):** template AUTHENTICATION `kod_juara` (ms) aktif, dihantar melalui endpoint Graph Wabot `/api/cloud/v23.0/{instance}/messages`, `WABOT_TOKEN` diset, `WABOT_AKTIF=ya`. Tinggal: peringatan berjadual masih tutup (`WABOT_PERINGATAN=tidak`); teks biasa hanya sampai dalam tetingkap 24 jam, jadi perlu template UTILITY peringatan dulu.
-3. **Gerbang bayaran sebenar dan nombor akaun bank rasmi Juara.** Jangan guna key OneBytes yang tersebar di laman awam.
-4. **Izin guna gambar:** wajah jemaah dalam video dan foto, serta foto cawangan. Kemudian tukar `sedia: true` dan `pratonton: false`.
-5. **Foto 12 cawangan lagi.** Foto Puchong ialah sepanduk "akan dibuka". Alamat Bangi perlu disahkan.
-6. **Video Taif, Badar dan Turki:** belum ada. Kini guna gambar.
-7. **Sebelum lancar ke URL utama:**
+3. **Harga sebenar takaful perjalanan dan tiket tren Haramain** (kini harga contoh dalam `juara-tetapan.js`).
+4. **Gerbang bayaran sebenar dan nombor akaun bank rasmi Juara.** Jangan guna key OneBytes yang tersebar di laman awam.
+5. **Izin guna gambar:** wajah jemaah dalam video dan foto, serta foto cawangan. Kemudian tukar `sedia: true` dan `pratonton: false`.
+6. **Foto 12 cawangan lagi.** Foto Puchong ialah sepanduk "akan dibuka". Alamat Bangi perlu disahkan.
+7. **Video Taif, Badar dan Turki:** belum ada. Kini guna gambar.
+8. **Sebelum lancar ke URL utama:**
    - tetapkan `ADMIN_EMAILS` (emel staf)
    - ~~tutup laluan `/api/jemaah`~~ (siap: pulangkan 410; `ADMIN_EMAILS` sudah berisi)
    - padam rekod ujian "UJIAN SISTEM (padam)"
