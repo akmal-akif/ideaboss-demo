@@ -12,6 +12,15 @@ const JT = {
   // Deposit untuk setiap jemaah (RM)
   depositSeorang: 100,
 
+  // Insurans perjalanan, ditawarkan semasa tempah pakej pelancongan (dibayar penuh bersama deposit).
+  // HARGA CONTOH untuk demo. Tukar ikut sebut harga penyedia takaful sebelum lancar.
+  insurans: {
+    nama: 'Takaful perjalanan',
+    liputan: 'Perubatan kecemasan di luar negara, pembatalan perjalanan dan kehilangan bagasi. Terma ikut polisi penyedia.',
+    harga: { domestik: 15, asia: 45, jauh: 85 },          // seorang, ikut destinasi
+    jauh: ['Eropah', 'Turkiye', 'Asia Tengah']           // negara dalam senarai ini guna harga 'jauh'
+  },
+
   // Foto premis cawangan, dipadankan dengan id cawangan dari API (bukan susunan senarai).
   // sedia: true hanya selepas Juara sahkan lokasi semasa DAN izin guna foto.
   // pratonton: true = foto yang belum diluluskan dipapar dengan tanda "Foto semakan" (pratonton dalaman sahaja).

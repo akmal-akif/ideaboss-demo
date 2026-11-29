@@ -767,3 +767,35 @@ a.baris-senarai:hover{background:#FAFAF9;color:var(--dakwat)}
 .caw-foto{overflow:hidden;isolation:isolate}
 .caw-foto::before{content:"";position:absolute;inset:-24px;z-index:-1;background:var(--bg) center/cover;filter:blur(18px) brightness(.8)}
 .caw-foto img{aspect-ratio:4/3;object-fit:contain}
+
+/* ===== Tempah pelancongan: insurans dan ringkasan bayaran ===== */
+.tl-kepala{display:grid;grid-template-columns:120px 1fr;gap:14px;align-items:center}
+.tl-kepala .gb{border-radius:10px;overflow:hidden}
+.insurans{display:flex;align-items:center;gap:14px;cursor:pointer;border:2px solid var(--garis);transition:border-color .15s,background .15s}
+.insurans.dipilih{border-color:var(--hijau);background:color-mix(in srgb,var(--hijau) 6%,var(--kad))}
+.insurans input{width:22px;height:22px;accent-color:var(--hijau);flex:none}
+.ins-ikon{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--hijau) 14%,transparent);color:var(--hijau);flex:none}
+.ins-harga{display:flex;flex-direction:column;align-items:flex-end;flex:none}
+.ins-harga b{font-size:18px}
+.baris-bayar-kini{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;border-top:1px solid var(--garis);padding-top:14px}
+.langkah-mini{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--garis);padding-top:14px;font-size:14px}
+.langkah-mini span{display:flex;align-items:center;gap:8px;color:var(--kelabu)}
+.langkah-mini b{display:none}
+.langkah-mini svg{width:18px;height:18px;color:var(--merah)}
+.langkah-pasport{border:2px solid var(--merah)}
+@media (max-width:560px){.tl-kepala{grid-template-columns:88px 1fr}.insurans{gap:10px}.ins-ikon{display:none}}
+
+/* ===== Kamera imbas pasport ===== */
+body.kamera-buka{overflow:hidden}
+.kamera{position:fixed;inset:0;z-index:1000;background:#000;color:#fff;display:flex;flex-direction:column}
+.kamera video{position:absolute;inset:0;width:100%!important;height:100%!important;max-width:none;object-fit:cover}
+.kamera-tudung{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.kamera-bingkai{position:relative;width:min(88vw,620px);aspect-ratio:1.42;border:3px solid #fff;border-radius:14px;box-shadow:0 0 0 100vmax rgba(0,0,0,.55)}
+.kamera-mrz{position:absolute;left:6%;right:6%;bottom:8%;font:600 13px/1 ui-monospace,monospace;letter-spacing:.2em;color:rgba(255,255,255,.75);border-top:2px dashed rgba(255,255,255,.6);padding-top:6px;overflow:hidden;white-space:nowrap}
+.kamera-atas{position:relative;padding:max(20px,env(safe-area-inset-top)) 20px 0;display:flex;flex-direction:column;gap:6px;text-align:center;max-width:520px;margin:0 auto}
+.kamera-atas span{font-size:14px;opacity:.85}
+.kamera-bawah{position:relative;margin-top:auto;padding:20px 20px max(28px,env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px}
+.kamera-kecil{justify-self:center;background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:999px;padding:10px 18px;font:600 14px Poppins,sans-serif;cursor:pointer}
+.kamera-ambil{width:74px;height:74px;border-radius:50%;border:4px solid #fff;background:transparent;padding:5px;cursor:pointer}
+.kamera-ambil span{display:block;width:100%;height:100%;border-radius:50%;background:#fff}
+.kamera-ambil:active span{background:var(--merah)}

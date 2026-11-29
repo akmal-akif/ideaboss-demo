@@ -338,8 +338,8 @@ function vLawatanButiran(id) {
   const g = t.gambar.slice(0, 5);
   const tanya = wa(`Assalamualaikum Juara Travel. Saya nak tanya pakej pelancongan ${t.negara}: ${t.tajuk}, ${sel.label}.`);
   const harga = [['Dewasa (12 tahun ke atas)', h.dewasa], ['Kanak-kanak, dengan katil', h.kanak], ['Kanak-kanak, tanpa katil', h.kanakTanpaKatil], ['Bilik seorang (single)', h.bujang], ['Bayi (bawah 2 tahun)', h.bayi]].filter(([, v]) => v);
-  const pautTempah = sel.tempah || wa(`Assalamualaikum Juara Travel. Saya nak tempah pakej pelancongan ${t.negara}: ${t.tajuk}, ${sel.label}.`);
-  const butangTempah = sel.baki > 0 ? `<a class="btn penuh" href="${esc(pautTempah)}" target="_blank" rel="noopener">${sel.tempah ? `Tempah ${tarikhPendek(sel.d)}` : 'Tempah melalui WhatsApp'}</a>` : `<button class="btn penuh" type="button" disabled>Tarikh ini penuh</button>`;
+  const pautTempah = `#/tempah-lawatan/${encodeURIComponent(t.id)}/${encodeURIComponent(sel.id)}`;
+  const butangTempah = sel.baki > 0 ? `<a class="btn penuh" href="${pautTempah}">Tempah ${tarikhPendek(sel.d)}</a>` : `<button class="btn penuh" type="button" disabled>Tarikh ini penuh</button>`;
   return `
   <a href="#/lawatan" class="kecil" style="font-weight:600;display:inline-flex;align-items:center;gap:4px;margin-bottom:-12px">${ic('kembali')}Semua pelancongan</a>
   ${g.length ? `<div class="galeri n${g.length}">${g.map((src, i) => `<figure class="gal">${gbUrl(src, `${t.tajuk} ${i + 1}`, 'r169')}</figure>`).join('')}</div>` : `<div class="galeri n1"><figure class="gal">${gbUrl('', t.tajuk, 'r169', t.negara)}</figure></div>`}
@@ -368,14 +368,73 @@ function vLawatanButiran(id) {
         <span class="kecil ${sel.baki <= 5 ? 'seat-sikit' : 'seat-ok'}">${sel.baki > 0 ? `Baki ${sel.baki} tempat` : 'Penuh'}</span>
         ${butangTempah}
         <a class="btn garis penuh" href="${tanya}" target="_blank" rel="noopener">Tanya melalui WhatsApp</a>
-        <span class="kecil redup">${sel.tempah ? 'Tempahan dibuat di laman tempahan rasmi Juara.' : 'Staf Juara akan sahkan tarikh dan tempat melalui WhatsApp.'}</span>
+        <span class="kecil redup">Bayar deposit dalam apps. Selepas itu, anda hanya perlu imbas pasport.</span>
       </div>
     </aside>
   </div>
   <div class="bar-tempah">
     <span style="display:flex;flex-direction:column;flex:1"><span class="kecil redup">Dewasa, ${tarikhPendek(sel.d)}</span><b class="num" style="font-size:20px">${rm(h.dewasa)}</b></span>
     <a class="btn garis kecil" href="${tanya}" target="_blank" rel="noopener" aria-label="Tanya melalui WhatsApp">${ic('telefon')}</a>
-    ${sel.baki > 0 ? `<a class="btn kecil" href="${esc(pautTempah)}" target="_blank" rel="noopener">Tempah</a>` : `<button class="btn kecil" type="button" disabled>Penuh</button>`}
+    ${sel.baki > 0 ? `<a class="btn kecil" href="${pautTempah}">Tempah</a>` : `<button class="btn kecil" type="button" disabled>Penuh</button>`}
+  </div>`;
+}
+
+/* ===== Tempah pakej pelancongan: bilangan peserta, insurans perjalanan, deposit dalam apps ===== */
+function simpanDrafTl() {
+  const f = $('borang-tl'); if (!f) return;
+  const fd = new FormData(f); S.draf = { ...(S.draf || {}), nama: fd.get('nama'), tel: fd.get('tel'), emel: fd.get('emel'), nota: fd.get('nota') };
+}
+function hargaInsurans(t) {
+  const I = JT.insurans; if (!I || !I.harga) return 0;
+  return t.domestik ? I.harga.domestik : (I.jauh || []).includes(t.negara) ? I.harga.jauh : I.harga.asia;
+}
+function kiraLawatan(t, sel, bil, ins) {
+  const seorang = sel.harga.dewasa, dep = t.deposit || JT.depositSeorang, hi = ins ? hargaInsurans(t) : 0;
+  return { seorang, pakej: seorang * bil, insurans: hi * bil, deposit: dep * bil, bayar: dep * bil + hi * bil, jumlah: seorang * bil + hi * bil };
+}
+function vTempahLawatan(id, tid) {
+  if (!S.lawatan && !S.lawatanRalat) muatLawatan();
+  if (!S.lawatan) return S.lawatanRalat ? vLawatan() : rangka(1, 400);
+  const t = cariLawatan(id), sel = t && t.tarikh.find(x => x.id === tid);
+  if (!t || !sel || sel.baki <= 0) return kosong('IL-07', 'Tiada', 'Tarikh tidak dijumpai', 'Mungkin tarikh sudah penuh. Pilih tarikh lain.', `<a class="btn" href="#/lawatan${t ? '/' + esc(t.id) : ''}">Pilih tarikh</a>`);
+  const maks = Math.min(sel.baki, 10), bil = Math.min(S.lawatanBil || 1, maks), ins = S.lawatanIns === true, k = kiraLawatan(t, sel, bil, ins);
+  const draf = S.draf || {}, hi = hargaInsurans(t);
+  return `
+  <a href="#/lawatan/${esc(t.id)}" class="kecil" style="font-weight:600;display:inline-flex;align-items:center;gap:4px;margin-bottom:-12px">${ic('kembali')}Kembali</a>
+  <div class="dua-lajur">
+    <form class="kiri" id="borang-tl" data-borang="tempah-lawatan" data-id="${esc(t.id)}" data-tid="${esc(sel.id)}" novalidate>
+      <h1 style="font-size:clamp(1.5rem,3vw,2.2rem)">Tempah pakej ini</h1>
+      <div class="kad ringkasan-tempah">
+        <div class="tl-kepala">${gbUrl(t.gambar[0], t.tajuk, 'r169', t.negara)}<div class="stack" style="gap:2px"><span class="kecil redup">${esc(t.negara)}</span><b>${esc(t.tajuk)}</b><span class="redup">${fHari(sel.d)}, ${fTkh(sel.d, 1)} · ${esc(t.tempoh)}</span><span class="kecil ${sel.baki <= 5 ? 'seat-sikit' : 'seat-ok'}">Baki ${sel.baki} tempat</span></div></div>
+        <label class="medan">Bilangan peserta<select class="input" name="bil" data-pilih="lawatan-bil">${Array.from({ length: maks }, (_, i) => i + 1).map(n => `<option value="${n}"${n === bil ? ' selected' : ''}>${n} orang</option>`).join('')}</select></label>
+        <a class="kecil" href="#/lawatan/${esc(t.id)}" style="font-weight:600">Ubah tarikh</a>
+      </div>
+      ${hi ? `<label class="kad pad insurans${ins ? ' dipilih' : ''}">
+        <input type="checkbox" name="insurans" data-pilih="lawatan-ins"${ins ? ' checked' : ''}>
+        <span class="ins-ikon">${ic('perisai')}</span>
+        <span class="stack" style="gap:4px;flex:1;min-width:0"><b>Tambah ${esc(JT.insurans.nama)}</b><span class="kecil redup">${esc(JT.insurans.liputan)}</span></span>
+        <span class="ins-harga"><b class="num">${rm(hi)}</b><span class="kecil redup">seorang</span></span>
+      </label>` : ''}
+      <h2 style="margin-top:8px">Maklumat anda</h2>
+      <label class="medan">Nama penuh seperti pasport<input class="input" name="nama" autocomplete="name" required value="${esc(draf.nama || (S.user && S.user.displayName) || '')}"></label>
+      <label class="medan">Nombor telefon (WhatsApp)<input class="input" name="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="012-345 6789" required value="${esc(draf.tel || '')}"></label>
+      <label class="medan">Emel (untuk resit)<input class="input" name="emel" type="email" inputmode="email" autocomplete="email" value="${esc(draf.emel || (S.user && S.user.email) || '')}"></label>
+      <label class="medan">Nota (pilihan)<textarea class="input" name="nota" placeholder="Contoh: makanan vegetarian, perlu kerusi roda">${esc(draf.nota || '')}</textarea></label>
+      <p class="kecil redup" id="ralat-tempah" role="alert"></p>
+    </form>
+    <aside class="kanan" aria-label="Ringkasan bayaran">
+      <div class="kad ringkasan">
+        <div class="jumlah" style="border:0;padding:0">
+          <div class="baris"><span class="redup">${rm(k.seorang)} × ${bil} orang</span><span class="num">${rm(k.pakej)}</span></div>
+          ${k.insurans ? `<div class="baris"><span class="redup">${esc(JT.insurans.nama)} × ${bil}</span><span class="num">${rm(k.insurans)}</span></div>` : ''}
+          <div class="baris"><span>Jumlah</span><b class="num" style="font-size:22px">${rm(k.jumlah)}</b></div>
+        </div>
+        <div class="baris-bayar-kini"><span>Bayar sekarang<br><span class="kecil redup">Deposit ${rm(k.deposit)}${k.insurans ? ` + insurans ${rm(k.insurans)}` : ''}</span></span><b class="num" style="font-size:26px">${rm(k.bayar)}</b></div>
+        <button class="btn penuh" type="submit" form="borang-tl" data-hantar-tl>Bayar ${rm(k.bayar)}</button>
+        <a class="btn garis penuh" href="${wa(`Assalamualaikum Juara Travel. Saya nak tanya pakej pelancongan ${t.negara}: ${t.tajuk}, ${sel.label}.`)}" target="_blank" rel="noopener">Tanya melalui WhatsApp</a>
+        <div class="langkah-mini">${[['dompet', 'Bayar deposit'], ['buku', 'Imbas pasport'], ['betul', 'Staf sahkan tempat']].map(([i, n], x) => `<span>${ic(i)}<b>${x + 1}</b> ${n}</span>`).join('')}</div>
+      </div>
+    </aside>
   </div>`;
 }
 
@@ -705,13 +764,13 @@ function vBayar() {
     <div class="kad pad stack" style="gap:6px">
       <span class="kecil redup">Bayar kepada Juara Travel & Tours Sdn Bhd</span>
       <b class="num" style="font-size:32px">${rm(b.jumlah)}</b>
-      <span class="redup">Deposit ${b.bil} jemaah · ${esc(b.pakej)} · ${fTkh(b.d, 1)} (${esc(b.kod)})</span>
+      <span class="redup">${b.lawatan ? `Deposit ${b.bil} peserta${b.insurans ? ' + insurans perjalanan' : ''}` : `Deposit ${b.bil} jemaah`} · ${esc(b.pakej)} · ${fTkh(b.d, 1)} (${esc(b.kod)})</span>
     </div>
     <h2>Kaedah bayaran</h2>
     <div class="cips" role="group" aria-label="Kaedah bayaran">${[['fpx', 'FPX perbankan internet'], ['qr', 'DuitNow QR'], ['kad', 'Kad debit / kredit']].map(([v, n]) => `<button type="button" class="cip" aria-pressed="${k === v}" data-aksi="kaedah" data-nilai="${v}">${n}</button>`).join('')}</div>
     ${kaedahIsi}
     <button class="btn penuh" type="button" data-aksi="bayar-ujian"${b.proses ? ' disabled' : ''}>${b.proses ? 'Sedang memproses…' : k === 'qr' ? 'Saya dah imbas dan bayar (ujian)' : k === 'fpx' ? `Bayar ${rm(b.jumlah)} dengan ${esc(bankN)} (ujian)` : `Bayar ${rm(b.jumlah)} (ujian)`}</button>
-    <a href="#/tempah/${esc(b.id)}/${esc(b.kod)}" style="text-align:center">Kembali ke tempahan</a>
+    <a href="${esc(b.balik || `#/tempah/${b.id}/${b.kod}`)}" style="text-align:center">Kembali ke tempahan</a>
   </div>`;
 }
 function bayarUjian() {
@@ -725,12 +784,12 @@ function bayarUjian() {
     const d = new Date(Date.now() + 8 * 3600e3);
     b.resit = 'JT' + d.toISOString().slice(2, 10).replace(/-/g, '') + '-' + Math.random().toString(36).slice(2, 7).toUpperCase();
     b.masa = new Date().toISOString(); b.proses = false; b.alih = false;
-    hantarDaftar({ jenis: 'tempah', nama: b.nama, tel: b.tel, emel: b.emel, bil: b.bil, pakej: b.pakej, tarikh: b.d, kod: b.kod, bilik: b.bilik, nota: [b.nota, `Deposit UJIAN ${rm(b.jumlah)} · ${b.kaedah} · resit ${b.resit}`].filter(Boolean).join(' | '), resit: b.resit, kaedah: b.kaedah, setuju: true }, true).then(simpanTuntut).then(() => muatTempahanApps()).catch(() => {});
+    hantarDaftar({ jenis: b.lawatan ? 'lawatan' : 'tempah', insurans: b.insurans || 0, tarikhId: b.tarikhId || '', nama: b.nama, tel: b.tel, emel: b.emel, bil: b.bil, pakej: b.pakej, tarikh: b.d, kod: b.kod, bilik: b.bilik, nota: [b.nota, `Deposit UJIAN ${rm(b.jumlah)} · ${b.kaedah} · resit ${b.resit}`].filter(Boolean).join(' | '), resit: b.resit, kaedah: b.kaedah, setuju: true }, true).then(simpanTuntut).then(() => muatTempahanApps()).catch(() => {});
     render();
   }, k === 'fpx' ? 2600 : 1400);
 }
 function vResit(b) {
-  const msg = ['Assalamualaikum Juara Travel. Saya telah membayar deposit (UJIAN):', `No resit: ${b.resit}`, `Jumlah: ${rm(b.jumlah)} (${b.kaedah})`, `Pakej: ${b.pakej}`, `Berlepas: ${fTkh(b.d, 1)} (${b.kod})`, `Bilik: ${b.bilikN} · ${b.bil} orang`, `Nama: ${b.nama}`, `Telefon: ${b.tel}`].join('\n');
+  const msg = ['Assalamualaikum Juara Travel. Saya telah membayar deposit (UJIAN):', `No resit: ${b.resit}`, `Jumlah: ${rm(b.jumlah)} (${b.kaedah})`, `Pakej: ${b.pakej}`, `Berlepas: ${fTkh(b.d, 1)} (${b.kod})`, (b.lawatan ? `Peserta: ${b.bil} orang` + (b.insurans ? ` · insurans ${rm(b.insurans)}` : '') : `Bilik: ${b.bilikN} · ${b.bil} orang`), `Nama: ${b.nama}`, `Telefon: ${b.tel}`].join('\n');
   return `
   <div class="stack resit" style="gap:16px;max-width:560px;margin:0 auto">
     <div class="jalur-ujian">${ic('info')}<span><b>Resit ujian.</b> Tiada wang sebenar dibayar.</span></div>
@@ -740,19 +799,25 @@ function vResit(b) {
       <div class="jadual-harga" style="border:1px solid var(--garis);border-radius:10px">
         <div><span>Pakej</span><b style="text-align:right">${esc(b.pakej)}</b></div>
         <div><span>Berlepas</span><b>${fTkh(b.d, 1)} · ${esc(b.kod)}</b></div>
-        <div><span>Bilik</span><b>${esc(b.bilikN)} · ${b.bil} orang</b></div>
+        ${b.lawatan ? `<div><span>Peserta</span><b>${b.bil} orang</b></div>${b.insurans ? `<div><span>${esc(JT.insurans.nama)}</span><b class="num">${rm(b.insurans)}</b></div>` : ''}` : `<div><span>Bilik</span><b>${esc(b.bilikN)} · ${b.bil} orang</b></div>`}
         <div><span>Nama</span><b>${esc(b.nama)}</b></div>
         <div><span>Kaedah</span><b>${esc(b.kaedah)}</b></div>
         <div><span>Tarikh bayar</span><b>${new Date(b.masa).toLocaleString('ms-MY', { dateStyle: 'medium', timeStyle: 'short' })}</b></div>
-        <div><span>Deposit dibayar</span><b class="num">${rm(b.jumlah)}</b></div>
+        <div><span>${b.lawatan && b.insurans ? 'Dibayar (deposit + insurans)' : 'Deposit dibayar'}</span><b class="num">${rm(b.jumlah)}</b></div>
         <div><span class="redup">Baki anggaran</span><span class="num redup">${rm(b.jumlahPenuh - b.jumlah)}</span></div>
       </div>
       ${b.emel ? `<p class="kecil" style="margin:0">${ic('betul')} Salinan resit akan dihantar ke <b>${esc(b.emel)}</b>.</p>` : ''}
-      <p class="redup kecil">Staf Juara akan hubungi anda dalam 1 hari bekerja untuk sahkan tempat dan senarai dokumen. ${S.user ? 'Status tempahan boleh disemak di Utama.' : 'Log masuk dengan Google untuk semak status tempahan ini kemudian.'}</p>
-      ${S.user ? '' : '<a class="btn garis" href="#/masuk">Log masuk untuk semak status</a>'}
+      ${b.lawatan ? '' : `<p class="redup kecil">Staf Juara akan hubungi anda dalam 1 hari bekerja untuk sahkan tempat dan senarai dokumen. ${S.user ? 'Status tempahan boleh disemak di Utama.' : 'Log masuk dengan Google untuk semak status tempahan ini kemudian.'}</p>
+      ${S.user ? '' : '<a class="btn garis" href="#/masuk">Log masuk untuk semak status</a>'}`}
     </div>
+    ${b.lawatan ? `<div class="kad pad stack langkah-pasport" style="gap:10px">
+      <span class="kecil" style="font-weight:600;color:var(--merah)">Langkah terakhir</span>
+      <b style="font-size:1.25rem">Imbas pasport setiap peserta</b>
+      <span class="redup">Itu sahaja dokumen yang diperlukan. Halakan kamera ke muka surat berfoto, apps akan baca nama, nombor dan tarikh luput. Staf Juara sahkan tempat dalam 1 hari bekerja.</span>
+      <a class="btn penuh" href="#/dokumen/pasport">${ic('buku')}Imbas pasport sekarang</a>
+    </div>` : ''}
     <div class="grid-2"><button class="btn garis" type="button" data-aksi="cetak">Simpan resit (PDF)</button><a class="btn" href="${esc(wa(msg))}" target="_blank" rel="noopener">${ic('telefon')}Hantar resit ke Juara</a></div>
-    <a href="#/pakej" style="text-align:center">Lihat pakej lain</a>
+    <a href="${b.lawatan ? '#/lawatan' : '#/pakej'}" style="text-align:center">Lihat pakej lain</a>
   </div>`;
 }
 
@@ -914,7 +979,7 @@ function vAdmin() {
   return `
   <h1>Panel staf</h1>${tabStaf}
   <div class="baris" style="flex-wrap:wrap"><h2>Pendaftaran</h2><button class="btn garis kecil" type="button" data-aksi="muat-csv">Muat turun Excel (CSV)</button></div>
-  <div class="cips" role="group" aria-label="Jenis">${[['', 'Semua'], ['kursus', 'Kursus'], ['tempah', 'Tempahan']].map(([k, n]) => `<button type="button" class="cip" aria-pressed="${(S.adminJenis || '') === k}" data-aksi="admin-jenis" data-nilai="${k}">${n}</button>`).join('')}</div>
+  <div class="cips" role="group" aria-label="Jenis">${[['', 'Semua'], ['kursus', 'Kursus'], ['tempah', 'Tempahan'], ['lawatan', 'Pelancongan']].map(([k, n]) => `<button type="button" class="cip" aria-pressed="${(S.adminJenis || '') === k}" data-aksi="admin-jenis" data-nilai="${k}">${n}</button>`).join('')}</div>
   <p class="kecil redup">${rows.length} rekod</p>
   <div class="kad" style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:14px;min-width:760px">
     <thead><tr style="text-align:left;color:var(--kelabu)">${['Masa', 'Jenis', 'Nama', 'Telefon', 'Kursus / Pakej', 'Anggaran umrah', 'Bil.', 'Status tempahan'].map(h => `<th style="padding:10px 12px;border-bottom:1px solid var(--garis)">${h}</th>`).join('')}</tr></thead>
@@ -1605,6 +1670,8 @@ const DOK = [
   ['gambar', 'Gambar berukuran pasport', 'Latar putih, muka penuh ke depan, tanpa cermin mata gelap.', 'Ambil gambar'],
   ['vaksin', 'Sijil vaksin meningitis', 'Sijil ACYW, diambil sekurang-kurangnya 10 hari sebelum berlepas.', 'Muat naik sijil']
 ];
+// Pelancongan: pasport sahaja (#/dokumen/pasport). Umrah: pasport, gambar dan vaksin.
+const dokAktif = () => S.dokMod === 'pasport' ? DOK.slice(0, 1) : DOK;
 const STATUS_DOK = { menunggu: ['Belum hantar', 'kelabu'], disemak: ['Sedang disemak', 'amber'], diterima: ['Diterima', 'hijau'], semula: ['Perlu hantar semula', 'merah'] };
 const HUBUNGAN = ['Saya', 'Pasangan', 'Ibu', 'Bapa', 'Anak', 'Adik-beradik', 'Lain-lain'];
 const SAIZ = ['S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL'];
@@ -1640,10 +1707,44 @@ async function mampatGambar(fail) {
 }
 const tarikhBerlepasSaya = () => { const t = (S.saya || []).map(x => x.berlepas).filter(d => d && d >= hariIni()).sort()[0]; return t || ''; };
 
+/* Kamera imbas pasport: video skrin penuh dengan bingkai pasport. Jika kamera tiada, buka pemilih fail. */
+async function bukaKamera(id) {
+  const ganti = () => { const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; i.setAttribute('capture', 'environment'); i.dataset.muatnaik = 'pasport'; i.dataset.id = id; i.hidden = true; document.body.appendChild(i); i.click(); };
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return ganti();
+  tutupKamera();
+  const el = document.createElement('div'); el.className = 'kamera'; el.id = 'kamera'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Imbas pasport');
+  el.innerHTML = `<video playsinline muted autoplay></video>
+    <div class="kamera-tudung"><div class="kamera-bingkai"><span class="kamera-mrz">&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;</span></div></div>
+    <div class="kamera-atas"><b>Imbas pasport</b><span>Letak muka surat berfoto dalam bingkai. Pastikan 2 baris kod di bawah jelas dan tiada silau.</span></div>
+    <div class="kamera-bawah">
+      <label class="kamera-kecil">Galeri<input type="file" accept="image/*" data-muatnaik="pasport" data-id="${esc(id)}" hidden></label>
+      <button type="button" class="kamera-ambil" data-aksi="kamera-ambil" data-nilai="${esc(id)}" aria-label="Ambil gambar"><span></span></button>
+      <button type="button" class="kamera-kecil" data-aksi="kamera-tutup">Tutup</button>
+    </div>`;
+  document.body.appendChild(el); document.body.classList.add('kamera-buka');
+  try {
+    S.kamera = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
+    if (!$('kamera')) return tutupKamera();
+    el.querySelector('video').srcObject = S.kamera;
+  } catch (e) { tutupKamera(); toast('Kamera tidak dapat dibuka. Pilih gambar pasport dari galeri.'); ganti(); }
+}
+function tutupKamera() {
+  if (S.kamera) { S.kamera.getTracks().forEach(t => t.stop()); S.kamera = null; }
+  const el = $('kamera'); if (el) el.remove(); document.body.classList.remove('kamera-buka');
+}
+function ambilKamera(id) {
+  const v = document.querySelector('#kamera video'); if (!v || !v.videoWidth) return;
+  const k = Math.min(1, 1600 / Math.max(v.videoWidth, v.videoHeight)), c = document.createElement('canvas');
+  c.width = Math.round(v.videoWidth * k); c.height = Math.round(v.videoHeight * k);
+  c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+  const data = c.toDataURL('image/jpeg', 0.9);
+  tutupKamera(); hantarDok(id, 'pasport', data);
+}
+
 function kadAhli(a, demo) {
-  const buka = S.dokBuka === a.id, lulus = DOK.filter(([k]) => a.dok[k].status === 'diterima').length;
-  const perlu = DOK.filter(([k]) => a.dok[k].status === 'semula' || a.dok[k].status === 'menunggu').length;
-  const baris = DOK.map(([k, n, panduan, butang]) => {
+  const D = dokAktif(), buka = S.dokBuka === a.id, lulus = D.filter(([k]) => a.dok[k].status === 'diterima').length;
+  const perlu = D.filter(([k]) => a.dok[k].status === 'semula' || a.dok[k].status === 'menunggu').length;
+  const baris = D.map(([k, n, panduan, butang]) => {
     const d = a.dok[k], [st, w] = STATUS_DOK[d.status] || STATUS_DOK.menunggu, boleh = d.status !== 'diterima';
     return `<div class="dok-baris">
       <span class="dok-ikon ${w}">${ic(d.status === 'diterima' ? 'betul' : k === 'gambar' ? 'orang' : 'buku')}</span>
@@ -1652,7 +1753,8 @@ function kadAhli(a, demo) {
         ${k === 'pasport' && a.pasport ? `<span class="kecil">No ${esc(a.pasport.no)} · luput ${fTkh(a.pasport.luput, 1)}</span>` : ''}
         ${k === 'vaksin' && boleh ? `<label class="kecil" style="display:flex;gap:6px;align-items:center">Tarikh suntikan <input type="date" class="input kecil-input" data-vaksin-tarikh="${esc(a.id)}" value="${esc(a.vaksinTarikh || '')}"></label>` : ''}
       </span>
-      ${boleh ? (demo ? `<button class="btn kecil" type="button" data-aksi="toast" data-nilai="Paparan contoh: muat naik tidak dihantar">${butang}</button>`
+      ${boleh && k === 'pasport' ? `<button class="btn kecil${d.ada ? ' garis' : ''}" type="button" data-aksi="kamera-pasport" data-nilai="${esc(a.id)}">${d.ada ? 'Imbas semula' : butang}</button>`
+        : boleh ? (demo ? `<button class="btn kecil" type="button" data-aksi="toast" data-nilai="Paparan contoh: muat naik tidak dihantar">${butang}</button>`
         : `<label class="btn kecil${d.ada ? ' garis' : ''}">${d.ada ? 'Ganti' : butang}<input type="file" accept="image/*" ${k === 'gambar' ? 'capture="user"' : 'capture="environment"'} data-muatnaik="${k}" data-id="${esc(a.id)}" hidden></label>`) : ''}
     </div>`;
   }).join('');
@@ -1661,7 +1763,7 @@ function kadAhli(a, demo) {
     <button type="button" class="ahli-kepala" data-aksi="dok-buka" data-nilai="${esc(a.id)}" aria-expanded="${buka}">
       <span class="ahli-avatar">${esc((a.nama || '?').trim()[0] || '?')}</span>
       <span style="flex:1;min-width:0;text-align:left"><b>${esc(a.nama)}</b><br><span class="kecil redup">${esc(a.hubungan)}${a.berlepas ? ' · berlepas ' + fTkh(a.berlepas, 1) : ''}</span></span>
-      <span class="ahli-kemajuan"><b class="num">${lulus}/3</b><span class="kecil redup">diterima</span></span>
+      <span class="ahli-kemajuan"><b class="num">${lulus}/${D.length}</b><span class="kecil redup">diterima</span></span>
     </button>
     ${a.amaran ? `<div class="nota amaran">${ic('info')}<span>${esc(a.amaran)}</span></div>` : ''}
     ${!buka && perlu ? `<span class="kecil" style="padding:0 16px 14px;display:block;color:var(--merah)">${perlu} dokumen perlu tindakan</span>` : ''}
@@ -1712,14 +1814,15 @@ function borangAhli(a, demo) {
     ${!baru && !demo ? `<button class="btn garis" type="button" data-aksi="dok-padam" data-nilai="${esc(a.id)}">Buang ahli ini</button>` : ''}</div>
   </form>`;
 }
-function vDokumen() {
-  const demo = S.demo;
-  if (!demo && !S.user) return kosong('IL-14', 'Dokumen', 'Log masuk untuk hantar dokumen', 'Imbas pasport, gambar dan sijil vaksin terus dari telefon. Tak perlu ke cawangan.', `<a class="btn" href="#/masuk">Log masuk</a>`);
+function vDokumen(mod) {
+  const demo = S.demo; S.dokMod = mod === 'pasport' ? 'pasport' : '';
+  const pasportSahaja = S.dokMod === 'pasport';
+  if (!demo && !S.user) return kosong('IL-14', 'Dokumen', 'Log masuk untuk hantar dokumen', pasportSahaja ? 'Imbas pasport terus dari telefon. Log masuk supaya pasport disimpan dengan selamat dalam akaun anda.' : 'Imbas pasport, gambar dan sijil vaksin terus dari telefon. Tak perlu ke cawangan.', `<a class="btn" href="#/masuk">Log masuk</a>`);
   if (!demo && !S.dok && !S.dokRalat) muatDok();
   const senarai = demo ? CONTOH_DOK : (S.dok || []);
-  const semua = senarai.length * 3, lulus = senarai.reduce((n, a) => n + DOK.filter(([k]) => a.dok[k].status === 'diterima').length, 0);
+  const semua = senarai.length * dokAktif().length, lulus = senarai.reduce((n, a) => n + dokAktif().filter(([k]) => a.dok[k].status === 'diterima').length, 0);
   return `
-  <div class="stack" style="gap:6px"><h1>Dokumen umrah</h1><p class="redup">Hantar dokumen dari telefon. Staf Juara akan semak dan beritahu jika perlu dihantar semula.</p></div>
+  <div class="stack" style="gap:6px"><h1>${pasportSahaja ? 'Imbas pasport' : 'Dokumen umrah'}</h1><p class="redup">${pasportSahaja ? 'Untuk pakej pelancongan, pasport sahaja diperlukan. Imbas muka surat berfoto bagi setiap peserta.' : 'Hantar dokumen dari telefon. Staf Juara akan semak dan beritahu jika perlu dihantar semula.'}</p></div>
   ${senarai.length ? `<div class="kad pad kemajuan-dok"><div class="baris"><b>${lulus} daripada ${semua} dokumen diterima</b><span class="kecil redup">${senarai.length} jemaah</span></div><div class="maju-dok"><span style="width:${semua ? Math.round(lulus / semua * 100) : 0}%"></span></div></div>` : ''}
   ${S.dokRalat ? `<div class="nota amaran">${ic('info')}<span>${esc(S.dokRalat)}</span></div>` : ''}
   ${!demo && !S.dok && !S.dokRalat ? rangka(2, 120) : `<div class="stack">${senarai.map(a => kadAhli(a, demo)).join('')}
@@ -1776,9 +1879,14 @@ async function statusDok(docId, jenis, status, nota = '') {
 async function muatNaikDok(input) {
   const f = input.files && input.files[0]; if (!f) return;
   const id = input.dataset.id, jenis = input.dataset.muatnaik;
-  const lbl = input.closest('label'); if (lbl) { lbl.classList.add('sedang'); lbl.firstChild.textContent = 'Menghantar…'; }
+  tutupKamera();
+  const lbl = input.closest('label'); if (lbl && lbl.isConnected) { lbl.classList.add('sedang'); lbl.firstChild.textContent = 'Menghantar…'; }
+  try { await hantarDok(id, jenis, await mampatGambar(f)); } catch (e) { toast(e.message); render(false); }
+}
+async function hantarDok(id, jenis, data) {
+  if (S.demo) { toast('Paparan contoh: pasport tidak dihantar'); return; }
+  toast('Menghantar…');
   try {
-    const data = await mampatGambar(f);
     const t = document.querySelector(`[data-vaksin-tarikh="${id}"]`);
     const r = await apiDok('/dokumen/muatnaik', { method: 'POST', body: JSON.stringify({ id, jenis, data, tarikh: t ? t.value : '' }) });
     if (jenis === 'pasport' && !r.diterima) S.dokMrz = { id, mrz: r.mrz, amaran: r.amaran };
@@ -1838,7 +1946,7 @@ const NAV_JEMAAH = [['saya', 'Utama', 'rumah'], ['pakej', 'Umrah', 'cari'], ['ma
 // Pautan tambahan di menu atas (desktop) untuk jemaah
 const NAV_JEMAAH_ATAS = [['kursus', 'Kursus'], ['dokumen', 'Dokumen'], ['cawangan', 'Cawangan'], ['bayaran', 'Bayaran'], ['mata', 'Mata Juara']];
 const JEMAAH = new Set(['saya', 'perjalanan', 'bayaran', 'persediaan', 'akaun', 'dokumen', 'profil', 'sejarah', 'resit']);
-const TAJUK = { profil: 'Maklumat peribadi', sejarah: 'Sejarah bayaran', resit: 'Resit', '': 'Juara Travel', pakej: 'Pakej umrah', kursus: 'Kursus umrah', cawangan: 'Cawangan', masuk: 'Log masuk', 'masuk-tel': 'Log masuk telefon', solat: 'Waktu solat', kredit: 'Kredit gambar', admin: 'Pendaftaran', tempah: 'Tempah', bayar: 'Bayaran deposit', mata: 'Mata Juara', lawatan: 'Pelancongan', notifikasi: 'Notifikasi', 'senarai-barang': 'Senarai barang', dokumen: 'Dokumen umrah', saya: 'Utama jemaah', perjalanan: 'Perjalanan', bayaran: 'Bayaran', persediaan: 'Persediaan', akaun: 'Akaun' };
+const TAJUK = { profil: 'Maklumat peribadi', sejarah: 'Sejarah bayaran', resit: 'Resit', '': 'Juara Travel', pakej: 'Pakej umrah', kursus: 'Kursus umrah', cawangan: 'Cawangan', masuk: 'Log masuk', 'masuk-tel': 'Log masuk telefon', solat: 'Waktu solat', kredit: 'Kredit gambar', admin: 'Pendaftaran', tempah: 'Tempah', bayar: 'Bayaran deposit', mata: 'Mata Juara', lawatan: 'Pelancongan', 'tempah-lawatan': 'Tempah pelancongan', notifikasi: 'Notifikasi', 'senarai-barang': 'Senarai barang', dokumen: 'Dokumen umrah', saya: 'Utama jemaah', perjalanan: 'Perjalanan', bayaran: 'Bayaran', persediaan: 'Persediaan', akaun: 'Akaun' };
 
 function laluan() {
   const [nama = '', ...args] = location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent);
@@ -1868,7 +1976,7 @@ function render(alih = true) {
   jalur.hidden = !S.demo;
   if (S.demo) jalur.innerHTML = `<span>Paparan contoh: pakej dan tarikh sebenar dari sistem Juara. Nama dan bayaran rekaan.</span><button type="button" data-aksi="keluar-contoh">Keluar</button>`;
 
-  const V = { profil: vProfil, sejarah: vSejarah, resit: () => vResitBayaran(args[0]), notifikasi: vNotifikasi, 'senarai-barang': vSenaraiBarang, lawatan: () => args[0] ? vLawatanButiran(args[0]) : vLawatan(), dokumen: vDokumen, mata: vMata, bayar: vBayar, '': vUtama, pakej: () => args[0] ? vButiran(args[0]) : vPakej(), tempah: () => vTempah(args[0], args[1]), kursus: vKursus, cawangan: vCawangan, solat: vSolat, masuk: vMasuk, 'masuk-tel': vMasukTel, kredit: vKredit, admin: vAdmin, saya: vSaya, perjalanan: vPerjalanan, bayaran: vBayaran, persediaan: vPersediaan, akaun: vAkaun };
+  const V = { profil: vProfil, sejarah: vSejarah, resit: () => vResitBayaran(args[0]), notifikasi: vNotifikasi, 'senarai-barang': vSenaraiBarang, lawatan: () => args[0] ? vLawatanButiran(args[0]) : vLawatan(), 'tempah-lawatan': () => vTempahLawatan(args[0], args[1]), dokumen: () => vDokumen(args[0]), mata: vMata, bayar: vBayar, '': vUtama, pakej: () => args[0] ? vButiran(args[0]) : vPakej(), tempah: () => vTempah(args[0], args[1]), kursus: vKursus, cawangan: vCawangan, solat: vSolat, masuk: vMasuk, 'masuk-tel': vMasukTel, kredit: vKredit, admin: vAdmin, saya: vSaya, perjalanan: vPerjalanan, bayaran: vBayaran, persediaan: vPersediaan, akaun: vAkaun };
   $('isi').innerHTML = (V[nama] || vUtama)();
   aturVideo();
   document.body.classList.toggle('ada-bar', (nama === 'pakej' || nama === 'lawatan') && !!args[0]);
@@ -1927,6 +2035,9 @@ document.addEventListener('click', e => {
   else if (a === 'semua-tarikh') { S.semua[el.dataset.id] = true; render(false); }
   else if (a === 'pilih-dari-senarai') { S.pilih[el.dataset.id] = el.dataset.kod; }
   else if (a === 'lokasi') { S.lokasi = v; store.set('lokasi', v); render(false); }
+  else if (a === 'kamera-pasport') bukaKamera(v);
+  else if (a === 'kamera-ambil') ambilKamera(v);
+  else if (a === 'kamera-tutup') tutupKamera();
   else if (a === 'tukar-bahasa') window.tukarBahasa(window.JT_BAHASA === 'en' ? 'ms' : 'en');
   else if (a === 'keluar-contoh') { S.demo = false; store.set('demo', false); location.hash = '#/'; }
   else if (a === 'muat-semula') { S.ralat = ''; render(false); muat(); }
@@ -1946,13 +2057,14 @@ document.addEventListener('change', e => {
   else if (el.dataset.pilih === 'tarikh' || el.dataset.pilih === 'kumpulan') { S.pilih[el.dataset.id] = el.value; render(false); }
   else if (el.dataset.pilih === 'lawatan-tarikh') { S.lawatanPilih = el.value; render(false); }
   else if (el.dataset.pilih === 'lawatan-negara') { S.lawatanNegara = el.value; render(false); }
+  else if (el.dataset.pilih === 'lawatan-bil' || el.dataset.pilih === 'lawatan-ins') { simpanDrafTl(); if (el.dataset.pilih === 'lawatan-bil') S.lawatanBil = +el.value; else S.lawatanIns = el.checked; render(false); }
   else if (el.dataset.aksiUbah === 'negeri-kursus') { S.kursusNegeri = el.value; S.kursusPilih = null; render(false); }
   else if (el.name === 'kursusId') { S.kursusPilih = el.value; }
   else if (el.dataset.muatnaik) muatNaikDok(el);
   else if (el.dataset.barang) { const t = tandaBarang(); t[el.dataset.barang] = el.checked; store.set('barang', t); render(false); }
   else if (el.dataset.tempahStatus) { apiDok('/admin/tempahan/status', { method: 'POST', body: JSON.stringify({ id: el.dataset.tempahStatus, status: el.value }) }).then(() => toast('Status dikemas kini')).catch(e => toast(e.message)); }
   else if (el.dataset.pilih === 'bilik' || el.dataset.pilih === 'bil') {
-    if (el.form && el.form.dataset.borang === 'tempah') { const fd = new FormData(el.form); S.draf = { nama: fd.get('nama'), tel: fd.get('tel'), emel: fd.get('emel'), nota: fd.get('nota'), ruj: fd.get('ruj') }; }
+    if (el.form && (el.form.dataset.borang === 'tempah' || el.form.dataset.borang === 'tempah-lawatan')) { const fd = new FormData(el.form); S.draf = { nama: fd.get('nama'), tel: fd.get('tel'), emel: fd.get('emel'), nota: fd.get('nota'), ruj: fd.get('ruj') }; }
     if (el.dataset.pilih === 'bilik') S.bilik[el.dataset.id] = el.value; else S.bil[el.dataset.id] = +el.value;
     render(false);
   }
@@ -2002,6 +2114,18 @@ document.addEventListener('submit', e => {
     if (icNo.length !== 12) { $('ralat-hubung').textContent = 'No IC mesti 12 digit.'; return; }
     muatSaya(icNo);
   }
+  else if (f.dataset.borang === 'tempah-lawatan') {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(f)), t = cariLawatan(f.dataset.id), sel = t && t.tarikh.find(x => x.id === f.dataset.tid);
+    if (!sel) return;
+    const tel = String(d.tel || '').replace(/[^\d+]/g, '');
+    const salah = !String(d.nama || '').trim() ? 'Sila isi nama penuh.' : tel.replace(/\D/g, '').length < 9 ? 'Sila isi nombor telefon yang sah.' : '';
+    if (salah) { $('ralat-tempah').textContent = salah; $('ralat-tempah').style.color = 'var(--merah)'; return; }
+    simpanDrafTl();
+    const bil = +d.bil || 1, k = kiraLawatan(t, sel, bil, !!d.insurans);
+    S.bayar = { lawatan: true, id: t.id, tarikhId: sel.id, kod: sel.kod, d: sel.d, pakej: `${t.negara}: ${t.tajuk}`, nama: String(d.nama).trim(), tel, emel: String(d.emel || '').trim(), bil, bilik: '', bilikN: '', nota: (d.nota || '').trim(), insurans: k.insurans, jumlah: k.bayar, jumlahPenuh: k.jumlah, balik: `#/tempah-lawatan/${t.id}/${sel.id}` };
+    location.hash = '#/bayar';
+  }
   else if (f.dataset.borang === 'tempah') {
     e.preventDefault();
     const d = Object.fromEntries(new FormData(f)), id = f.dataset.id, kod = f.dataset.kod;
@@ -2023,7 +2147,7 @@ document.addEventListener('submit', e => {
     render();
   }
 });
-window.addEventListener('hashchange', () => { const n = laluan().nama; if (n !== 'lawatan') { S.lawatanPilih = null; S.lawatanSemua = null; } if (n !== 'tempah') S.tempahSiap = null; if (n !== 'bayar' && n !== 'tempah') S.bayar = null; if (n !== 'kursus') S.kursusSiap = null; if (n !== 'admin') S.admin = null; render(); });
+window.addEventListener('hashchange', () => { tutupKamera(); const n = laluan().nama; if (n !== 'lawatan') { S.lawatanPilih = null; S.lawatanSemua = null; } if (n !== 'tempah') S.tempahSiap = null; if (n !== 'bayar' && n !== 'tempah' && n !== 'tempah-lawatan') S.bayar = null; if (n !== 'tempah-lawatan' && n !== 'bayar') { S.lawatanBil = null; S.lawatanIns = null; } if (n !== 'kursus') S.kursusSiap = null; if (n !== 'admin') S.admin = null; render(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - S.dimuat > 15 * 60 * 1000) muat(); });
 setInterval(() => { const n = laluan().nama; if (n === '' || n === 'solat' || n === 'saya') render(false); }, 60000);
 
