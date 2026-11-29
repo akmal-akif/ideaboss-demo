@@ -883,3 +883,23 @@ body.kamera-buka{overflow:hidden}
   .bilik>:nth-child(4){grid-column:2;grid-row:2;justify-self:end}
   .haji-harga .bilik{padding-right:14px}
 }
+
+/* ===== Senarai jemaah (tempahan berkumpulan) ===== */
+.jm-senarai,.jm-resit{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.jm{padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.jm-atas{display:flex;gap:12px;align-items:flex-end}
+.jm-no{flex:none;width:32px;height:32px;border-radius:50%;background:var(--merah-l);color:var(--merah);font-weight:700;font-size:14px;display:grid;place-items:center;margin-bottom:8px}
+.jm-nama{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.jm-nama .input{text-transform:uppercase}
+.jm-nama .input::placeholder{text-transform:none}
+.jm-tambah{display:flex;flex-wrap:wrap;gap:8px;padding-left:44px}
+.jm-cip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--garis2);background:var(--kad);color:var(--dakwat2);border-radius:999px;padding:7px 12px;font:500 14px Poppins,sans-serif;cursor:pointer;min-height:40px}
+.jm-cip .i{width:16px;height:16px}
+.jm-cip b{font-weight:600;color:var(--kelabu)}
+.jm-cip.on{border-color:var(--hijau);background:color-mix(in srgb,var(--hijau) 8%,var(--kad));color:var(--hijau)}
+.jm-cip.on b{color:var(--hijau)}
+.jm-kira{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-top:4px}
+.pautan-kecil{background:none;border:0;padding:0;font:600 13px Poppins,sans-serif;color:var(--merah);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.jm-resit li{display:flex;gap:12px;align-items:center}
+.jm-resit .jm-no{margin:0}
+@media (max-width:420px){.jm-tambah{padding-left:0}}

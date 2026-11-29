@@ -29,7 +29,7 @@ rm -rf public && cp -r ../../ideaboss-demo/umrah-app public && rm -rf public/.gi
 sed -i "s#apiJuara: ''#apiJuara: '/api'#" public/juara-tetapan.js
 npx -y firebase-tools@13 hosting:channel:deploy revamp --project juaratravel-apps --only juaratravel-apps
 ```
-Naikkan juga versi cache dalam `umrah-app/sw.js` (`juara-travel-vNN`, kini v27) setiap kali apps diubah.
+Naikkan juga versi cache dalam `umrah-app/sw.js` (`juara-travel-vNN`, kini v28) setiap kali apps diubah.
 
 **Server:**
 ```
@@ -72,6 +72,7 @@ Fungsi lain: `hantarPeringatan` (setiap 10 minit) dan `bersihDokumen` (setiap ha
 - **Video tempat:** `video/tempat/*.mp4`, klip 6 saat tanpa bunyi. Diputar bila kelihatan di skrin, dan hanya poster bila pengguna minta kurang animasi atau dalam mod jimat data.
 - **Tempah dan bayar:** pilih bilik, deposit dengan FPX, QR atau kad (mod ujian), resit, dan barisan emel.
 - **Tambahan semasa tempah umrah:** takaful perjalanan dan tiket tren Haramain (`JT.insurans.umrah`, `JT.tren`). Dibayar bersama deposit. **Harga contoh**, tukar sebelum lancar. Pakej bernama "train" tidak ditawarkan tren.
+- **Tempahan berkumpulan (umrah dan pelancongan):** pembayar isi maklumat hubungan sekali. Senarai jemaah: satu baris setiap orang, nama boleh diisi kemudian (imbas pasport selepas bayar), dan takaful atau tren ditanda setiap orang (`S.jm`, `lukisJemaah`). Disimpan sebagai `jemaah` dalam rekod pendaftaran, dipapar dalam panel staf, CSV dan emel resit.
 - **Itinerari hari demi hari:** `janaItinerari(p, sel)` menjana jadual contoh bergambar ikut tempoh, laluan, hotel, Taif, Badar, tren dan Turki. Dipapar dalam butiran pakej dan skrin Perjalanan contoh. Masa ditulis ikut waktu (Pagi, Petang) sahaja.
 - **Haji (`#/haji`):** 4 pakej 1448H, perjalanan haji bergambar, perkhidmatan pilihan, poster rasmi dan borang daftar minat (jenis `haji` dalam `/api/daftar`, tab Haji di panel staf). Tiada bayaran dalam apps.
 - **Log masuk:** Google, atau telefon dengan OTP SMS (Firebase Phone, dihadkan kepada Malaysia). Bertukar ke WhatsApp secara automatik bila `wabot.sedia = true`.
