@@ -52,6 +52,24 @@
   const j = (satu, banyak, pre = '') => n => `${pre}${n[0]} ${bil(n[0]) === 1 ? satu : banyak}`;
   const EN = {
     // Kod jemaah dan ejen Juara (29 Nov 2026)
+    'Maklumat yang kami guna': 'Information we use',
+    'Nama, nombor telefon, emel, nombor kad pengenalan, butiran pasport dan dokumen perjalanan anda.': 'Your name, phone number, email, IC number, passport details and travel documents.',
+    'Untuk apa': 'What for',
+    'Supaya kami boleh uruskan tempahan, visa, penerbangan, hotel, takaful dan bayaran anda dengan lancar, dan maklumkan perkembangan perjalanan anda.': 'So we can handle your booking, visa, flights, hotel, takaful and payments smoothly, and keep you updated on your trip.',
+    'Siapa yang terima': 'Who receives it',
+    'Hanya pihak yang terlibat dengan perjalanan anda: syarikat penerbangan, hotel, pihak visa Arab Saudi, penyedia takaful dan ejen Juara anda.': 'Only those involved in your trip: airlines, hotels, the Saudi visa authorities, the takaful provider and your Juara agent.',
+    'Kawalan di tangan anda': 'You are in control',
+    'Anda boleh semak, betulkan atau tukar pilihan anda bila-bila masa di Akaun, atau hubungi Juara di {0}{1} {2}.': 'You can review, correct or change your choices at any time in Account, or call Juara at 03-9226 7105.',
+    'Maklumat anda selamat bersama Juara. Baca ringkasan di bawah dan tandatangan untuk mula.': 'Your information is safe with Juara. Read the summary below and sign to get started.',
+    'Saya faham dan setuju maklumat saya digunakan untuk urusan tempahan dan perjalanan saya.': 'I understand and agree that my information is used for my booking and travel.',
+    'Jangan terlepas tawaran': 'Do not miss out on offers',
+    'Ya, saya mahu terima tawaran istimewa dan info pakej terkini dari Juara': 'Yes, I want to receive special offers and the latest package news from Juara',
+    'Harga promosi, tarikh baharu dan slot terhad umrah, haji serta percutian, sebelum dibuka kepada umum. Boleh berhenti bila-bila masa.': 'Promo prices, new dates and limited umrah, Hajj and holiday slots, before they open to the public. You can stop at any time.',
+    'Tawaran istimewa dan info pakej': 'Special offers and package news',
+    'Urusan tempahan anda tetap dimaklumkan seperti biasa.': 'You will still be informed about your booking as usual.',
+    'Privasi dan tawaran': 'Privacy and offers',
+    'Tawaran istimewa dan maklumat anda': 'Special offers and your information',
+    // Kod jemaah dan ejen Juara (29 Nov 2026)
     'Data yang dikumpul': 'Data collected',
     'Nama, nombor telefon, emel, nombor kad pengenalan, butiran pasport, gambar dan dokumen perjalanan anda.': 'Your name, phone number, email, IC number, passport details, photo and travel documents.',
     'Tujuan': 'Purpose',

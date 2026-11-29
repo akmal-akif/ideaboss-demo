@@ -1394,12 +1394,10 @@ function vEjen() {
 
 /* ===== Persetujuan PDPA dan tandatangan di skrin ===== */
 const NOTIS_PRIVASI = [
-  ['Data yang dikumpul', 'Nama, nombor telefon, emel, nombor kad pengenalan, butiran pasport, gambar dan dokumen perjalanan anda.'],
-  ['Tujuan', 'Untuk urus tempahan, visa, penerbangan, penginapan, takaful, bayaran, kursus dan untuk hubungi anda tentang perjalanan anda.'],
-  ['Dikongsi dengan', 'Hanya pihak yang perlu untuk perjalanan anda: syarikat penerbangan, hotel, pihak berkuasa visa Arab Saudi, penyedia takaful, dan ejen Juara yang membantu anda.'],
-  ['Tempoh simpanan', 'Gambar pasport dan dokumen dipadam secara automatik selepas perjalanan selesai. Rekod tempahan disimpan mengikut keperluan undang-undang.'],
-  ['Hak anda', 'Anda boleh minta salinan data, betulkan data, atau tarik balik persetujuan pemasaran bila-bila masa di Akaun, Privasi dan pemasaran, atau hubungi Juara di 03-9226 7105.'],
-  ['Wajib atau pilihan', 'Data untuk tempahan adalah wajib. Tanpanya tempahan tidak dapat diproses. Persetujuan pemasaran adalah pilihan.']
+  ['Maklumat yang kami guna', 'Nama, nombor telefon, emel, nombor kad pengenalan, butiran pasport dan dokumen perjalanan anda.'],
+  ['Untuk apa', 'Supaya kami boleh uruskan tempahan, visa, penerbangan, hotel, takaful dan bayaran anda dengan lancar, dan maklumkan perkembangan perjalanan anda.'],
+  ['Siapa yang terima', 'Hanya pihak yang terlibat dengan perjalanan anda: syarikat penerbangan, hotel, pihak visa Arab Saudi, penyedia takaful dan ejen Juara anda.'],
+  ['Kawalan di tangan anda', 'Anda boleh semak, betulkan atau tukar pilihan anda bila-bila masa di Akaun, atau hubungi Juara di 03-9226 7105.']
 ];
 const SALURAN_PEMASARAN = [['whatsapp', 'WhatsApp dan SMS'], ['emel', 'Emel'], ['telefon', 'Panggilan telefon']];
 async function muatSetuju() {
@@ -1416,14 +1414,13 @@ function vPersetujuan() {
   const nama = (S.user.displayName || '').trim();
   return `
   <form class="panel setuju-bingkai stack" data-borang="persetujuan" novalidate>
-    <div class="masuk-kepala"><span class="bulat-ikon">${ic('perisai')}</span><h1>Privasi dan persetujuan</h1><p class="redup">Sebelum mula, sila baca cara Juara Travel menjaga data anda dan tandatangan di bawah.</p></div>
+    <div class="masuk-kepala"><span class="bulat-ikon">${ic('perisai')}</span><h1>Privasi dan persetujuan</h1><p class="redup">Maklumat anda selamat bersama Juara. Baca ringkasan di bawah dan tandatangan untuk mula.</p></div>
     ${lukisNotis()}
-    <label class="pilih-setuju"><input type="checkbox" name="notis" required><span>Saya telah membaca notis privasi ini dan bersetuju data saya diproses untuk urusan tempahan dan perjalanan saya. <b>(Wajib)</b></span></label>
+    <label class="pilih-setuju"><input type="checkbox" name="notis" required><span>Saya faham dan setuju maklumat saya digunakan untuk urusan tempahan dan perjalanan saya.</span></label>
     <fieldset class="setuju-pemasaran">
-      <legend>Info pakej, promosi dan tawaran (pilihan)</legend>
-      <span class="kecil redup">Saya setuju menerima info pakej umrah, haji, pelancongan, promosi dan acara Juara melalui:</span>
-      ${SALURAN_PEMASARAN.map(([k, n]) => `<label class="pilih-setuju"><input type="checkbox" name="p-${k}"><span>${n}</span></label>`).join('')}
-      <span class="kecil redup">Boleh ditukar atau ditarik balik bila-bila masa di Akaun.</span>
+      <legend>Jangan terlepas tawaran</legend>
+      <label class="pilih-setuju"><input type="checkbox" name="pemasaran"><span>Ya, saya mahu terima tawaran istimewa dan info pakej terkini dari Juara</span></label>
+      <span class="kecil redup">Harga promosi, tarikh baharu dan slot terhad umrah, haji serta percutian, sebelum dibuka kepada umum. Boleh berhenti bila-bila masa.</span>
     </fieldset>
     <label class="medan">Nama penuh<input class="input" name="nama" autocomplete="name" required value="${esc(nama)}"></label>
     <div class="medan"><span class="baris" style="justify-content:space-between;align-items:center">Tandatangan anda<button type="button" class="pautan-kecil" data-aksi="tt-padam">Padam</button></span>
@@ -1440,12 +1437,12 @@ function vPrivasi() {
   const p = S.setuju;
   return `
   <a href="#/akaun" class="kecil" style="font-weight:600;display:inline-flex;align-items:center;gap:4px;margin-bottom:-12px">${ic('kembali')}Akaun</a>
-  <h1>Privasi dan pemasaran</h1>
+  <h1>Privasi dan tawaran</h1>
   ${p.ada ? `<div class="nota">${ic('perisai')}<span>Ditandatangani oleh <b>${esc(p.nama)}</b> pada ${fTkh(String(p.masa).slice(0, 10), 1)}.</span></div>` : ''}
   <form class="panel stack" data-borang="pemasaran" novalidate>
-    <b>Info pakej, promosi dan tawaran</b>
-    <span class="kecil redup">Pilih cara Juara boleh hubungi anda tentang pakej dan promosi. Urusan tempahan anda tetap akan dihubungi seperti biasa.</span>
-    ${SALURAN_PEMASARAN.map(([k, n]) => `<label class="pilih-setuju"><input type="checkbox" name="p-${k}"${p.pemasaran && p.pemasaran[k] ? ' checked' : ''}><span>${n}</span></label>`).join('')}
+    <b>Tawaran istimewa dan info pakej</b>
+    <label class="pilih-setuju"><input type="checkbox" name="pemasaran"${p.pemasaran && Object.values(p.pemasaran).some(Boolean) ? ' checked' : ''}><span>Ya, saya mahu terima tawaran istimewa dan info pakej terkini dari Juara</span></label>
+    <span class="kecil redup">Urusan tempahan anda tetap dimaklumkan seperti biasa.</span>
     <button class="btn" type="submit">Simpan pilihan</button>
   </form>
   ${panel('Notis privasi', lukisNotis())}`;
@@ -1472,7 +1469,7 @@ document.addEventListener('pointerup', () => { TT.lukis = false; });
 document.addEventListener('pointercancel', () => { TT.lukis = false; });
 async function hantarSetuju(f) {
   const fd = new FormData(f), salah = $('ralat-setuju'), btn = f.querySelector('button[type=submit]');
-  const pemasaran = Object.fromEntries(SALURAN_PEMASARAN.map(([k]) => [k, fd.get('p-' + k) === 'on']));
+  const pemasaran = Object.fromEntries(SALURAN_PEMASARAN.map(([k]) => [k, fd.get('pemasaran') === 'on']));
   const ralat = fd.get('notis') !== 'on' ? 'Sila tandakan bahawa anda telah membaca notis privasi.' : String(fd.get('nama') || '').trim().length < 2 ? 'Sila isi nama penuh anda.' : !TT.ada ? 'Sila tandatangan di dalam kotak.' : '';
   if (ralat) { salah.textContent = ralat; return; }
   btn.disabled = true; btn.textContent = 'Menyimpan…'; salah.textContent = '';
@@ -2209,7 +2206,7 @@ function vAkaun() {
     <a class="kad-warna ungu" href="#/mata"><b>Ajak keluarga, dapat ${JT.mata.bonusRujukan.toLocaleString('ms-MY')} mata</b><span class="kw-ikon">${ic('hadiah')}</span></a>
     <a class="kad-warna biru" href="${esc(bantu)}" target="_blank" rel="noopener"><b>Perlukan bantuan? WhatsApp Juara</b><span class="kw-ikon">${ic('bantuan')}</span></a>
   </div>
-  ${kumpulanSenarai('Akaun', baris('#/profil', 'orang', 'Maklumat peribadi') + baris('#/privasi', 'perisai', 'Privasi dan pemasaran', 'Pilihan info dan promosi') + baris('#/perjalanan', 'kalendar', 'Tempahan saya') + baris('#/dokumen', 'fail', 'Dokumen umrah', 'Pasport, gambar dan sijil vaksin') + (S.user.phoneNumber ? '' : baris('#/masuk-tel', 'telefon', 'Sahkan nombor telefon', 'Untuk padankan tempahan tanpa emel')))}
+  ${kumpulanSenarai('Akaun', baris('#/profil', 'orang', 'Maklumat peribadi') + baris('#/privasi', 'perisai', 'Privasi dan tawaran', 'Tawaran istimewa dan maklumat anda') + baris('#/perjalanan', 'kalendar', 'Tempahan saya') + baris('#/dokumen', 'fail', 'Dokumen umrah', 'Pasport, gambar dan sijil vaksin') + (S.user.phoneNumber ? '' : baris('#/masuk-tel', 'telefon', 'Sahkan nombor telefon', 'Untuk padankan tempahan tanpa emel')))}
   ${kumpulanSenarai('Bayaran', baris('#/sejarah', 'jam', 'Sejarah bayaran', 'Resit deposit dan rekod bayaran') + baris('#/bayaran', 'dompet', 'Baki dan pecahan harga'))}
   ${kumpulanSenarai('Mata Juara', baris('#/mata', 'hadiah', 'Ganjaran dan tahap ahli') + baris('#/notifikasi', 'loceng', 'Peti masuk'))}
   ${kumpulanSenarai('Persediaan', baris('#/kursus', 'buku', 'Kursus umrah') + baris('#/senarai-barang', 'beg', 'Senarai barang') + baris('#/cawangan', 'pin', 'Cawangan Juara'))}
@@ -2593,7 +2590,7 @@ const NAV_JEMAAH = [['saya', 'Utama', 'rumah'], ['pakej', 'Umrah', 'cari'], ['ma
 // Pautan tambahan di menu atas (desktop) untuk jemaah
 const NAV_JEMAAH_ATAS = [['kursus', 'Kursus'], ['dokumen', 'Dokumen'], ['cawangan', 'Cawangan'], ['bayaran', 'Bayaran'], ['mata', 'Mata Juara']];
 const JEMAAH = new Set(['persetujuan', 'privasi', 'ejen', 'saya', 'perjalanan', 'bayaran', 'persediaan', 'akaun', 'dokumen', 'profil', 'sejarah', 'resit']);
-const TAJUK = { persetujuan: 'Privasi dan persetujuan', privasi: 'Privasi dan pemasaran', 'masuk-kod': 'Masuk guna kod', ejen: 'Panel ejen', profil: 'Maklumat peribadi', sejarah: 'Sejarah bayaran', resit: 'Resit', '': 'Juara Travel', pakej: 'Pakej umrah', kursus: 'Kursus umrah', cawangan: 'Cawangan', masuk: 'Log masuk', 'masuk-tel': 'Log masuk telefon', solat: 'Waktu solat', kredit: 'Kredit gambar', admin: 'Pendaftaran', tempah: 'Tempah', bayar: 'Bayaran deposit', mata: 'Mata Juara', bantuan: 'Pusat bantuan', haji: 'Haji', lawatan: 'Pelancongan', 'tempah-lawatan': 'Tempah pelancongan', notifikasi: 'Notifikasi', 'senarai-barang': 'Senarai barang', dokumen: 'Dokumen umrah', saya: 'Utama jemaah', perjalanan: 'Perjalanan', bayaran: 'Bayaran', persediaan: 'Persediaan', akaun: 'Akaun' };
+const TAJUK = { persetujuan: 'Privasi dan persetujuan', privasi: 'Privasi dan tawaran', 'masuk-kod': 'Masuk guna kod', ejen: 'Panel ejen', profil: 'Maklumat peribadi', sejarah: 'Sejarah bayaran', resit: 'Resit', '': 'Juara Travel', pakej: 'Pakej umrah', kursus: 'Kursus umrah', cawangan: 'Cawangan', masuk: 'Log masuk', 'masuk-tel': 'Log masuk telefon', solat: 'Waktu solat', kredit: 'Kredit gambar', admin: 'Pendaftaran', tempah: 'Tempah', bayar: 'Bayaran deposit', mata: 'Mata Juara', bantuan: 'Pusat bantuan', haji: 'Haji', lawatan: 'Pelancongan', 'tempah-lawatan': 'Tempah pelancongan', notifikasi: 'Notifikasi', 'senarai-barang': 'Senarai barang', dokumen: 'Dokumen umrah', saya: 'Utama jemaah', perjalanan: 'Perjalanan', bayaran: 'Bayaran', persediaan: 'Persediaan', akaun: 'Akaun' };
 
 function laluan() {
   const [nama = '', ...args] = location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent);
@@ -2790,7 +2787,7 @@ document.addEventListener('submit', e => {
   else if (f.dataset.borang === 'persetujuan') { e.preventDefault(); hantarSetuju(f); }
   else if (f.dataset.borang === 'pemasaran') {
     e.preventDefault();
-    const fd = new FormData(f), pemasaran = Object.fromEntries(SALURAN_PEMASARAN.map(([k]) => [k, fd.get('p-' + k) === 'on']));
+    const fd = new FormData(f), pemasaran = Object.fromEntries(SALURAN_PEMASARAN.map(([k]) => [k, fd.get('pemasaran') === 'on']));
     apiDok('/persetujuan/pemasaran', { method: 'POST', body: JSON.stringify({ pemasaran }) }).then(() => { S.setuju = { ...S.setuju, pemasaran }; toast('Pilihan disimpan'); render(false); }).catch(err => toast(err.message));
   }
   else if (f.dataset.borang === 'masuk-kod') { e.preventDefault(); masukKod(f); }
