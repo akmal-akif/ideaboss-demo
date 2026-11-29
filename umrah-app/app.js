@@ -418,10 +418,11 @@ function lukisJemaah(L, tambah, label) {
   </section>`;
 }
 // Kad penerangan tambahan: bilangan orang yang dipilih dan butang pilih semua
-const kadTambahan = (k, ikon, tajuk, liputan, harga, n, jumlah) => `<div class="kad pad insurans${n ? ' dipilih' : ''}">
+const kadTambahan = (k, ikon, tajuk, liputan, harga, n, jumlah) => `<div class="kad pad insurans${n ? ' dipilih' : ''}" role="button" tabindex="0" aria-pressed="${n === jumlah}" data-aksi="jm-semua" data-nilai="${k}">
+    <span class="ins-tanda" aria-hidden="true">${n === jumlah ? ic('betul') : ''}</span>
     <span class="ins-ikon">${ic(ikon)}</span>
     <span class="stack" style="gap:4px;flex:1;min-width:0"><b>${tajuk}</b><span class="kecil redup">${liputan}</span>
-      <span class="kecil jm-kira"><b>${n} daripada ${jumlah} orang</b><button type="button" class="pautan-kecil" data-aksi="jm-semua" data-nilai="${k}">${n === jumlah ? 'Buang semua' : 'Pilih semua'}</button></span></span>
+      <span class="kecil jm-kira"><b>${n} daripada ${jumlah} orang</b><span class="pautan-kecil">${n === jumlah ? 'Tekan untuk buang' : jumlah > 1 ? 'Tekan untuk tambah semua' : 'Tekan untuk tambah'}</span></span></span>
     <span class="ins-harga"><b class="num">${rm(harga)}</b><span class="kecil redup">seorang</span></span>
   </div>`;
 // nIns = bilangan peserta yang ambil insurans
@@ -1439,6 +1440,7 @@ function vPersetujuan() {
   </form>`;
 }
 function vPrivasi() {
+  if (S.demo && !DEMO_AKTIF) return denganDemo(() => { const lama = S.setuju; S.setuju = S.setujuDemo || (S.setujuDemo = { ada: true, nama: DEMO_USER.displayName, masa: new Date().toISOString(), pemasaran: { whatsapp: true, emel: true, telefon: true } }); try { return vPrivasi(); } finally { S.setuju = lama; } });
   if (!S.user) return rangka(1, 200);
   if (S.setuju == null) { muatSetuju(); return rangka(2, 160); }
   const p = S.setuju;
@@ -2795,6 +2797,7 @@ document.addEventListener('submit', e => {
   else if (f.dataset.borang === 'pemasaran') {
     e.preventDefault();
     const fd = new FormData(f), pemasaran = Object.fromEntries(SALURAN_PEMASARAN.map(([k]) => [k, fd.get('pemasaran') === 'on']));
+    if (S.demo) { S.setujuDemo = { ...S.setujuDemo, pemasaran }; toast('Pilihan disimpan'); render(false); return; }
     apiDok('/persetujuan/pemasaran', { method: 'POST', body: JSON.stringify({ pemasaran }) }).then(() => { S.setuju = { ...S.setuju, pemasaran }; toast('Pilihan disimpan'); render(false); }).catch(err => toast(err.message));
   }
   else if (f.dataset.borang === 'masuk-kod') { e.preventDefault(); masukKod(f); }
@@ -2887,3 +2890,5 @@ mulaAuth();
 render(false);
 muat();
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+// Kad yang bertindak sebagai butang: Enter atau Space
+document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('div[role=button][data-aksi]')) { e.preventDefault(); e.target.click(); } });
