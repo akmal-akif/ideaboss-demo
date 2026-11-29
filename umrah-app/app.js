@@ -2329,7 +2329,7 @@ const HUBUNGAN = ['Saya', 'Pasangan', 'Ibu', 'Bapa', 'Anak', 'Adik-beradik', 'La
 const SAIZ = ['S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL'];
 const CONTOH_DOK = [
   { id: 'contoh1', nama: 'AMINAH BINTI YUSOF', hubungan: 'Saya', berlepas: '2026-12-12', pasport: { no: 'A12345678', luput: '2029-05-01' }, amaran: '', maklumat: { waris: 'Ahmad bin Ali', telWaris: '012-345 6789', saiz: 'M' }, dok: { pasport: { status: 'diterima' }, gambar: { status: 'semula', nota: 'Latar belakang tidak putih. Sila ambil semula di dinding putih.' }, vaksin: { status: 'disemak' } } },
-  { id: 'contoh2', nama: 'YUSOF BIN HAMID', hubungan: 'Bapa', berlepas: '2026-12-12', pasport: { no: 'A87654321', luput: '2027-02-10' }, amaran: 'Pasport tamat 2027-02-10, kurang 6 bulan dari tarikh berlepas. Sila perbaharui sebelum berlepas.', maklumat: {}, dok: { pasport: { status: 'disemak' }, gambar: { status: 'menunggu' }, vaksin: { status: 'menunggu' } } }
+  { id: 'contoh2', nama: 'YUSOF BIN HAMID', hubungan: 'Bapa', berlepas: '2026-12-12', pasport: { no: 'A87654321', luput: '2027-02-10' }, amaran: 'Pasport tamat 10 Feb 2027, kurang 6 bulan dari tarikh berlepas. Sila perbaharui sebelum berlepas.', maklumat: {}, dok: { pasport: { status: 'disemak' }, gambar: { status: 'menunggu' }, vaksin: { status: 'menunggu' } } }
 ];
 
 async function apiDok(path, opts = {}) {
@@ -2474,7 +2474,7 @@ function vDokumen(mod) {
   const senarai = demo ? CONTOH_DOK : (S.dok || []);
   const semua = senarai.length * dokAktif().length, lulus = senarai.reduce((n, a) => n + dokAktif().filter(([k]) => a.dok[k].status === 'diterima').length, 0);
   return `
-  <div class="stack" style="gap:6px"><h1>${pasportSahaja ? 'Imbas pasport' : 'Dokumen umrah'}</h1><p class="redup">${pasportSahaja ? 'Untuk pakej pelancongan, pasport sahaja diperlukan. Imbas muka surat berfoto bagi setiap peserta.' : 'Hantar dokumen dari telefon. Staf Juara akan semak dan beritahu jika perlu dihantar semula.'}</p></div>
+  <div class="stack" style="gap:6px"><h1>${pasportSahaja ? 'Imbas pasport' : 'Dokumen umrah'}</h1><p class="redup">${pasportSahaja ? 'Imbas muka surat berfoto pasport setiap jemaah. Nama dan nombor pasport diisi automatik.' : 'Hantar dokumen dari telefon. Staf Juara akan semak dan beritahu jika perlu dihantar semula.'}</p></div>
   ${senarai.length ? `<div class="kad pad kemajuan-dok"><div class="baris"><b>${lulus} daripada ${semua} dokumen diterima</b><span class="kecil redup">${senarai.length} jemaah</span></div><div class="maju-dok"><span style="width:${semua ? Math.round(lulus / semua * 100) : 0}%"></span></div></div>` : ''}
   ${S.dokRalat ? `<div class="nota amaran">${ic('info')}<span>${esc(S.dokRalat)}</span></div>` : ''}
   ${!demo && !S.dok && !S.dokRalat ? rangka(2, 120) : `<div class="stack">${senarai.map(a => kadAhli(a, demo)).join('')}

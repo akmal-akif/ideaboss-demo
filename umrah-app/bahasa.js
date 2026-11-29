@@ -812,6 +812,7 @@
     'Itu sahaja dokumen yang diperlukan. Halakan kamera ke muka surat berfoto, apps akan baca nama, nombor dan tarikh luput. Staf Juara sahkan tempat dalam 1 hari bekerja.': 'That is the only document we need. Point the camera at the photo page and the app reads the name, number and expiry date. Juara staff confirm your seats within 1 working day.',
     'Imbas pasport sekarang': 'Scan passport now', 'Imbas semula': 'Scan again',
     'Untuk pakej pelancongan, pasport sahaja diperlukan. Imbas muka surat berfoto bagi setiap peserta.': 'For tour packages, only the passport is needed. Scan the photo page for each traveller.',
+    'Imbas muka surat berfoto pasport setiap jemaah. Nama dan nombor pasport diisi automatik.': 'Scan the photo page of each traveller passport. Name and passport number are filled in automatically.',
     'Imbas pasport terus dari telefon. Log masuk supaya pasport disimpan dengan selamat dalam akaun anda.': 'Scan your passport straight from your phone. Log in so it is stored safely in your account.',
     'Letak muka surat berfoto dalam bingkai. Pastikan 2 baris kod di bawah jelas dan tiada silau.': 'Place the photo page inside the frame. Make sure the 2 code lines at the bottom are sharp and free of glare.',
     'Ringkasan bayaran': 'Payment summary', 'Tarikh, harga dan tempat kosong terus dari sistem tempahan.': 'Dates, prices and seat availability come directly from the booking system.',
