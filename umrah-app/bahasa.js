@@ -52,6 +52,9 @@
   const j = (satu, banyak, pre = '') => n => `${pre}${n[0]} ${bil(n[0]) === 1 ? satu : banyak}`;
   const EN = {
     // Kod jemaah dan ejen Juara (29 Nov 2026)
+    'Mod ujian: akaun staf': 'Test mode: staff account',
+    'Komisen dan pengesahan jualan tetap mengikut rekod rasmi Juara. Pendaftaran melalui kod AG{0} ialah ujian dan boleh dipadam.': 'Commission and sales confirmation follow Juara\'s official records. Registrations through code AG0 are tests and can be deleted.',
+    // Kod jemaah dan ejen Juara (29 Nov 2026)
     'Masuk guna kod': 'Log in with a code',
     'Masuk guna kod dari ketua': 'Log in with a code from your group leader',
     'Untuk jemaah yang didaftarkan oleh ketua kumpulan atau ahli keluarga. Masukkan kod yang dihantar kepada anda dan nombor IC anda.': 'For pilgrims registered by a group leader or family member. Enter the code sent to you and your IC number.',

@@ -1380,7 +1380,7 @@ function vEjen() {
   return `
   <h1>Panel ejen</h1>
   <section class="kad-ejen">
-    <span class="kecil">Ejen Juara${e.mutawwif ? ' · Mutawwif' : ''}</span>
+    <span class="kecil">Ejen Juara${e.mutawwif ? ' · Mutawwif' : ''}</span>${e.ujian ? '<span class="lencana amber" style="align-self:flex-start">Mod ujian: akaun staf</span>' : ''}
     <b class="ke-nama">${esc(e.nama)}</b>
     ${e.cawangan ? `<span class="kecil">${esc(e.cawangan)}</span>` : ''}
     <div class="ke-kod"><span><span class="kecil">Kod ejen</span><b class="num">${esc(e.kod)}</b></span><button type="button" data-aksi="salin" data-nilai="${esc(e.kod)}" aria-label="Salin kod ejen">${ic('salin')}</button></div>
@@ -1390,7 +1390,7 @@ function vEjen() {
     <div class="grid-2"><a class="btn" href="${esc('https://wa.me/?text=' + encodeURIComponent(mesej))}" target="_blank" rel="noopener">${ic('telefon')}Kongsi di WhatsApp</a><button class="btn garis" type="button" data-aksi="salin" data-nilai="${esc(link)}">${ic('salin')}Salin pautan</button></div>`)}
   <div class="statistik-ejen">${[['Semua', R.length], ['Umrah', kira('tempah')], ['Kursus', kira('kursus')], ['Haji', kira('haji')]].map(([n, v]) => `<span><b class="num">${v}</b>${n}</span>`).join('')}</div>
   ${panel('Pendaftaran di bawah nama anda', R.length ? `<div class="senarai-baris">${R.map(x => `<div class="baris-senarai statik"><span class="bs-ikon">${ic(x.jenis === 'kursus' ? 'buku' : x.jenis === 'haji' ? 'bulan' : x.jenis === 'lawatan' ? 'kapal' : 'kalendar')}</span><span class="bs-teks"><b>${esc(x.nama)}</b><span>${esc(JENIS_RUJ[x.jenis] || x.jenis)}${x.pakej ? ' · ' + esc(x.pakej) : ''}${x.bil > 1 ? ' · ' + x.bil + ' orang' : ''}</span><span>${esc(STATUS_RUJ[x.status] || x.status)} · ${fTkh(String(x.masa).slice(0, 10), 1)}</span></span>${x.tel ? `<a class="btn garis kecil" href="https://wa.me/${esc(String(x.tel).replace(/\D/g, '').replace(/^0/, '60'))}" target="_blank" rel="noopener" aria-label="WhatsApp ${esc(x.nama)}">${ic('telefon')}</a>` : ''}</div>`).join('')}</div>` : '<p class="kecil redup" style="margin:0">Belum ada pendaftaran. Kongsi pautan anda dengan bakal jemaah.</p>')}
-  <p class="kecil redup">Komisen dan pengesahan jualan tetap mengikut rekod rasmi Juara.</p>`;
+  <p class="kecil redup">Komisen dan pengesahan jualan tetap mengikut rekod rasmi Juara.${e.ujian ? ' Pendaftaran melalui kod AG0 ialah ujian dan boleh dipadam.' : ''}</p>`;
 }
 
 function vKursus() {
