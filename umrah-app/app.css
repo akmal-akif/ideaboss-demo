@@ -903,3 +903,23 @@ body.kamera-buka{overflow:hidden}
 .jm-resit li{display:flex;gap:12px;align-items:center}
 .jm-resit .jm-no{margin:0}
 @media (max-width:420px){.jm-tambah{padding-left:0}}
+
+/* ===== Pusat bantuan ===== */
+.pil-bantuan .i{width:20px;height:20px}
+.panduan{display:flex;flex-direction:column;gap:14px}
+.bual-senarai{display:flex;flex-direction:column;gap:12px;max-height:min(60vh,520px);overflow-y:auto;padding:4px 2px;scroll-behavior:smooth}
+.bual{display:flex;gap:10px;max-width:100%}
+.bual.saya{justify-content:flex-end}
+.bual.saya>span{background:var(--merah);color:#fff;border-radius:16px 16px 4px 16px;padding:10px 14px;max-width:85%;overflow-wrap:anywhere}
+.bual-ikon{flex:none;width:34px;height:34px;border-radius:50%;background:var(--merah-l);color:var(--merah);display:grid;place-items:center}
+.bual-ikon .i{width:18px;height:18px}
+.bual-isi{background:var(--latar);border:1px solid var(--garis);border-radius:16px 16px 16px 4px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;align-items:flex-start;min-width:0;max-width:90%}
+.bual-isi p{margin:0}
+.bual-isi ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.topik{flex-wrap:wrap;overflow:visible;margin:0;padding:0}
+.topik .cip{font-size:13px}
+.tanya{display:flex;gap:8px}
+.tanya .input{flex:1;min-width:0}
+.tanya .btn{flex:none;width:52px;padding:0}
+.aduan-saya{display:flex;flex-direction:column;gap:8px}
+.balasan-hq{background:color-mix(in srgb,var(--hijau) 7%,var(--kad));border-left:3px solid var(--hijau);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
