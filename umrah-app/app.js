@@ -299,6 +299,7 @@ const cariLawatan = id => (S.lawatan || []).find(x => x.id === id);
 const tarikhPendek = d => { const [y, m, h] = d.split('-').map(Number); return `${h} ${BLN[m - 1]}`; };
 
 function kadLawatan(t) {
+  const dekat = t.tarikh.find(x => x.baki > 0) || t.tarikh[0];
   return `<article class="kad pk lawatan-kad">
     <a class="pk-gambar" href="#/lawatan/${esc(t.id)}" tabindex="-1" aria-hidden="true">${gbUrl(t.gambar[0], t.tajuk, 'r169', t.negara)}<span class="pk-lihat">Lihat butiran ${ic('kanan')}</span>${t.promo ? '<span class="lencana amber pk-lencana">Promosi</span>' : ''}</a>
     <div class="isi">
@@ -306,9 +307,9 @@ function kadLawatan(t) {
       <a class="nama" href="#/lawatan/${esc(t.id)}">${esc(t.tajuk)}</a>
       <ul class="ciri">
         ${t.tempoh ? `<li>${ic('kalendar')}<span>${esc(t.tempoh)} <span class="redup">· ${t.tarikhAda} tarikh ada tempat</span></span></li>` : `<li>${ic('kalendar')}<span>${t.tarikhAda} tarikh ada tempat</span></li>`}
-        <li>${ic('kapal')}<span>Terdekat ${tarikhPendek((t.tarikh.find(x => x.baki > 0) || t.tarikh[0]).d)}</span></li>
+        <li>${ic('kapal')}<span>Terdekat ${tarikhPendek(dekat.d)}</span></li>
       </ul>
-      <div class="harga"><span><span class="kecil redup">Dari, seorang dewasa</span><br><b class="num">${rm(t.hargaMin)}</b></span></div>
+      <div class="harga"><span><span class="kecil redup">Dari, seorang dewasa</span><br><b class="num">${rm(t.hargaMin)}</b></span><span class="kecil ${dekat.baki <= 0 ? 'redup' : dekat.baki <= 5 ? 'seat-sikit' : 'seat-ok'}">${dekat.baki > 0 ? `Baki ${dekat.baki} tempat` : 'Penuh'}</span></div>
     </div>
   </article>`;
 }
