@@ -1696,6 +1696,8 @@ function vSolat() {
   return `
   <div class="stack" style="gap:6px"><h1>Waktu solat</h1><p class="redup">${esc(loc.n)} · ${inSaudi(loc.lat, loc.lng) ? 'kaedah Umm al-Qura' : 'kaedah JAKIM'}</p></div>
   <div class="cips" role="group" aria-label="Lokasi">${Object.entries(PRESET).map(([k, v]) => `<button type="button" class="cip" aria-pressed="${S.lokasi === k}" data-aksi="lokasi" data-nilai="${k}">${v.n}</button>`).join('')}</div>
+  ${np ? `<div class="kad pad solat-seterus" style="max-width:560px"><span class="kecil redup">Solat seterusnya · ${esc(loc.n)}</span><b class="num">${esc(np.n)} · ${fmtWaktu(np.at, loc)}</b><span class="lencana hijau">Lagi ${lagiMasa(np.at.getTime() - Date.now())}</span></div>` : ''}
+  <label class="pilih-setuju kad pad" style="max-width:560px"><input type="checkbox" data-pilih="ingat-solat"${store.get('ingatSolat', false) ? ' checked' : ''}><span><b>Peringatan masuk waktu solat</b><br><span class="kecil redup">Notifikasi bila masuk waktu, ikut lokasi yang dipilih. Berfungsi semasa apps dibuka.</span></span></label>
   <div class="kad waktu" style="max-width:560px">${SOL_NAMES.map(([k, n]) => `<div class="${np && np.k === k && np.at.getTime() === t[k].getTime() ? 'kini' : ''}"><span>${n}</span><span class="num">${fmtWaktu(t[k], loc)}</span></div>`).join('')}</div>
   <p class="kecil redup">Waktu dikira dalam apps. Rujuk jadual rasmi masjid tempatan jika berbeza.</p>`;
 }
@@ -2730,6 +2732,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('change', e => {
   const el = e.target;
+  if (el.dataset.pilih === 'ingat-solat') { store.set('ingatSolat', el.checked); if (el.checked && 'Notification' in window && Notification.permission === 'default') Notification.requestPermission().catch(() => {}); toast(el.checked ? 'Peringatan waktu solat dihidupkan' : 'Peringatan waktu solat dimatikan'); semakSolat(true); return; }
   if (el.dataset.f) { S.f[el.dataset.f] = el.dataset.f === 'orang' ? +el.value : el.value; if (el.dataset.f === 'orang') { S.bil = {}; S.pilih = {}; } if (laluan().nama === 'pakej') render(false); }
   else if (el.dataset.pilih === 'tarikh' || el.dataset.pilih === 'kumpulan') { S.pilih[el.dataset.id] = el.value; render(false); }
   else if (el.dataset.pilih === 'lawatan-tarikh') { S.lawatanPilih = el.value; render(false); }
@@ -2892,3 +2895,18 @@ muat();
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 // Kad yang bertindak sebagai butang: Enter atau Space
 document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('div[role=button][data-aksi]')) { e.preventDefault(); e.target.click(); } });
+
+/* Peringatan masuk waktu solat (semasa apps dibuka) */
+let solatSeterus = null;
+function semakSolat(set) {
+  if (typeof nextPrayer !== 'function') return;
+  const loc = PRESET[S.lokasi] || PRESET.kl, np = nextPrayer(loc);
+  if (!set && store.get('ingatSolat', false) && solatSeterus && Date.now() >= solatSeterus.at.getTime()) {
+    const teks = 'Sudah masuk waktu ' + solatSeterus.n + ' (' + loc.n + ')';
+    toast(teks);
+    if ('Notification' in window && Notification.permission === 'granted' && navigator.serviceWorker) navigator.serviceWorker.ready.then(r => r.showNotification('Juara Travel', { body: teks, icon: 'icon-192.png', tag: 'solat' })).catch(() => {});
+  }
+  solatSeterus = np;
+  if (laluan().nama === 'solat' && !set) render(false);
+}
+setInterval(() => semakSolat(false), 30000); setTimeout(() => semakSolat(true), 1500);

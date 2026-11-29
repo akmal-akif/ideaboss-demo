@@ -973,3 +973,6 @@ body.kamera-buka{overflow:hidden}
 .insurans.dipilih .ins-tanda{border-color:var(--hijau);background:var(--hijau)}
 .insurans .ins-tanda svg{width:16px;height:16px}
 .insurans:focus-visible{outline:3px solid var(--merah);outline-offset:2px}
+.solat-seterus{display:flex;flex-direction:column;gap:6px}
+.solat-seterus b{font-size:26px}
+.solat-seterus .lencana{align-self:flex-start}
