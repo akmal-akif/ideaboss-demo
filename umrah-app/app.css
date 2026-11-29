@@ -923,3 +923,36 @@ body.kamera-buka{overflow:hidden}
 .tanya .btn{flex:none;width:52px;padding:0}
 .aduan-saya{display:flex;flex-direction:column;gap:8px}
 .balasan-hq{background:color-mix(in srgb,var(--hijau) 7%,var(--kad));border-left:3px solid var(--hijau);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+
+/* ===== Kod jemaah dan ejen ===== */
+.bulat-ikon{width:52px;height:52px;border-radius:50%;background:var(--merah-l);color:var(--merah);display:inline-flex;align-items:center;justify-content:center;margin:0 auto 4px}
+.bulat-ikon .i{width:26px;height:26px}
+.kod-jemaah{letter-spacing:.12em;text-transform:uppercase;font-size:20px;text-align:center}
+.kod-tempahan{display:flex;flex-direction:column;gap:2px;padding-top:12px;border-top:1px solid var(--garis)}
+.jm-kod{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
+.jm-kod li{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid var(--garis);border-radius:12px;background:var(--kad)}
+.jm-kod-isi{display:flex;flex-direction:column;gap:8px;min-width:0;flex:1}
+.jm-kod-isi .baris{display:flex;flex-wrap:wrap;justify-content:space-between}
+.jm-kod-isi .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kod-besar{font-size:26px;font-weight:700;letter-spacing:.14em;color:var(--dakwat);padding:10px;border:2px dashed var(--merah);border-radius:12px;text-align:center;background:var(--latar)}
+.kotak-ejen{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1px solid var(--garis);border-radius:12px;background:var(--latar)}
+.kotak-ejen .ke-ikon{flex:none;width:36px;height:36px;border-radius:50%;background:var(--merah-l);color:var(--merah);display:inline-flex;align-items:center;justify-content:center}
+.kotak-ejen .ke-teks{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.kotak-ejen.tutup{display:block}
+.kotak-ejen summary{display:flex;align-items:center;gap:12px;cursor:pointer;font-weight:600;list-style:none}
+.kotak-ejen summary::-webkit-details-marker{display:none}
+.kotak-ejen .ke-isi{display:flex;gap:8px;margin-top:10px}
+.kotak-ejen .ke-isi .input{flex:1;min-width:0;text-transform:uppercase}
+.kad-ejen{display:flex;flex-direction:column;gap:4px;padding:20px;border-radius:var(--r);background:linear-gradient(135deg,var(--merah),var(--merah-g));color:#fff}
+.kad-ejen .ke-nama{font-size:1.4rem}
+.kad-ejen .ke-kod{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.14)}
+.kad-ejen .ke-kod > span{display:flex;flex-direction:column}
+.kad-ejen .ke-kod b{font-size:24px;letter-spacing:.08em}
+.kad-ejen .ke-kod button{background:none;border:0;color:#fff;cursor:pointer;padding:8px}
+.pautan-ejen{padding:12px;border:1px solid var(--garis);border-radius:10px;background:var(--latar);word-break:break-all;font-size:14px}
+.statistik-ejen{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.statistik-ejen span{display:flex;flex-direction:column;align-items:center;padding:12px 6px;border:1px solid var(--garis);border-radius:12px;background:var(--kad);font-size:13px;color:var(--dakwat2)}
+.statistik-ejen b{font-size:22px;color:var(--dakwat)}
+.pautan-ejen{white-space:normal!important;overflow-wrap:anywhere}
+.jm-kod-isi .grid-2{grid-template-columns:1fr}
+.jm-kod-isi .pautan-kecil{align-self:flex-start}

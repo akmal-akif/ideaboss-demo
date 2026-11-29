@@ -29,7 +29,7 @@ rm -rf public && cp -r ../../ideaboss-demo/umrah-app public && rm -rf public/.gi
 sed -i "s#apiJuara: ''#apiJuara: '/api'#" public/juara-tetapan.js
 npx -y firebase-tools@13 hosting:channel:deploy revamp --project juaratravel-apps --only juaratravel-apps
 ```
-Naikkan juga versi cache dalam `umrah-app/sw.js` (`juara-travel-vNN`, kini v29) setiap kali apps diubah.
+Naikkan juga versi cache dalam `umrah-app/sw.js` (`juara-travel-vNN`, kini v30) setiap kali apps diubah.
 
 **Server:**
 ```
@@ -89,6 +89,9 @@ Fungsi lain: `hantarPeringatan` (setiap 10 minit) dan `bersihDokumen` (setiap ha
 - **Dokumen:** imbas pasport, gambar dan vaksin. Panel staf di `#/admin`.
 - **Cawangan:** 25 dari API. 13 ada foto (`gambar/CW`), bertanda "Foto semakan".
 - **Pelancongan:** pakej dari TravelCRM (salinan dalam Firestore, kemudian `lawatan-demo.js` jika gagal). Tempah dalam apps: bilangan peserta, takaful pilihan, bayar deposit, kemudian imbas pasport sahaja dengan kamera (`#/dokumen/pasport`).
+- **Kod jemaah (29 Nov 2026):** ketua tempahan beri setiap jemaah kod sendiri di Utama (panel "Apps untuk setiap jemaah"). Ketua isi IC jemaah, server buat kod `JT-XXXXXX` (sekali guna, luput 30 hari, kunci 1 jam selepas 5 IC salah). Jemaah masuk di `#/masuk-kod/<kod>` dengan kod + IC. IC tidak disimpan, hanya HMAC. Server: `functions/jemputan.js`, koleksi `jemputan` dan `profil`, medan `sambung` dan `ahli` dalam `pendaftaran`. Jemaah nampak baris sendiri sahaja, bukan resit atau bayaran ketua.
+- **IC dari pasport:** MRZ pasport Malaysia dibaca untuk nombor IC (digit semak mesti sah). Selepas imbas, apps terus cari rekod TravelDesk. Pasport yang diterima dengan nama sepadan juga dikira sebagai pengesahan pemilik rekod.
+- **Ejen Juara:** senarai dari TravelDesk `GET /api/viewAgents` (963 aktif, cache 1 jam, hanya id, nama, cawangan, telefon dan emel disimpan dalam memori). Kod ejen `AG<id>`, pautan `?ejen=AG<id>` disimpan 60 hari dan dihantar bersama setiap pendaftaran (`ejen` dalam Firestore, lajur CSV). Kotak "Ada kod ejen" dalam borang umrah, pelancongan, kursus dan haji. Panel ejen `#/ejen`: ejen log masuk dengan emel atau telefon yang sama seperti dalam TravelDesk. Server: `functions/ejen.js`.
 
 ## Belum siap atau menunggu keputusan
 
@@ -102,7 +105,7 @@ Fungsi lain: `hantarPeringatan` (setiap 10 minit) dan `bersihDokumen` (setiap ha
 8. **Sebelum lancar ke URL utama:**
    - tetapkan `ADMIN_EMAILS` (emel staf)
    - ~~tutup laluan `/api/jemaah`~~ (siap: pulangkan 410; `ADMIN_EMAILS` sudah berisi)
-   - padam rekod ujian "UJIAN SISTEM (padam)"
+   - padam rekod ujian "UJIAN SISTEM (padam)" (termasuk tempahan ujian kod jemaah 29 Nov dan 2 akaun ujian UJIAN DUA, UJIAN TIGA dalam Firebase Auth)
    - sahkan nombor WhatsApp +60 11 5782 4603
 
 ## Pakej baharu
