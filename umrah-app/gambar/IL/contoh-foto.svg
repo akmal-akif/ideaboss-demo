@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" font-family="Poppins,Arial,sans-serif">
-  <rect width="300" height="300" fill="#EEF1F4"/>
-  <rect x="90" y="30" width="120" height="160" fill="#FFFFFF" stroke="#D5DBE1"/>
-  <circle cx="150" cy="92" r="30" fill="#B8C0C9"/>
-  <path d="M104 190c4-40 26-58 46-58s42 18 46 58z" fill="#B8C0C9"/>
-  <text x="150" y="232" font-size="14" font-weight="600" fill="#334155" text-anchor="middle">Gambar berukuran pasport</text>
-  <text x="150" y="256" font-size="12" font-weight="700" fill="#C8151B" text-anchor="middle">CONTOH</text>
-</svg>

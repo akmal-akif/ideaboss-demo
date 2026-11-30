@@ -1,7 +1,7 @@
 // Service worker apps Juara Travel: rangkaian dahulu, simpanan bila tiada internet.
 // Data dari /api (pakej, seat, jemaah) tidak disimpan oleh service worker.
-const C = 'juara-travel-v40';
-const FILES = ['./', './index.html', './app.css', './app.js', './bahasa.js', './solat.js', './kredit.js', './haji.js', './juara-tetapan.js', './pakej-sebenar.js', './manifest.json', './logo-juara.png', './icon-192.png', './qr.js'];
+const C = 'juara-travel-v44';
+const FILES = ['./', './index.html', './app.css', './skrin.css', './tambah.css', './app.js', './katalog.js', './tempat.js', './skrin.js', './pustaka-awam.js', './jshop.js', './panduan.js', './kedai.js', './bahasa.js', './solat.js', './kredit.js', './haji.js', './juara-tetapan.js', './pakej-sebenar.js', './manifest.json', './logo-juara.png', './icon-192.png', './qr.js'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
