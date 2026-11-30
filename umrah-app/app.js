@@ -23,6 +23,15 @@ const store = {
 
 /* Ikon garis (stroke 1.75) */
 const IKON = {
+  kamera: '<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/>',
+  imej: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="9.5" r="1.8"/><path d="m21 16-5-5-9 9"/>',
+  pensel: '<path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17z"/><path d="m14.5 7.5 3 3"/>',
+  tambah: '<path d="M12 5v14M5 12h14"/>',
+  cetak: '<path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>',
+  qr: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/>',
+  pautan: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  bas: '<rect x="4" y="3" width="16" height="15" rx="2"/><path d="M4 11h16M8 18v3M16 18v3"/><circle cx="8" cy="14.5" r=".8"/><circle cx="16" cy="14.5" r=".8"/>',
+  pesawat: '<path d="M10 3.5a2 2 0 0 1 4 0V9l7 4v2l-7-2v4.5l2.5 2V21L12 20l-4.5 1v-1.5l2.5-2V13l-7 2v-2l7-4z"/>',
   kunci: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
   rumah: '<path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/>',
   cari: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
@@ -405,26 +414,47 @@ function jmSimpan() {
 }
 const jmBil = (L, k) => L.filter(x => x[k]).length;
 const jmBersih = (L, ada) => L.map(x => ({ nama: String(x.nama || '').trim().replace(/\s+/g, ' ').toUpperCase(), ins: !!(ada.ins && x.ins), tren: !!(ada.tren && x.tren) }));
-// tambah: [{ k, pendek, harga, ikon }]
-function lukisJemaah(L, tambah, label) {
+function lukisJemaah(L, label) {
   const l = label.toLowerCase();
   return `<section class="stack" style="gap:10px">
     <div class="tajuk-seksyen" style="margin:0"><h2>Senarai ${l}</h2><span class="kecil redup">${L.length} orang</span></div>
-    <p class="nota" style="margin:0">${ic('info')}<span>Nama boleh diisi sekarang atau kemudian. Selepas bayar, imbas pasport setiap ${l} dan nama diisi automatik.${tambah.length ? ' Tanda tambahan untuk orang yang perlukannya sahaja.' : ''}</span></p>
+    <p class="nota" style="margin:0">${ic('info')}<span>Nama boleh diisi sekarang atau kemudian. Selepas bayar, imbas pasport setiap ${l} dan nama diisi automatik.</span></p>
     <ol class="jm-senarai">${L.map((x, i) => `<li class="kad jm">
       <div class="jm-atas"><span class="jm-no num">${i + 1}</span><label class="jm-nama"><span class="kecil redup">${label} ${i + 1}${i === 0 ? ', boleh nama anda sendiri' : ''}</span><input class="input" data-jm-nama="${i}" value="${esc(x.nama)}" placeholder="Nama seperti pasport" autocomplete="off" autocapitalize="characters"></label></div>
-      ${tambah.length ? `<div class="jm-tambah">${tambah.map(t => `<button type="button" class="jm-cip${x[t.k] ? ' on' : ''}" aria-pressed="${!!x[t.k]}" data-aksi="jm-tambah" data-i="${i}" data-nilai="${t.k}">${ic(x[t.k] ? 'betul' : t.ikon)}<span>${esc(t.pendek)}</span><b class="num">${rm(t.harga)}</b></button>`).join('')}</div>` : ''}
     </li>`).join('')}</ol>
   </section>`;
 }
-// Kad penerangan tambahan: bilangan orang yang dipilih dan butang pilih semua
-const kadTambahan = (k, ikon, tajuk, liputan, harga, n, jumlah) => `<div class="kad pad insurans${n ? ' dipilih' : ''}" role="button" tabindex="0" aria-pressed="${n === jumlah}" data-aksi="jm-semua" data-nilai="${k}">
-    <span class="ins-tanda" aria-hidden="true">${n === jumlah ? ic('betul') : ''}</span>
-    <span class="ins-ikon">${ic(ikon)}</span>
-    <span class="stack" style="gap:4px;flex:1;min-width:0"><b>${tajuk}</b><span class="kecil redup">${liputan}</span>
-      <span class="kecil jm-kira"><b>${n} daripada ${jumlah} orang</b><span class="pautan-kecil">${n === jumlah ? 'Tekan untuk buang' : jumlah > 1 ? 'Tekan untuk tambah semua' : 'Tekan untuk tambah'}</span></span></span>
-    <span class="ins-harga"><b class="num">${rm(harga)}</b><span class="kecil redup">seorang</span></span>
-  </div>`;
+/* Kad tambahan bergambar: soalan ringkas, penerangan, dan pilih untuk berapa orang (bukan tanda setiap nama).
+   Bilangan disimpan sebagai tanda pada n jemaah pertama supaya rekod dan resit kekal serasi. */
+function kadTambahan(k, bil, n, harga) {
+  const tren = k === 'tren', I = JT.insurans || {}, T = JT.tren || {};
+  const ya = n > 0;
+  const isi = tren ? `<div class="banding" aria-label="Perbandingan masa perjalanan Makkah ke Madinah">
+      <div class="banding-baris laju"><span class="banding-ikon">${ic('tren')}</span><span class="banding-teks"><b>Tren laju Haramain</b><span>${esc(T.masaTren || '')}</span></span><span class="banding-bar"><i style="width:42%"></i></span></div>
+      <div class="banding-baris"><span class="banding-ikon">${ic('bas')}</span><span class="banding-teks"><b>Bas</b><span>${esc(T.masaBas || '')}</span></span><span class="banding-bar"><i style="width:100%"></i></span></div>
+      <span class="kecil redup">Makkah ke Madinah, ${esc((T.jarak || '').toLowerCase())}. Masa ialah anggaran dan bergantung pada jadual serta trafik.</span>
+    </div>`
+    : `<ul class="tambahan-senarai">${(I.perkara || []).map(x => `<li>${ic('betul')}<span>${esc(x)}</span></li>`).join('')}</ul><span class="kecil redup">Terma dan had perlindungan ikut polisi penyedia takaful.</span>`;
+  return `<section class="tambahan-kad${ya ? ' dipilih' : ''}" aria-label="${tren ? 'Tiket tren laju Haramain' : esc(I.nama || 'Takaful perjalanan')}">
+    <figure class="tambahan-gambar">${gb(tren ? 'IT-18' : 'IT-19', '', 'r169', tren ? 'Tren laju Haramain di stesen' : 'Pesawat di landasan')}<figcaption>${ic(tren ? 'tren' : 'perisai')}${tren ? 'Makkah ke Madinah' : 'Perlindungan perjalanan'}</figcaption></figure>
+    <div class="tambahan-isi">
+      <span class="tambahan-label">Tambahan pilihan</span>
+      <h3>${tren ? 'Nak naik tren laju dari Makkah ke Madinah?' : 'Nak lindungi perjalanan dengan takaful?'}</h3>
+      <p class="redup">${tren ? 'Ganti perjalanan bas dengan tren laju Haramain. Lebih singkat, kerusi selesa, dan lebih banyak masa untuk rehat dan ibadah di Madinah.' : 'Kalau jatuh sakit di Tanah Suci atau perjalanan terpaksa dibatalkan, kos besar boleh dituntut. Satu bayaran kecil untuk ketenangan seluruh keluarga.'}</p>
+      ${isi}
+      <div class="tambahan-pilih" role="radiogroup" aria-label="${tren ? 'Tambah tiket tren' : 'Tambah takaful'}">
+        <button type="button" role="radio" aria-checked="${!ya}" class="tp${!ya ? ' on' : ''}" data-aksi="tb-set" data-k="${k}" data-n="0">Tidak perlu</button>
+        <button type="button" role="radio" aria-checked="${ya}" class="tp${ya ? ' on' : ''}" data-aksi="tb-set" data-k="${k}" data-n="${ya ? n : bil}">${ic('betul')}Ya, tambah</button>
+      </div>
+      ${ya && bil > 1 ? `<div class="tambahan-bil"><span>Untuk berapa orang?</span><span class="stepper"><button type="button" data-aksi="tb-set" data-k="${k}" data-n="${n - 1}" aria-label="Kurang">−</button><b class="num">${n}</b><button type="button" data-aksi="tb-set" data-k="${k}" data-n="${Math.min(bil, n + 1)}" aria-label="Tambah"${n >= bil ? ' disabled' : ''}>+</button></span><span class="kecil redup">daripada ${bil} orang</span></div>` : ''}
+      <div class="tambahan-harga"><span><b class="num">${rm(harga)}</b> <span class="redup">seorang</span></span>${ya ? `<span class="num">Jumlah <b>${rm(harga * n)}</b></span>` : ''}</div>
+    </div>
+  </section>`;
+}
+function setTambahan(k, n) {
+  const L = S.jm ? S.jm.L : []; n = Math.max(0, Math.min(L.length, n));
+  L.forEach((x, i) => { x[k] = i < n; });
+}
 // nIns = bilangan peserta yang ambil insurans
 function kiraLawatan(t, sel, bil, nIns) {
   const seorang = sel.harga.dewasa, dep = t.deposit || JT.depositSeorang, ins = hargaInsurans(t) * (nIns || 0);
@@ -448,8 +478,8 @@ function vTempahLawatan(id, tid) {
         <label class="medan">Bilangan peserta<select class="input" name="bil" data-pilih="lawatan-bil">${Array.from({ length: maks }, (_, i) => i + 1).map(n => `<option value="${n}"${n === bil ? ' selected' : ''}>${n} orang</option>`).join('')}</select></label>
         <a class="kecil" href="#/lawatan/${esc(t.id)}" style="font-weight:600">Ubah tarikh</a>
       </div>
-      ${hi ? `<section class="stack" style="gap:10px"><div class="tajuk-seksyen" style="margin:0"><h2>Tambahan untuk perjalanan anda</h2><span class="kecil redup">Pilihan</span></div>${kadTambahan('ins', 'perisai', esc(JT.insurans.nama), esc(JT.insurans.liputan), hi, k.nIns, bil)}</section>` : ''}
-      ${lukisJemaah(L, hi ? [{ k: 'ins', pendek: 'Takaful', harga: hi, ikon: 'perisai' }] : [], 'Peserta')}
+      ${hi ? `<section class="stack" style="gap:10px"><div class="tajuk-seksyen" style="margin:0"><h2>Tambahan untuk perjalanan anda</h2><span class="kecil redup">Pilihan</span></div>${kadTambahan('ins', bil, k.nIns, hi)}</section>` : ''}
+      ${lukisJemaah(L, 'Peserta')}
       <h2 style="margin-top:8px">Maklumat pembayar</h2>
       <p class="kecil redup" style="margin:-8px 0 0">Kami hubungi nombor ini untuk urusan tempahan dan hantar resit ke emel ini.</p>
       <label class="medan">Nama penuh<input class="input" name="nama" autocomplete="name" required value="${esc(draf.nama || (S.user && S.user.displayName) || '')}"></label>
@@ -1066,14 +1096,13 @@ function vTempah(id, kod) {
   const bk = S.bilik[id] && t.bilik[S.bilik[id]] ? S.bilik[id] : (bilikAda[0] && bilikAda[0][0]);
   const bil = Math.min(S.bil[id] || orangCari(), Math.max(1, t.k));
   const bkI = BILIK.find(([k]) => k === bk), draf = S.draf || {};
-  const ada = adaTambahUmrah(p), L = jmSenarai('u:' + id + ':' + kod, bil);
+  const ada = adaTambahUmrah(p), L = jmSenarai('u:' + id + ':' + kod, bil), ejen = modEjen();
   const k = kiraUmrah(t, bk, bil, ada.ins ? jmBil(L, 'ins') : 0, ada.tren ? jmBil(L, 'tren') : 0), [st, sc] = seatTeks(t.k);
-  const tambah = [ada.ins && { k: 'ins', pendek: 'Takaful', harga: JT.insurans.umrah, ikon: 'perisai' }, ada.tren && { k: 'tren', pendek: 'Tren', harga: JT.tren.harga, ikon: 'tren' }].filter(Boolean);
   return `
   <a href="#/pakej/${esc(id)}" class="kecil" style="font-weight:600;display:inline-flex;align-items:center;gap:4px;margin-bottom:-12px">${ic('kembali')}Kembali</a>
   <div class="dua-lajur">
     <form class="kiri" id="borang-tu" data-borang="tempah" data-id="${esc(id)}" data-kod="${esc(kod)}" novalidate>
-      <h1 style="font-size:clamp(1.5rem,3vw,2.2rem)">Tempah tarikh ini</h1>
+      <h1 style="font-size:clamp(1.5rem,3vw,2.2rem)">${ejen ? 'Daftar jemaah untuk pelanggan' : 'Tempah tarikh ini'}</h1>
       <div class="kad ringkasan-tempah">
         <div class="tl-kepala">${gb(kodPakej(p)[0], '', 'r169', p.nama)}<div class="stack" style="gap:2px"><span class="kecil redup">${esc(p.kat)} · ${esc(p.hari)}</span><b>${esc(p.nama)}</b><span class="redup">${fHari(t.d)}, ${fTkh(t.d)} hingga ${fTkh(t.p, 1)}</span><span class="kecil"><span class="${sc}">${st}</span> <span class="redup">· ${esc(t.kod)}</span></span></div></div>
         <div class="stack" style="gap:8px"><span class="label-medan">Pilih bilik</span>${pilihBilik(id, bilikAda, t, bkI)}<input type="hidden" name="bilik" value="${esc(bk)}"></div>
@@ -1082,18 +1111,18 @@ function vTempah(id, kod) {
       </div>
       <section class="stack" style="gap:10px">
         <div class="tajuk-seksyen" style="margin:0"><h2>Tambahan untuk perjalanan anda</h2><span class="kecil redup">Pilihan</span></div>
-        ${ada.ins ? kadTambahan('ins', 'perisai', esc(JT.insurans.nama), esc(JT.insurans.liputan), JT.insurans.umrah, k.nIns, bil) : ''}
-        ${ada.tren ? kadTambahan('tren', 'tren', esc(JT.tren.nama), esc(JT.tren.liputan), JT.tren.harga, k.nTren, bil) : `<p class="semak">${ic('betul')}Tiket tren laju Haramain sudah termasuk dalam pakej ini</p>`}
+        ${ada.tren ? kadTambahan('tren', bil, k.nTren, JT.tren.harga) : `<p class="semak">${ic('betul')}Tiket tren laju Haramain sudah termasuk dalam pakej ini</p>`}
+        ${ada.ins ? kadTambahan('ins', bil, k.nIns, JT.insurans.umrah) : ''}
       </section>
-      ${lukisJemaah(L, tambah, 'Jemaah')}
-      <h2 style="margin-top:8px">Maklumat pembayar</h2>
-      <p class="kecil redup" style="margin:-8px 0 0">Kami hubungi nombor ini untuk urusan tempahan dan hantar resit ke emel ini.</p>
-      <label class="medan">Nama penuh<input class="input" name="nama" autocomplete="name" required value="${esc(draf.nama || (S.user && S.user.displayName) || '')}"></label>
-      <label class="medan">Nombor telefon (WhatsApp)<input class="input" name="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="012-345 6789" required value="${esc(draf.tel || '')}"></label>
-      <label class="medan">Emel (untuk resit)<input class="input" name="emel" type="email" inputmode="email" autocomplete="email" value="${esc(draf.emel || (S.user && S.user.email) || '')}"></label>
-      <label class="medan">Kod rujukan (pilihan)<input class="input" name="ruj" autocapitalize="characters" placeholder="Contoh: JT4K9Q2A" value="${esc(draf.ruj || store.get('ruj', ''))}"></label>
+      ${lukisJemaah(L, 'Jemaah')}
+      <h2 style="margin-top:8px">${ejen ? 'Maklumat pelanggan' : 'Maklumat pembayar'}</h2>
+      <p class="kecil redup" style="margin:-8px 0 0">${ejen ? 'Invois dan pautan bayaran dihantar ke WhatsApp ini. Pelanggan log masuk apps dengan nombor yang sama untuk ikut status tempahan.' : 'Kami hubungi nombor ini untuk urusan tempahan dan hantar resit ke emel ini.'}</p>
+      <label class="medan">Nama penuh${ejen ? ' pelanggan' : ''}<input class="input" name="nama" autocomplete="${ejen ? 'off' : 'name'}" required value="${esc(draf.nama || (!ejen && S.user && S.user.displayName) || '')}"></label>
+      <label class="medan">Nombor telefon (WhatsApp)<input class="input" name="tel" type="tel" inputmode="tel" autocomplete="${ejen ? 'off' : 'tel'}" placeholder="012-345 6789" required value="${esc(draf.tel || '')}"></label>
+      <label class="medan">Emel (untuk resit)<input class="input" name="emel" type="email" inputmode="email" autocomplete="${ejen ? 'off' : 'email'}" value="${esc(draf.emel || (!ejen && S.user && S.user.email) || '')}"></label>
+      ${ejen ? '' : `<label class="medan">Kod rujukan (pilihan)<input class="input" name="ruj" autocapitalize="characters" placeholder="Contoh: JT4K9Q2A" value="${esc(draf.ruj || store.get('ruj', ''))}"></label>`}
       <label class="medan">Nota (pilihan)<textarea class="input" name="nota" placeholder="Contoh: warga emas, perlu kerusi roda">${esc(draf.nota || '')}</textarea></label>
-      ${kotakEjen()}
+      ${ejen ? '' : kotakEjen()}
       <p class="kecil redup" id="ralat-tempah" role="alert"></p>
     </form>
     <aside class="kanan" aria-label="Ringkasan bayaran">
@@ -1107,28 +1136,33 @@ function vTempah(id, kod) {
         </div>
         <div class="baris-bayar-kini"><span>Bayar sekarang<br><span class="kecil redup">Deposit ${rm(k.deposit)}${k.tambahan ? ` + tambahan ${rm(k.tambahan)}` : ''}</span></span><b class="num" style="font-size:26px">${rm(k.bayar)}</b></div>
         <span class="kecil redup">Baki ${rm(k.jumlah - k.bayar)} dibayar sebelum berlepas. Jadual bayaran dalam apps selepas tempahan disahkan.</span>
-        <button class="btn penuh" type="submit" form="borang-tu" name="cara" value="bayar">Bayar ${rm(k.bayar)}</button>
+        ${ejen ? `<button class="btn penuh" type="submit" form="borang-tu" name="cara" value="invois">${ic('resit')}Buat invois dan pautan bayaran</button>
+        <button class="pautan-wa" type="submit" form="borang-tu" name="cara" value="bayar">Pelanggan nak bayar terus di telefon ini</button>
+        <div class="langkah-mini">${[['resit', 'Buat invois'], ['qr', 'Hantar pautan atau QR'], ['dompet', 'Pelanggan bayar']].map(([i, n], x) => `<span>${ic(i)}<b>${x + 1}</b> ${n}</span>`).join('')}</div>`
+        : `<button class="btn penuh" type="submit" form="borang-tu" name="cara" value="bayar">Bayar ${rm(k.bayar)}</button>
         <button class="pautan-wa" type="submit" form="borang-tu" name="cara" value="wa">Atau tempah melalui WhatsApp tanpa bayar dahulu</button>
-        <div class="langkah-mini">${[['dompet', 'Bayar deposit'], ['buku', 'Hantar dokumen dalam apps'], ['betul', 'Staf sahkan tempat']].map(([i, n], x) => `<span>${ic(i)}<b>${x + 1}</b> ${n}</span>`).join('')}</div>
+        <div class="langkah-mini">${[['dompet', 'Bayar deposit'], ['buku', 'Hantar dokumen dalam apps'], ['betul', 'Staf sahkan tempat']].map(([i, n], x) => `<span>${ic(i)}<b>${x + 1}</b> ${n}</span>`).join('')}</div>`}
       </div>
     </aside>
   </div>
   <div class="bar-tempah">
     <span style="display:flex;flex-direction:column;flex:1"><span class="kecil redup">Bayar sekarang</span><b class="num" style="font-size:20px">${rm(k.bayar)}</b></span>
-    <button class="btn kecil" type="submit" form="borang-tu" name="cara" value="bayar">Bayar</button>
+    <button class="btn kecil" type="submit" form="borang-tu" name="cara" value="${ejen ? 'invois' : 'bayar'}">${ejen ? 'Buat invois' : 'Bayar'}</button>
   </div>`;
 }
 
 const BANK_FPX = [['maybank', 'Maybank2u', 'gambar/BANK/maybank.png'], ['cimb', 'CIMB Clicks', 'gambar/BANK/cimb.png'], ['bimb', 'Bank Islam', 'gambar/BANK/bimb.png'], ['rakyat', 'Bank Rakyat', 'gambar/BANK/rakyat.png'], ['rhb', 'RHB Now', 'gambar/BANK/rhb.png'], ['pbb', 'Public Bank', 'gambar/BANK/pbb.png'], ['hlb', 'Hong Leong Connect', 'gambar/BANK/hlb.png'], ['ambank', 'AmOnline', 'gambar/BANK/ambank.png'], ['affin', 'Affin Bank', 'gambar/BANK/affin.png'], ['muamalat', 'Bank Muamalat', 'gambar/BANK/muamalat.png'], ['bsn', 'myBSN', 'gambar/BANK/bsn.png'], ['agro', 'Agronet', 'gambar/BANK/agro.png']];
-// Pustaka QR dimuat bila perlu sahaja
+// Pustaka QR (qr.js, qrcode-generator MIT, disimpan dalam apps) dimuat bila perlu sahaja
 function muatQr() {
-  if (window.QRCode || muatQr.p) return muatQr.p || Promise.resolve();
-  muatQr.p = new Promise((ok, gagal) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js'; s.onload = ok; s.onerror = gagal; document.head.appendChild(s); });
+  if (window.qrcode) return Promise.resolve();
+  if (!muatQr.p) muatQr.p = new Promise((ok, gagal) => { const s = document.createElement('script'); s.src = 'qr.js'; s.onload = ok; s.onerror = () => { muatQr.p = null; gagal(); }; document.head.appendChild(s); });
   return muatQr.p;
 }
+// Kod QR sebagai SVG (tajam bila dicetak)
+function svgQr(teks) { const q = qrcode(0, 'M'); q.addData(teks); q.make(); return q.createSvgTag({ cellSize: 4, margin: 2, scalable: true, alt: 'Kod QR' }); }
 function lukisQr() {
   const el = $('qr-ujian'); if (!el || !S.bayar) return;
-  muatQr().then(() => { el.innerHTML = ''; new QRCode(el, { text: `UJIAN-JUARA|DEPOSIT|${S.bayar.kod}|RM${S.bayar.jumlah}|TIDAK-SAH-UNTUK-BAYARAN`, width: 220, height: 220, colorDark: '#1C1917', colorLight: '#ffffff' }); }).catch(() => { el.textContent = 'Kod QR tidak dapat dipaparkan.'; });
+  muatQr().then(() => { el.innerHTML = svgQr(`UJIAN-JUARA|DEPOSIT|${S.bayar.kod}|RM${S.bayar.jumlah}|TIDAK-SAH-UNTUK-BAYARAN`); }).catch(() => { el.textContent = 'Kod QR tidak dapat dipaparkan.'; });
 }
 function vBayar() {
   const b = S.bayar;
@@ -1174,7 +1208,13 @@ function bayarUjian() {
     const d = new Date(Date.now() + 8 * 3600e3);
     b.resit = 'JT' + d.toISOString().slice(2, 10).replace(/-/g, '') + '-' + Math.random().toString(36).slice(2, 7).toUpperCase();
     b.masa = new Date().toISOString(); b.proses = false; b.alih = false;
-    hantarDaftar({ jenis: b.lawatan ? 'lawatan' : 'tempah', jemaah: b.jemaah || [], insurans: b.insurans || 0, tren: b.tren || 0, tarikhId: b.tarikhId || '', nama: b.nama, tel: b.tel, emel: b.emel, bil: b.bil, pakej: b.pakej, tarikh: b.d, kod: b.kod, bilik: b.bilik, nota: [b.nota, `Deposit UJIAN ${rm(b.jumlah)} · ${b.kaedah} · resit ${b.resit}`].filter(Boolean).join(' | '), resit: b.resit, kaedah: b.kaedah, setuju: true }, true).then(simpanTuntut).then(() => muatTempahanApps()).catch(() => {});
+    if (b.invois) {
+      const { id, t } = b.invois;
+      if (S.demo && S.invoisDemo && S.invoisDemo[id]) Object.assign(S.invoisDemo[id].data, { status: 'baru', resit: b.resit, kaedah: b.kaedah, dibayar: b.jumlah, dibayarPada: b.masa });
+      else fetch(apiUrl('/invois/bayar'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, t, resit: b.resit, kaedah: b.kaedah }), keepalive: true }).then(() => { if (S.invois) delete S.invois[id]; muatTempahanApps(); }).catch(() => {});
+      render(); return;
+    }
+    hantarDaftar({ jenis: b.lawatan ? 'lawatan' : 'tempah', dibayar: b.jumlah, jemaah: b.jemaah || [], insurans: b.insurans || 0, tren: b.tren || 0, tarikhId: b.tarikhId || '', nama: b.nama, tel: b.tel, emel: b.emel, bil: b.bil, pakej: b.pakej, tarikh: b.d, kod: b.kod, bilik: b.bilik, nota: [b.nota, `Deposit UJIAN ${rm(b.jumlah)} · ${b.kaedah} · resit ${b.resit}`].filter(Boolean).join(' | '), resit: b.resit, kaedah: b.kaedah, setuju: true }, true).then(simpanTuntut).then(() => muatTempahanApps()).catch(() => {});
     render();
   }, k === 'fpx' ? 2600 : 1400);
 }
@@ -1196,13 +1236,13 @@ function vResit(b) {
         <div><span>${b.lawatan && b.insurans ? 'Dibayar (deposit + insurans)' : b.insurans || b.tren ? 'Dibayar (deposit + tambahan)' : 'Deposit dibayar'}</span><b class="num">${rm(b.jumlah)}</b></div>
         <div><span class="redup">Baki anggaran</span><span class="num redup">${rm(b.jumlahPenuh - b.jumlah)}</span></div>
       </div>
-      ${b.emel ? `<p class="kecil" style="margin:0">${ic('betul')} Salinan resit akan dihantar ke <b>${esc(b.emel)}</b>.</p>` : ''}
+      ${b.emel ? `<p class="kecil" style="margin:0">${ic('betul')} Emel pengesahan dengan butiran penuh tempahan dihantar ke <b>${esc(b.emel)}</b>.</p>` : ''}
       ${b.lawatan ? '' : `<p class="redup kecil">Staf Juara akan hubungi anda dalam 1 hari bekerja untuk sahkan tempat dan senarai dokumen. ${S.user ? 'Status tempahan boleh disemak di Utama.' : 'Log masuk dengan Google untuk semak status tempahan ini kemudian.'}</p>
       ${S.user ? '' : '<a class="btn garis" href="#/masuk">Log masuk untuk semak status</a>'}`}
     </div>
     ${(b.jemaah || []).length ? `<div class="kad pad stack" style="gap:10px">
       <b>Senarai ${b.lawatan ? 'peserta' : 'jemaah'}</b>
-      <ol class="jm-resit">${b.jemaah.map((x, i) => `<li><span class="jm-no num">${i + 1}</span><span class="stack" style="gap:0;min-width:0"><b>${x.nama ? esc(x.nama) : '<span class="seat-sikit">Nama belum diisi</span>'}</b>${x.ins || x.tren ? `<span class="kecil redup">${[x.ins && 'Takaful', x.tren && 'Tren Haramain'].filter(Boolean).join(' · ')}</span>` : ''}</span></li>`).join('')}</ol>
+      <ol class="jm-resit">${b.jemaah.map((x, i) => `<li><span class="jm-no num">${i + 1}</span><span class="stack" style="gap:0;min-width:0"><b>${x.nama ? esc(x.nama) : '<span class="seat-sikit">Nama belum diisi</span>'}</b></span></li>`).join('')}</ol>
     </div>` : ''}
     ${b.lawatan ? `<div class="kad pad stack langkah-pasport" style="gap:10px">
       <span class="kecil" style="font-weight:600;color:var(--merah)">Langkah terakhir</span>
@@ -1215,6 +1255,7 @@ function vResit(b) {
       <span class="redup">Imbas pasport setiap jemaah dalam apps. Nama, nombor pasport dan tarikh luput diisi automatik.</span>
       <a class="btn penuh" href="#/dokumen">${ic('buku')}Imbas pasport jemaah</a>
     </div>` : ''}
+    ${b.invois ? `<a class="btn garis" href="${esc(b.balik)}">${ic('resit')}Lihat invois</a>` : ''}
     <div class="grid-2"><button class="btn garis" type="button" data-aksi="cetak">Simpan resit (PDF)</button><a class="btn" href="${esc(wa(msg))}" target="_blank" rel="noopener">${ic('telefon')}Hantar resit ke Juara</a></div>
     <a href="${b.lawatan ? '#/lawatan' : '#/pakej'}" style="text-align:center">Lihat pakej lain</a>
   </div>`;
@@ -1353,7 +1394,7 @@ function kotakEjen() {
   return `<details class="kotak-ejen tutup"><summary><span class="ke-ikon">${ic('orang')}</span>Ada kod ejen Juara? (pilihan)</summary><div class="ke-isi"><input class="input num" id="input-ejen" autocapitalize="characters" autocomplete="off" placeholder="Contoh: AG1234" maxlength="10"><button type="button" class="btn garis" data-aksi="ejen-semak">Guna kod</button></div></details>`;
 }
 const JENIS_RUJ = { tempah: 'Umrah', lawatan: 'Pelancongan', kursus: 'Kursus', haji: 'Haji' };
-const STATUS_RUJ = { baru: 'Baru', diproses: 'Disemak staf', disahkan: 'Disahkan', batal: 'Batal' };
+const STATUS_RUJ = { invois: 'Menunggu bayaran', baru: 'Baru', diproses: 'Disemak staf', disahkan: 'Disahkan', batal: 'Batal' };
 function pautanEjen(kod) { return location.origin + location.pathname + '?ejen=' + kod; }
 async function muatEjenSaya() {
   if (!S.user || muatEjenSaya.sedang) return; muatEjenSaya.sedang = true;
@@ -1364,6 +1405,7 @@ async function muatEjenSaya() {
   muatEjenSaya.sedang = false; render(false);
 }
 const DEMO_EJEN = () => ({ kod: 'AG0', nama: 'Hafiz Rahman', cawangan: 'Ibu Pejabat, Ampang', rujukan: [
+  ...Object.entries(demoInvois()).reverse().map(([id, x]) => ({ id, t: x.t, invois: x.data.invois, jenis: 'tempah', nama: x.data.nama.toUpperCase(), tel: '', pakej: x.data.pakej, bil: x.data.bil, status: x.data.status, masa: x.data.masa })),
   { jenis: 'tempah', nama: 'NORAINI BINTI ISMAIL', tel: '', pakej: CONTOH.pakej, bil: 4, status: 'disahkan', masa: new Date(Date.now() - 2 * 864e5).toISOString() },
   { jenis: 'kursus', nama: 'MOHD AZLAN BIN RAZAK', tel: '', pakej: 'Kursus umrah percuma', bil: 2, status: 'baru', masa: new Date(Date.now() - 864e5).toISOString() },
   { jenis: 'haji', nama: 'ROSLAN BIN OMAR', tel: '', pakej: 'Haji Al-Furqan', bil: 2, status: 'diproses', masa: new Date(Date.now() - 5 * 864e5).toISOString() },
@@ -1384,8 +1426,14 @@ function vEjen() {
   const link = pautanEjen(e.kod), R = e.rujukan || [];
   const mesej = `Assalamualaikum. Saya ${e.nama}, ejen Juara Travel${e.cawangan ? ' ' + e.cawangan : ''}. Lihat pakej umrah, haji dan kursus umrah percuma, dan daftar terus dalam apps Juara:\n${link}`;
   const kira = k => R.filter(x => x.jenis === k).length;
+  const tunggu = R.filter(x => x.status === 'invois');
   return `
   <h1>Panel ejen</h1>
+  <section class="daftar-ejen">
+    <div class="stack" style="gap:6px"><b style="font-size:1.2rem">Daftar jemaah untuk pelanggan</b><span class="redup">Pilih pakej dan tarikh, isi nama dan WhatsApp pelanggan. Apps buat invois dengan pautan bayaran dan kod QR. Pelanggan bayar sendiri dan ikut status dalam apps.</span></div>
+    <button class="btn" type="button" data-aksi="mod-ejen-mula">${ic('tambah')}Daftar jemaah baru</button>
+  </section>
+  ${tunggu.length ? panel('Invois menunggu bayaran', `<div class="senarai-baris">${tunggu.map(x => `<a class="baris-senarai" href="${x.t ? `#/invois/${esc(x.id)}/${esc(x.t)}` : '#/ejen'}"><span class="bs-ikon">${ic('resit')}</span><span class="bs-teks"><b>${esc(x.nama)}</b><span>${esc(x.pakej)} · ${x.bil} orang</span><span>${esc(x.invois || '')} · ${fTkh(String(x.masa).slice(0, 10), 1)}</span></span>${ic('kanan')}</a>`).join('')}</div>`) : ''}
   <section class="kad-ejen">
     <span class="kecil">Ejen Juara${e.mutawwif ? ' · Mutawwif' : ''}</span>
     <b class="ke-nama">${esc(e.nama)}</b>
@@ -1398,6 +1446,123 @@ function vEjen() {
   <div class="statistik-ejen">${[['Semua', R.length], ['Umrah', kira('tempah')], ['Kursus', kira('kursus')], ['Haji', kira('haji')]].map(([n, v]) => `<span><b class="num">${v}</b>${n}</span>`).join('')}</div>
   ${panel('Pendaftaran di bawah nama anda', R.length ? `<div class="senarai-baris">${R.map(x => `<div class="baris-senarai statik"><span class="bs-ikon">${ic(x.jenis === 'kursus' ? 'buku' : x.jenis === 'haji' ? 'bulan' : x.jenis === 'lawatan' ? 'kapal' : 'kalendar')}</span><span class="bs-teks"><b>${esc(x.nama)}</b><span>${esc(JENIS_RUJ[x.jenis] || x.jenis)}${x.pakej ? ' · ' + esc(x.pakej) : ''}${x.bil > 1 ? ' · ' + x.bil + ' orang' : ''}</span><span>${esc(STATUS_RUJ[x.status] || x.status)} · ${fTkh(String(x.masa).slice(0, 10), 1)}</span></span>${x.tel ? `<a class="btn garis kecil" href="https://wa.me/${esc(String(x.tel).replace(/\D/g, '').replace(/^0/, '60'))}" target="_blank" rel="noopener" aria-label="WhatsApp ${esc(x.nama)}">${ic('telefon')}</a>` : ''}</div>`).join('')}</div>` : '<p class="kecil redup" style="margin:0">Belum ada pendaftaran. Kongsi pautan anda dengan bakal jemaah.</p>')}
   <p class="kecil redup">Komisen dan pengesahan jualan tetap mengikut rekod rasmi Juara.</p>`;
+}
+
+/* ===== Ejen: daftar jemaah untuk pelanggan, invois, pautan bayaran dan kod QR =====
+   Mod ejen dihidupkan dari Panel ejen. Ejen pilih pakej seperti biasa, isi maklumat pelanggan, kemudian
+   "Buat invois". Pelanggan buka pautan atau imbas QR, bayar, dan log masuk dengan nombor telefon yang sama
+   untuk ikut status tempahan. */
+const modEjen = () => {
+  if (!S.modEjen) return false;
+  if (S.demo) return true;
+  if (S.ejenSaya == null && S.user && JT.apiJuara) muatEjenSaya();
+  return !!(S.ejenSaya && S.ejenSaya.kod);
+};
+function jalurEjen() {
+  return `<div class="jalur-ejen">${ic('orang')}<span><b>Mod ejen.</b> Anda sedang daftar jemaah untuk pelanggan. Pilih pakej dan tarikh, kemudian buat invois.</span><button type="button" class="pautan-kecil" data-aksi="mod-ejen-tamat">Keluar mod ejen</button></div>`;
+}
+const pautanInvois = (id, t) => location.origin + location.pathname + '#/invois/' + encodeURIComponent(id) + '/' + t;
+const STATUS_INVOIS = { invois: ['Menunggu bayaran', 'amber'], baru: ['Dibayar', 'hijau'], diproses: ['Dibayar, disemak staf', 'hijau'], disahkan: ['Disahkan', 'hijau'], batal: ['Dibatalkan', 'merah'] };
+// Contoh invois untuk paparan contoh (tiada server)
+function demoInvois() {
+  S.invoisDemo = S.invoisDemo || {};
+  if (!S.invoisDemo['contoh-inv'] && CONTOH.pakej) {
+    const h = CONTOH.harga || 0;
+    S.invoisDemo['contoh-inv'] = { t: 'c'.repeat(32), data: { invois: 'INV' + hariIni().slice(2).replace(/-/g, '') + '-C0A1B2', masa: new Date().toISOString(), status: 'invois', jenis: 'tempah', nama: 'Siti Aisyah binti Kamal', tel: '••••••5678', emel: 1, pakej: CONTOH.pakej, tarikh: CONTOH.berlepas, pulang: CONTOH.pulang, kod: CONTOH.kod, bilik: 'quad', bil: 2, harga: h, insurans: 90, tren: JT.tren ? JT.tren.harga * 2 : 0, jemaah: [{ nama: 'SITI AISYAH BINTI KAMAL', ins: true, tren: true }, { nama: 'KAMAL BIN OSMAN', ins: true, tren: true }], jumlah: h * 2 + 90 + (JT.tren ? JT.tren.harga * 2 : 0), depositPerlu: JT.depositSeorang * 2, dibayar: 0, ejen: { nama: 'Hafiz Rahman', cawangan: 'Ibu Pejabat, Ampang', kod: 'AG0' } } };
+  }
+  return S.invoisDemo;
+}
+async function muatInvois(id, t) {
+  S.invois = S.invois || {};
+  if (S.invois[id] && S.invois[id].muat) return; S.invois[id] = { muat: true };
+  try {
+    const r = await fetch(apiUrl(`/invois?id=${encodeURIComponent(id)}&t=${encodeURIComponent(t)}`), { headers: { Accept: 'application/json' } }), j = await r.json().catch(() => ({}));
+    S.invois[id] = r.ok ? { data: j.data } : { ralat: j.ralat || 'Invois tidak dapat dibuka.' };
+  } catch (e) { S.invois[id] = { ralat: 'Tiada internet. Cuba lagi.' }; }
+  if (laluan().nama === 'invois') render(false);
+}
+function lukisQrInvois(teks) {
+  const el = $('qr-invois'); if (!el) return;
+  muatQr().then(() => { el.innerHTML = svgQr(teks); }).catch(() => { el.textContent = 'Kod QR tidak dapat dipaparkan. Guna pautan di bawah.'; });
+}
+function vInvois(id, t) {
+  if (!id || !/^[a-f0-9]{32}$/.test(t || '')) return kosong('IL-07', 'Invois', 'Pautan invois tidak lengkap', 'Minta ejen anda hantar semula pautan invois.', `<a class="btn" href="#/">Ke Utama</a>`);
+  let x;
+  if (S.demo && demoInvois()[id]) x = { data: demoInvois()[id].data };
+  else { if (!JT.apiJuara) return kosong('IL-07', 'Invois', 'Invois belum tersedia', 'Invois hanya dibuka dalam apps sebenar.', `<a class="btn" href="#/">Ke Utama</a>`); x = (S.invois || {})[id]; if (!x) { muatInvois(id, t); return rangka(1, 520); } }
+  if (x.muat) return rangka(1, 520);
+  if (x.ralat) return kosong('IL-09', 'Invois', 'Invois tidak dapat dibuka', esc(x.ralat), `<button class="btn" type="button" data-aksi="invois-muat" data-nilai="${esc(id)}">Cuba lagi</button>`);
+  const v = x.data, [st, w] = STATUS_INVOIS[v.status] || STATUS_INVOIS.baru, belum = v.status === 'invois';
+  const J = v.jemaah || [], nIns = J.filter(j => j.ins).length || (v.insurans ? 1 : 0), nTren = J.filter(j => j.tren).length || (v.tren ? 1 : 0);
+  const bk = BILIK.find(([k]) => k === v.bilik), lawatan = v.jenis === 'lawatan';
+  const perlu = (v.depositPerlu || 0) + (v.insurans || 0) + (v.tren || 0), baki = Math.max(0, (v.jumlah || 0) - (belum ? perlu : v.dibayar || perlu));
+  const link = pautanInvois(id, t);
+  const telPenuh = (S.invoisTel || {})[id] || '';
+  const mesej = `Assalamualaikum ${v.nama}. Ini invois tempahan ${lawatan ? 'pelancongan' : 'umrah'} anda dengan Juara Travel.\n\n${v.pakej}\nBerlepas ${fTkh(v.tarikh, 1)} · ${v.bil} orang\nPerlu dibayar sekarang: ${rm(perlu)}\n\nBayar di pautan ini (FPX, DuitNow QR atau kad):\n${link}\n\nSelepas bayar, log masuk apps Juara dengan nombor telefon anda untuk lihat status tempahan.`;
+  const waUrl = telPenuh ? `https://wa.me/${telPenuh.replace(/\D/g, '').replace(/^0/, '60')}?text=${encodeURIComponent(mesej)}` : `https://wa.me/?text=${encodeURIComponent(mesej)}`;
+  if (belum) setTimeout(() => lukisQrInvois(link), 0);
+  const item = [
+    [`Pakej${bk ? ', bilik ' + bk[1] : ''}`, v.harga ? `${rm(v.harga)} × ${v.bil} orang` : `${v.bil} orang`, v.harga * v.bil],
+    v.tren ? ['Tiket tren laju Haramain', `${rm(v.tren / nTren)} × ${nTren} orang`, v.tren] : null,
+    v.insurans ? [lawatan ? 'Insurans perjalanan' : 'Takaful perjalanan', `${rm(v.insurans / nIns)} × ${nIns} orang`, v.insurans] : null
+  ].filter(Boolean);
+  return `
+  ${modEjen() && belum ? `<div class="nota hijau-nota">${ic('betul')}<span>Invois siap. Hantar pautan atau tunjuk kod QR kepada pelanggan. Status bertukar sendiri selepas pelanggan bayar.</span></div>` : ''}
+  <div class="invois-susun">
+    <article class="kad invois" id="invois-cetak">
+      <header class="invois-kepala">
+        <img src="logo-juara.png" alt="Juara Travel" class="invois-logo">
+        <div class="invois-no"><span class="kecil">Invois</span><b class="num">${esc(v.invois)}</b><span class="kecil">${fTkh(String(v.masa).slice(0, 10), 1)}</span></div>
+      </header>
+      <div class="invois-pihak">
+        <div><span class="kecil redup">Kepada</span><b>${esc(v.nama)}</b>${v.tel ? `<span class="kecil redup num">${esc(v.tel)}</span>` : ''}</div>
+        ${v.ejen ? `<div><span class="kecil redup">Ejen</span><b>${esc(v.ejen.nama)}</b><span class="kecil redup">${esc([v.ejen.cawangan, v.ejen.kod].filter(Boolean).join(' · '))}</span></div>` : ''}
+        <div><span class="kecil redup">Status</span><span class="lencana ${w}">${st}</span>${v.resit ? `<span class="kecil redup">Resit ${esc(v.resit)}</span>` : ''}</div>
+      </div>
+      <div class="invois-pakej"><b>${esc(v.pakej)}</b><span class="redup">${fHari(v.tarikh)}, ${fTkh(v.tarikh, 1)}${v.pulang ? ' hingga ' + fTkh(v.pulang, 1) : ''}${v.kod ? ' · ' + esc(v.kod) : ''}</span></div>
+      <table class="invois-jadual">
+        <thead><tr><th>Perkara</th><th class="kanan-t">Jumlah</th></tr></thead>
+        <tbody>${item.map(([n, k, j]) => `<tr><td>${esc(n)}<span class="kecil redup">${esc(k)}</span></td><td class="kanan-t num">${j ? rm(j) : '-'}</td></tr>`).join('')}</tbody>
+        <tfoot>
+          ${v.jumlah ? `<tr><td>Jumlah keseluruhan</td><td class="kanan-t num">${rm(v.jumlah)}</td></tr>` : ''}
+          <tr class="invois-perlu"><td>${belum ? 'Perlu dibayar sekarang' : 'Telah dibayar'}<span class="kecil">Deposit ${rm(v.depositPerlu)}${v.insurans || v.tren ? ' + tambahan ' + rm((v.insurans || 0) + (v.tren || 0)) : ''}</span></td><td class="kanan-t num">${rm(belum ? perlu : v.dibayar || perlu)}</td></tr>
+          ${v.jumlah ? `<tr><td class="redup">Baki sebelum berlepas</td><td class="kanan-t num redup">${rm(baki)}</td></tr>` : ''}
+        </tfoot>
+      </table>
+      ${J.length ? `<div class="invois-jemaah"><b class="kecil">Senarai ${lawatan ? 'peserta' : 'jemaah'}</b><ol>${J.map(j => `<li>${j.nama ? esc(j.nama) : '<span class="redup">Nama diisi bila pasport diimbas</span>'}</li>`).join('')}</ol></div>` : ''}
+      <footer class="invois-kaki kecil redup">Juara Travel &amp; Tours Sdn Bhd (320807-M) · KPL 2819 · No 1-2-1, Blok 1, City Garden Commercial Centre, Taman Nirwana, 68000 Ampang, Selangor · 03-9226 7105</footer>
+    </article>
+    <aside class="invois-bayar">
+      ${belum ? `<div class="kad pad stack" style="gap:12px;align-items:center;text-align:center">
+        <b>Imbas untuk bayar</b>
+        <div id="qr-invois" class="qr-invois" aria-label="Kod QR pautan bayaran"></div>
+        <span class="kecil redup">Imbas dengan kamera telefon. Pautan dibuka terus ke invois ini.</span>
+        <b class="num" style="font-size:26px">${rm(perlu)}</b>
+        <button class="btn penuh" type="button" data-aksi="invois-bayar" data-nilai="${esc(id)}" data-t="${esc(t)}">${ic('dompet')}Bayar ${rm(perlu)}</button>
+        <span class="kecil redup">FPX perbankan internet, DuitNow QR atau kad</span>
+      </div>
+      <div class="kad pad stack" style="gap:10px">
+        <b>Hantar kepada pelanggan</b>
+        <div class="pautan-ejen num">${esc(link)}</div>
+        <div class="grid-2"><a class="btn" href="${esc(waUrl)}" target="_blank" rel="noopener">${ic('telefon')}WhatsApp</a><button class="btn garis" type="button" data-aksi="salin" data-nilai="${esc(link)}">${ic('pautan')}Salin pautan</button></div>
+        <button class="btn garis" type="button" data-aksi="cetak">${ic('cetak')}Cetak atau simpan PDF</button>
+      </div>` : `<div class="kad pad stack" style="gap:10px">
+        <span class="lencana hijau" style="align-self:flex-start">${ic('betul')}Bayaran diterima</span>
+        <span class="redup">Staf Juara akan hubungi pelanggan dalam 1 hari bekerja untuk sahkan tempat. Pelanggan boleh log masuk apps dengan nombor telefon yang sama untuk ikut status dan imbas pasport.</span>
+        <a class="btn" href="#/dokumen">${ic('kamera')}Imbas pasport jemaah</a>
+        <button class="btn garis" type="button" data-aksi="cetak">${ic('cetak')}Cetak atau simpan PDF</button>
+      </div>`}
+      ${modEjen() ? `<a class="btn garis penuh" href="#/pakej">${ic('tambah')}Daftar pelanggan lain</a><a href="#/ejen" style="text-align:center">Kembali ke Panel ejen</a>` : `<a href="#/masuk" class="kecil" style="text-align:center">${S.user ? '' : 'Log masuk untuk ikut status tempahan'}</a>`}
+    </aside>
+  </div>`;
+}
+// Bayar invois: guna skrin bayaran yang sama, kemudian tandakan invois sebagai dibayar
+function bayarInvois(id, t) {
+  const x = S.demo && demoInvois()[id] ? { data: demoInvois()[id].data } : (S.invois || {})[id]; if (!x || !x.data) return;
+  const v = x.data, bk = BILIK.find(([k]) => k === v.bilik);
+  S.bayar = { invois: { id, t }, jemaah: v.jemaah || [], id: '', kod: v.kod, d: v.tarikh, pakej: v.pakej, nama: v.nama, tel: '', emel: '', bil: v.bil, bilik: v.bilik, bilikN: bk ? bk[1] : v.bilik, insurans: v.insurans, tren: v.tren, lawatan: v.jenis === 'lawatan',
+    jumlah: (v.depositPerlu || 0) + (v.insurans || 0) + (v.tren || 0), jumlahPenuh: v.jumlah || 0, balik: '#/invois/' + encodeURIComponent(id) + '/' + t };
+  location.hash = '#/bayar';
 }
 
 /* ===== Persetujuan PDPA dan tandatangan di skrin ===== */
@@ -1514,7 +1679,7 @@ function vKursus() {
     </div>`;
   }
   const data = S.kursusData;
-  if (!data) { muatKursus(); }
+  if (!data && !S.kursusRalat) { muatKursus(); }
   const semua = data ? data.kursus : [];
   const negeri = [...new Set(semua.map(k => k.negeri).filter(Boolean))].sort();
   const pilihN = S.kursusNegeri || '';
@@ -2108,12 +2273,17 @@ function kadTempahanProses() {
   return panel('Tempahan dalam proses', L.map(t => {
     const i = Math.max(0, LANGKAH_PENDEK.findIndex(([k]) => k === t.status)), bk = BILIK.find(([k]) => k === t.bilik);
     const pk = S.data && S.data.pakej.find(p => p.nama === t.pakej), gbr = pk ? kodPakej(pk)[0] : 'JR-melambai';
+    if (t.status === 'invois') return `<article class="kad-proses">
+      <div class="kp-atas">${gb(gbr, '', 'kp-gb', t.pakej || 'Pakej umrah')}<div class="kp-teks"><span class="lencana amber">Menunggu bayaran</span><b>${esc(t.pakej || 'Pakej umrah')}</b><span class="kecil redup">${t.tarikh ? `${fHari(t.tarikh)}, ${fTkh(t.tarikh, 1)}` : ''} · ${t.bil} orang</span></div></div>
+      <p class="kecil redup" style="margin:0">Ejen Juara${t.ejen ? ' ' + esc(t.ejen.nama) : ''} telah sediakan invois ${esc(t.invois || '')} untuk anda.</p>
+      ${t.t ? `<a class="btn" href="#/invois/${esc(t.id)}/${esc(t.t)}">${ic('resit')}Lihat invois dan bayar</a>` : ''}
+    </article>`;
     return `<article class="kad-proses">
       <div class="kp-atas">${gb(gbr, '', 'kp-gb', t.pakej || 'Pakej umrah')}<div class="kp-teks"><span class="lencana ${i === 2 ? 'hijau' : 'amber'}">${i === 2 ? 'Disahkan' : 'Dalam proses'}</span><b>${esc(t.pakej || 'Pakej umrah')}</b><span class="kecil redup">${t.tarikh ? `${fHari(t.tarikh)}, ${fTkh(t.tarikh, 1)}` : ''}${t.kod ? ' · ' + esc(t.kod) : ''}</span></div></div>
       <ol class="langkah-h">${LANGKAH_PENDEK.map(([k, n], j) => `<li class="${j < i ? 'siap' : j === i ? 'kini' : ''}"><span class="lh-titik">${j < i ? ic('betul') : j + 1}</span><span>${n}</span></li>`).join('')}</ol>
       <dl class="kp-butiran">
         <div><dt>Bilik</dt><dd>${esc(bk ? bk[1] : t.bilik || '-')} · ${t.bil} orang</dd></div>
-        ${t.peranan === 'ahli' ? `<div><dt>Didaftarkan oleh</dt><dd>${esc(tajukKes(t.ketua) || '-')}</dd></div><div><dt>Tambahan anda</dt><dd>${esc([t.ins && 'Takaful', t.tren && 'Tren Haramain'].filter(Boolean).join(' · ') || 'Tiada')}</dd></div>` : `<div><dt>Jumlah anggaran</dt><dd class="num">${t.jumlah ? rm(t.jumlah) : '-'}</dd></div>
+        ${t.peranan === 'ahli' ? `<div><dt>Didaftarkan oleh</dt><dd>${esc(tajukKes(t.ketua) || '-')}</dd></div>` : `<div><dt>Jumlah anggaran</dt><dd class="num">${t.jumlah ? rm(t.jumlah) : '-'}</dd></div>
         <div><dt>Deposit</dt><dd>${t.deposit ? `<span class="num">${rm(t.deposit)}</span> <a href="#/resit/${esc(t.id)}">Resit</a>` : 'Belum dibayar'}</dd></div>`}
       </dl>
       <p class="kecil redup" style="margin:0">${i === 2 ? 'Tempahan ini dah ada dalam sistem Juara. Hubungkan IC anda untuk lihat baki dan jadual.' : 'Staf Juara akan hubungi anda untuk sahkan tempat. Selepas disahkan, baki dan jadual akan muncul di sini.'}</p>
@@ -2330,8 +2500,8 @@ const STATUS_DOK = { menunggu: ['Belum hantar', 'kelabu'], disemak: ['Sedang dis
 const HUBUNGAN = ['Saya', 'Pasangan', 'Ibu', 'Bapa', 'Anak', 'Adik-beradik', 'Lain-lain'];
 const SAIZ = ['S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL'];
 const CONTOH_DOK = [
-  { id: 'contoh1', nama: 'AMINAH BINTI YUSOF', hubungan: 'Saya', berlepas: '2026-12-12', pasport: { no: 'A12345678', luput: '2029-05-01' }, amaran: '', maklumat: { waris: 'Ahmad bin Ali', telWaris: '012-345 6789', saiz: 'M' }, dok: { pasport: { status: 'diterima' }, gambar: { status: 'semula', nota: 'Latar belakang tidak putih. Sila ambil semula di dinding putih.' }, vaksin: { status: 'disemak' } } },
-  { id: 'contoh2', nama: 'YUSOF BIN HAMID', hubungan: 'Bapa', berlepas: '2026-12-12', pasport: { no: 'A87654321', luput: '2027-02-10' }, amaran: 'Pasport tamat 10 Feb 2027, kurang 6 bulan dari tarikh berlepas. Sila perbaharui sebelum berlepas.', maklumat: {}, dok: { pasport: { status: 'disemak' }, gambar: { status: 'menunggu' }, vaksin: { status: 'menunggu' } } }
+  { id: 'contoh1', nama: 'AMINAH BINTI YUSOF', hubungan: 'Saya', berlepas: '2026-12-12', pasport: { no: 'A12345678', namaDiberi: 'AMINAH BINTI', namaKeluarga: 'YUSOF', lahir: '1968-03-14', jantina: 'P', negara: 'MYS', luput: '2029-05-01' }, amaran: '', maklumat: { waris: 'Ahmad bin Ali', telWaris: '012-345 6789', saiz: 'M' }, dok: { pasport: { status: 'diterima' }, gambar: { status: 'semula', nota: 'Latar belakang tidak putih. Sila ambil semula di dinding putih.' }, vaksin: { status: 'disemak' } } },
+  { id: 'contoh2', nama: 'YUSOF BIN HAMID', hubungan: 'Bapa', berlepas: '2026-12-12', pasport: { no: 'A87654321', namaDiberi: 'YUSOF BIN', namaKeluarga: 'HAMID', lahir: '1949-11-02', jantina: 'L', negara: 'MYS', luput: '2027-02-10' }, amaran: 'Pasport tamat 10 Feb 2027, kurang 6 bulan dari tarikh berlepas. Sila perbaharui sebelum berlepas.', maklumat: {}, dok: { pasport: { status: 'disemak' }, gambar: { status: 'menunggu' }, vaksin: { status: 'menunggu' } } }
 ];
 
 async function apiDok(path, opts = {}) {
@@ -2344,7 +2514,7 @@ async function apiDok(path, opts = {}) {
 }
 async function muatDok() {
   if (S.dokMuat) return; S.dokMuat = true;
-  try { S.dok = await apiDok('/dokumen'); S.dokRalat = ''; if (!S.dok.length) S.dokBuka = 'baru'; }
+  try { S.dok = await apiDok('/dokumen'); S.dokRalat = ''; }
   catch (e) { S.dokRalat = e.message; }
   S.dokMuat = false; render(false);
 }
@@ -2361,83 +2531,186 @@ async function mampatGambar(fail) {
 }
 const tarikhBerlepasSaya = () => { const t = (S.saya || []).map(x => x.berlepas).filter(d => d && d >= hariIni()).sort()[0]; return t || ''; };
 
-/* Kamera imbas pasport: video skrin penuh dengan bingkai pasport. Jika kamera tiada, buka pemilih fail. */
+/* Kamera imbas pasport: video skrin penuh dengan bingkai. Gambar diambil sendiri bila pasport jelas dan tidak bergerak,
+   kemudian jemaah semak gambar sebelum dihantar. Jika kamera tiada, buka pemilih fail. */
 async function bukaKamera(id) {
   const ganti = () => { const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; i.setAttribute('capture', 'environment'); i.dataset.muatnaik = 'pasport'; i.dataset.id = id; i.hidden = true; document.body.appendChild(i); i.click(); };
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return ganti();
   tutupKamera();
   const el = document.createElement('div'); el.className = 'kamera'; el.id = 'kamera'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Imbas pasport');
   el.innerHTML = `<video playsinline muted autoplay></video>
-    <div class="kamera-tudung"><div class="kamera-bingkai"><span class="kamera-mrz">&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;</span></div></div>
-    <div class="kamera-atas"><b>Imbas pasport</b><span>Letak muka surat berfoto dalam bingkai. Pastikan 2 baris kod di bawah jelas dan tiada silau.</span></div>
+    <div class="kamera-tudung"><div class="kamera-bingkai"><span class="kamera-foto" aria-hidden="true"></span><span class="kamera-mrz">P&lt;MYS&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;</span></div></div>
+    <div class="kamera-atas"><b>Imbas pasport</b><span id="kamera-pesan">Letak muka surat berfoto dalam bingkai. Gambar diambil sendiri bila jelas.</span></div>
     <div class="kamera-bawah">
-      <label class="kamera-kecil">Galeri<input type="file" accept="image/*" data-muatnaik="pasport" data-id="${esc(id)}" hidden></label>
-      <button type="button" class="kamera-ambil" data-aksi="kamera-ambil" data-nilai="${esc(id)}" aria-label="Ambil gambar"><span></span></button>
-      <button type="button" class="kamera-kecil" data-aksi="kamera-tutup">Tutup</button>
+      <label class="kamera-kecil">${ic('imej')}Galeri<input type="file" accept="image/*" data-muatnaik="pasport" data-id="${esc(id)}" hidden></label>
+      <button type="button" class="kamera-ambil" data-aksi="kamera-ambil" data-nilai="${esc(id)}" aria-label="Ambil gambar sekarang"><span></span></button>
+      <button type="button" class="kamera-kecil" data-aksi="kamera-tutup">${ic('tutup')}Tutup</button>
     </div>`;
   document.body.appendChild(el); document.body.classList.add('kamera-buka');
   try {
     S.kamera = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
     if (!$('kamera')) return tutupKamera();
-    el.querySelector('video').srcObject = S.kamera;
+    const v = el.querySelector('video'); v.srcObject = S.kamera;
+    v.addEventListener('loadeddata', () => autoKamera(id), { once: true });
   } catch (e) { tutupKamera(); toast('Kamera tidak dapat dibuka. Pilih gambar pasport dari galeri.'); ganti(); }
+}
+// Kawasan bingkai dalam koordinat video (video dipapar object-fit: cover)
+function kawasanBingkai(v) {
+  const b = document.querySelector('#kamera .kamera-bingkai'); if (!b || !v.videoWidth) return null;
+  const vr = v.getBoundingClientRect(), br = b.getBoundingClientRect();
+  const sk = Math.max(vr.width / v.videoWidth, vr.height / v.videoHeight);
+  const ox = (vr.width - v.videoWidth * sk) / 2, oy = (vr.height - v.videoHeight * sk) / 2, tepi = 0.06;
+  let x = (br.left - vr.left - ox) / sk, y = (br.top - vr.top - oy) / sk, w = br.width / sk, h = br.height / sk;
+  x -= w * tepi; y -= h * tepi; w *= 1 + 2 * tepi; h *= 1 + 2 * tepi;
+  x = Math.max(0, x); y = Math.max(0, y); w = Math.min(v.videoWidth - x, w); h = Math.min(v.videoHeight - y, h);
+  return { x, y, w, h };
+}
+// Tangkap sendiri: bahagian kod MRZ mesti tajam (banyak tepi huruf) dan gambar tidak bergerak selama ~1 saat
+function autoKamera(id) {
+  const v = document.querySelector('#kamera video'); if (!v) return;
+  const W = 128, H = 90, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const cx = c.getContext('2d', { willReadFrequently: true });
+  let lepas = null, stabil = 0, mula = Date.now();
+  const pesan = t => { const p = $('kamera-pesan'); if (p && p.textContent !== t) p.textContent = t; };
+  const ulang = () => {
+    if (!$('kamera') || !S.kamera || S.kameraPratonton) return;
+    const k = kawasanBingkai(v);
+    if (k) {
+      cx.drawImage(v, k.x, k.y, k.w, k.h, 0, 0, W, H);
+      const px = cx.getImageData(0, 0, W, H).data, g = new Float32Array(W * H);
+      for (let i = 0; i < W * H; i++) g[i] = px[i * 4] * 0.3 + px[i * 4 + 1] * 0.59 + px[i * 4 + 2] * 0.11;
+      let tajam = 0, n = 0, beza = 0;
+      for (let y = Math.floor(H * 0.68); y < H - 1; y++) for (let x = 0; x < W - 1; x++) { const i = y * W + x; tajam += Math.abs(g[i + 1] - g[i]) + Math.abs(g[i + W] - g[i]); n++; }
+      tajam /= n;
+      if (lepas) { for (let i = 0; i < g.length; i++) beza += Math.abs(g[i] - lepas[i]); beza /= g.length; }
+      lepas = g;
+      const ada = tajam > 16, tenang = lepas && beza < 7 && Date.now() - mula > 1200;
+      stabil = ada && tenang ? stabil + 1 : 0;
+      const el = $('kamera'); if (el) el.style.setProperty('--maju', Math.min(1, stabil / 5));
+      pesan(!ada ? 'Letak muka surat berfoto dalam bingkai. Pastikan 2 baris kod di bawah kelihatan.' : !tenang ? 'Tahan telefon, jangan bergerak.' : 'Bagus. Sedang ambil gambar…');
+      if (stabil >= 5) return ambilKamera(id);
+    }
+    setTimeout(ulang, 220);
+  };
+  setTimeout(ulang, 400);
 }
 function tutupKamera() {
   if (S.kamera) { S.kamera.getTracks().forEach(t => t.stop()); S.kamera = null; }
+  S.kameraPratonton = null;
   const el = $('kamera'); if (el) el.remove(); document.body.classList.remove('kamera-buka');
 }
+// Ambil gambar ikut bingkai, kemudian tunjuk pratonton untuk jemaah semak
 function ambilKamera(id) {
-  const v = document.querySelector('#kamera video'); if (!v || !v.videoWidth) return;
-  const k = Math.min(1, 1600 / Math.max(v.videoWidth, v.videoHeight)), c = document.createElement('canvas');
-  c.width = Math.round(v.videoWidth * k); c.height = Math.round(v.videoHeight * k);
-  c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
-  const data = c.toDataURL('image/jpeg', 0.9);
-  tutupKamera(); hantarDok(id, 'pasport', data);
+  const v = document.querySelector('#kamera video'); if (!v || !v.videoWidth || S.kameraPratonton) return;
+  const k = kawasanBingkai(v) || { x: 0, y: 0, w: v.videoWidth, h: v.videoHeight };
+  const s = Math.min(1, 1600 / Math.max(k.w, k.h)), c = document.createElement('canvas');
+  c.width = Math.round(k.w * s); c.height = Math.round(k.h * s);
+  c.getContext('2d').drawImage(v, k.x, k.y, k.w, k.h, 0, 0, c.width, c.height);
+  S.kameraPratonton = { id, data: c.toDataURL('image/jpeg', 0.9) };
+  if (navigator.vibrate) navigator.vibrate(40);
+  const el = $('kamera'); if (!el) return;
+  el.classList.add('pratonton');
+  el.insertAdjacentHTML('beforeend', `<div class="kamera-semak"><img src="${S.kameraPratonton.data}" alt="Gambar pasport yang diambil">
+    <b>Semak gambar</b><span>Pastikan semua huruf dan 2 baris kod di bawah jelas, tiada silau.</span>
+    <div class="grid-2"><button type="button" class="btn garis-putih" data-aksi="kamera-semula">Ambil semula</button><button type="button" class="btn" data-aksi="kamera-guna">Guna gambar</button></div></div>`);
+}
+function semulaKamera() {
+  const el = $('kamera'), id = S.kameraPratonton && S.kameraPratonton.id; if (!el) return;
+  S.kameraPratonton = null; el.classList.remove('pratonton'); const s = el.querySelector('.kamera-semak'); if (s) s.remove();
+  el.style.setProperty('--maju', 0); autoKamera(id);
+}
+function gunaKamera() {
+  const p = S.kameraPratonton; if (!p) return;
+  tutupKamera(); hantarDok(p.id, 'pasport', p.data);
 }
 
+/* Gambar kecil dokumen yang dimuat naik: dibaca dari server (milik sendiri sahaja) dan disimpan dalam memori */
+const CONTOH_GAMBAR = { pasport: 'gambar/IL/contoh-pasport.svg', gambar: 'gambar/IL/contoh-foto.svg', vaksin: 'gambar/IL/contoh-vaksin.svg' };
+function urlThumb(a, k, demo) {
+  const d = a.dok[k]; if (!d.ada && !(demo && d.status !== 'menunggu')) return '';
+  if (demo) return CONTOH_GAMBAR[k];
+  const kunci = `${a.id}:${k}:${d.dikemas || ''}`; S.thumb = S.thumb || {};
+  if (S.thumb[kunci]) return S.thumb[kunci] === 'gagal' ? '' : S.thumb[kunci];
+  if (!S.thumb[kunci + ':muat']) {
+    S.thumb[kunci + ':muat'] = 1;
+    apiDok(`/dokumen/fail?id=${encodeURIComponent(a.id)}&jenis=${k}`, { blob: true })
+      .then(b => { S.thumb[kunci] = URL.createObjectURL(b); }).catch(() => { S.thumb[kunci] = 'gagal'; })
+      .then(() => { if (laluan().nama === 'dokumen') render(false); });
+  }
+  return 'muat';
+}
+function lihatGambar(src, alt) {
+  const d = document.createElement('dialog'); d.className = 'dialog-video';
+  d.innerHTML = `<img src="${esc(src)}" alt="${esc(alt)}" style="max-width:100%;max-height:80vh;border-radius:8px"><button type="button" class="btn garis kecil" data-tutup>Tutup</button>`;
+  document.body.appendChild(d);
+  const tutup = () => { d.close(); d.remove(); };
+  d.addEventListener('click', e => { if (e.target === d || e.target.hasAttribute('data-tutup')) tutup(); });
+  d.addEventListener('cancel', e => { e.preventDefault(); tutup(); });
+  d.showModal();
+}
+const JANTINA = { L: 'Lelaki', P: 'Perempuan' };
+function jubinDok(a, [k, n, panduan, butang], demo) {
+  const d = a.dok[k], [st, w] = STATUS_DOK[d.status] || STATUS_DOK.menunggu, boleh = d.status !== 'diterima';
+  const src = urlThumb(a, k, demo), hantar = S.dokHantar === a.id + ':' + k;
+  const muatNaik = (teks, garis) => demo ? `<button class="btn kecil${garis ? ' garis' : ''}" type="button" data-aksi="toast" data-nilai="Paparan contoh: muat naik tidak dihantar">${teks}</button>`
+    : `<label class="btn kecil${garis ? ' garis' : ''}">${teks}<input type="file" accept="image/*" ${k === 'gambar' ? 'capture="user"' : k === 'pasport' ? '' : 'capture="environment"'} data-muatnaik="${k}" data-id="${esc(a.id)}" hidden></label>`;
+  const aksi = !boleh ? '' : k === 'pasport'
+    ? `<button class="btn kecil${d.ada ? ' garis' : ''}" type="button" data-aksi="kamera-pasport" data-nilai="${esc(a.id)}">${ic('kamera')}${d.ada ? 'Imbas semula' : 'Imbas pasport'}</button>${d.ada ? '' : `<button class="pautan-kecil" type="button" data-aksi="pasport-manual" data-nilai="${esc(a.id)}">Isi butiran sendiri</button>`}`
+    : muatNaik((d.ada ? 'Ganti' : butang), d.ada);
+  return `<div class="dok-jubin ${w}">
+    <button type="button" class="dok-pratonton${src && src !== 'muat' ? ' ada' : ''}" ${src && src !== 'muat' ? `data-aksi="dok-gambar" data-nilai="${esc(src)}" aria-label="Lihat ${esc(n)}"` : 'tabindex="-1" disabled'}>
+      ${hantar ? `<span class="pemutar" aria-hidden="true"></span><span class="kecil">Menghantar…</span>`
+        : src === 'muat' ? `<span class="rangka-isi"></span>`
+        : src ? `<img src="${esc(src)}" alt="${esc(n)} yang dimuat naik" loading="lazy"><span class="dok-zum">${ic('cari')}Lihat</span>`
+        : `<span class="dok-kosong">${ic(k === 'gambar' ? 'orang' : k === 'pasport' ? 'kamera' : 'fail')}<span class="kecil">${k === 'pasport' ? 'Belum diimbas' : 'Belum dihantar'}</span></span>`}
+    </button>
+    <div class="dok-info">
+      <div class="baris" style="gap:8px;align-items:flex-start"><b>${n}</b><span class="lencana ${w}">${st}</span></div>
+      ${d.status === 'semula' && d.nota ? `<span class="kecil" style="color:var(--merah)">${esc(d.nota)}</span>` : boleh ? `<span class="kecil redup">${d.status === 'disemak' ? 'Staf Juara sedang semak. Anda akan dimaklumkan jika perlu hantar semula.' : panduan}</span>` : `<span class="kecil" style="color:var(--hijau)">${ic('betul')} Sah. Tiada tindakan lagi.</span>`}
+      ${k === 'vaksin' && boleh ? `<label class="kecil medan-sebaris">Tarikh suntikan <input type="date" class="input kecil-input" data-vaksin-tarikh="${esc(a.id)}" value="${esc(a.vaksinTarikh || '')}"></label>` : ''}
+      ${aksi ? `<div class="dok-aksi">${aksi}</div>` : ''}
+    </div>
+  </div>`;
+}
+function butiranPasport(a, demo) {
+  const p = a.pasport; if (!p) return '';
+  const nama = [p.namaDiberi, p.namaKeluarga].filter(Boolean).join(' ') || a.nama;
+  return `<div class="pasport-butiran">
+    <div class="baris"><b>${ic('buku')}Butiran pasport</b>${demo ? '' : `<button class="pautan-kecil" type="button" data-aksi="pasport-manual" data-nilai="${esc(a.id)}">Betulkan</button>`}</div>
+    <dl>${[['Nama', nama], ['No pasport', p.no], ['Tarikh lahir', p.lahir ? fTkh(p.lahir, 1) : ''], ['Jantina', JANTINA[p.jantina] || ''], ['Tarikh luput', p.luput ? fTkh(p.luput, 1) : ''], ['Negara', p.negara === 'MYS' ? 'Malaysia' : p.negara]].filter(x => x[1]).map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+  </div>`;
+}
 function kadAhli(a, demo) {
   const D = dokAktif(), buka = S.dokBuka === a.id, lulus = D.filter(([k]) => a.dok[k].status === 'diterima').length;
   const perlu = D.filter(([k]) => a.dok[k].status === 'semula' || a.dok[k].status === 'menunggu').length;
-  const baris = D.map(([k, n, panduan, butang]) => {
-    const d = a.dok[k], [st, w] = STATUS_DOK[d.status] || STATUS_DOK.menunggu, boleh = d.status !== 'diterima';
-    return `<div class="dok-baris">
-      <span class="dok-ikon ${w}">${ic(d.status === 'diterima' ? 'betul' : k === 'gambar' ? 'orang' : 'buku')}</span>
-      <span class="dok-isi"><b>${n}</b><span class="lencana ${w}">${st}</span>
-        ${d.status === 'semula' && d.nota ? `<span class="kecil" style="color:var(--merah)">${esc(d.nota)}</span>` : boleh ? `<span class="kecil redup">${panduan}</span>` : ''}
-        ${k === 'pasport' && a.pasport ? `<span class="kecil">No ${esc(a.pasport.no)} · luput ${fTkh(a.pasport.luput, 1)}</span>` : ''}
-        ${k === 'vaksin' && boleh ? `<label class="kecil" style="display:flex;gap:6px;align-items:center">Tarikh suntikan <input type="date" class="input kecil-input" data-vaksin-tarikh="${esc(a.id)}" value="${esc(a.vaksinTarikh || '')}"></label>` : ''}
-      </span>
-      ${boleh && k === 'pasport' ? `<button class="btn kecil${d.ada ? ' garis' : ''}" type="button" data-aksi="kamera-pasport" data-nilai="${esc(a.id)}">${d.ada ? 'Imbas semula' : butang}</button>`
-        : boleh ? (demo ? `<button class="btn kecil" type="button" data-aksi="toast" data-nilai="Paparan contoh: muat naik tidak dihantar">${butang}</button>`
-        : `<label class="btn kecil${d.ada ? ' garis' : ''}">${d.ada ? 'Ganti' : butang}<input type="file" accept="image/*" ${k === 'gambar' ? 'capture="user"' : 'capture="environment"'} data-muatnaik="${k}" data-id="${esc(a.id)}" hidden></label>`) : ''}
-    </div>`;
-  }).join('');
   const sah = S.dokMrz && S.dokMrz.id === a.id ? S.dokMrz : null;
+  const nama = a.sementara ? 'Jemaah baru (nama dari pasport)' : a.nama;
   return `<article class="kad ahli${buka ? ' buka' : ''}">
     <button type="button" class="ahli-kepala" data-aksi="dok-buka" data-nilai="${esc(a.id)}" aria-expanded="${buka}">
-      <span class="ahli-avatar">${esc((a.nama || '?').trim()[0] || '?')}</span>
-      <span style="flex:1;min-width:0;text-align:left"><b>${esc(a.nama)}</b><br><span class="kecil redup">${esc(a.hubungan)}${a.berlepas ? ' · berlepas ' + fTkh(a.berlepas, 1) : ''}</span></span>
-      <span class="ahli-kemajuan"><b class="num">${lulus}/${D.length}</b><span class="kecil redup">diterima</span></span>
+      <span class="ahli-avatar">${esc(a.sementara ? '+' : (a.nama || '?').trim()[0] || '?')}</span>
+      <span style="flex:1;min-width:0;text-align:left"><b>${esc(nama)}</b><br><span class="kecil redup">${esc(a.hubungan)}${a.berlepas ? ' · berlepas ' + fTkh(a.berlepas, 1) : ''}</span></span>
+      <span class="ahli-kemajuan"><span class="cincin" style="--p:${D.length ? lulus / D.length : 0}"><b class="num">${lulus}/${D.length}</b></span></span>
+      ${ic('kanan', 'ahli-anak')}
     </button>
     ${a.amaran ? `<div class="nota amaran">${ic('info')}<span>${esc(a.amaran)}</span></div>` : ''}
-    ${!buka && perlu ? `<span class="kecil" style="padding:0 16px 14px;display:block;color:var(--merah)">${perlu} dokumen perlu tindakan</span>` : ''}
+    ${!buka ? `<div class="ahli-ringkas">${D.map(([k, n]) => { const [st, w] = STATUS_DOK[a.dok[k].status] || STATUS_DOK.menunggu; return `<span class="titik-dok ${w}" title="${esc(n)}: ${st}"><i></i>${esc(n.split(' ')[0])}</span>`; }).join('')}${perlu ? `<span class="kecil" style="color:var(--merah);margin-left:auto">${perlu} perlu tindakan</span>` : `<span class="kecil" style="color:var(--hijau);margin-left:auto">Lengkap</span>`}</div>` : ''}
     ${buka ? `<div class="ahli-badan">
-      ${sah ? borangMrz(a, sah) : ''}
-      <div class="dok-senarai">${baris}</div>
-      <details class="maklumat-ahli"${a.nama ? '' : ' open'}><summary>Maklumat jemaah${a.maklumat && a.maklumat.waris ? '' : ' <span class="lencana amber">Belum lengkap</span>'}</summary>${borangAhli(a, demo)}</details>
+      ${sah ? borangMrz(a, sah) : butiranPasport(a, demo)}
+      <div class="dok-grid">${D.map(x => jubinDok(a, x, demo)).join('')}</div>
+      <details class="maklumat-ahli"${a.nama && !a.sementara ? '' : ' open'}><summary>Maklumat jemaah${a.maklumat && a.maklumat.waris ? '' : ' <span class="lencana amber">Belum lengkap</span>'}</summary>${borangAhli(a, demo)}</details>
     </div>` : ''}
   </article>`;
 }
 function borangMrz(a, m) {
-  const p = m.mrz || {};
-  return `<form class="kad pad stack mrz" data-borang="pasport" data-id="${esc(a.id)}" style="gap:10px;border:2px solid var(--dakwat)">
-    <b>${p.no ? 'Semak butiran pasport' : 'Isi butiran pasport'}</b>
-    <span class="kecil redup">${p.no ? (p.semuaSah ? 'Dibaca dari kod di bawah halaman pasport. Pastikan betul.' : 'Sebahagian butiran mungkin tidak tepat. Sila semak dengan pasport.') : 'Kod pasport tidak dapat dibaca. Sila isi sendiri seperti dalam pasport.'}</span>
+  const p = m.mrz || {}, manual = m.manual;
+  return `<form class="kad pad stack mrz" data-borang="pasport" data-id="${esc(a.id)}" style="gap:10px">
+    <div class="baris"><b>${manual ? 'Isi butiran pasport' : p.no ? 'Semak butiran pasport' : 'Isi butiran pasport'}</b><button class="pautan-kecil" type="button" data-aksi="mrz-tutup">Tutup</button></div>
+    <span class="kecil redup">${manual ? 'Taip seperti yang tertulis dalam pasport. Imbas pasport kemudian supaya staf boleh sahkan.' : p.no ? (p.semuaSah ? 'Dibaca dari kod di bawah halaman pasport. Pastikan betul.' : 'Sebahagian butiran mungkin tidak tepat. Sila semak dengan pasport.') : 'Kod pasport tidak dapat dibaca. Sila isi sendiri seperti dalam pasport, atau imbas semula.'}</span>
     <div class="grid-2">
-      <label class="medan">No pasport<input class="input" name="no" value="${esc(p.no || '')}" required autocapitalize="characters"></label>
+      <label class="medan">Nama diberi<input class="input" name="namaDiberi" value="${esc(p.namaDiberi || '')}" autocapitalize="characters" placeholder="Contoh: AMINAH BINTI"></label>
+      <label class="medan">Nama keluarga<input class="input" name="namaKeluarga" value="${esc(p.namaKeluarga || '')}" autocapitalize="characters" placeholder="Contoh: YUSOF"></label>
+      <label class="medan">No pasport<input class="input" name="no" value="${esc(p.no || '')}" required autocapitalize="characters" placeholder="Contoh: A12345678"></label>
       <label class="medan">Tarikh luput<input class="input" type="date" name="luput" value="${esc(p.luput || '')}" required></label>
-      <label class="medan">Nama keluarga<input class="input" name="namaKeluarga" value="${esc(p.namaKeluarga || '')}" autocapitalize="characters"></label>
-      <label class="medan">Nama diberi<input class="input" name="namaDiberi" value="${esc(p.namaDiberi || '')}" autocapitalize="characters"></label>
       <label class="medan">Tarikh lahir<input class="input" type="date" name="lahir" value="${esc(p.lahir || '')}"></label>
       <label class="medan">Jantina<select class="input" name="jantina"><option value="L"${p.jantina === 'L' ? ' selected' : ''}>Lelaki</option><option value="P"${p.jantina === 'P' ? ' selected' : ''}>Perempuan</option></select></label>
     </div>
@@ -2468,6 +2741,19 @@ function borangAhli(a, demo) {
     ${!baru && !demo ? `<button class="btn garis" type="button" data-aksi="dok-padam" data-nilai="${esc(a.id)}">Buang ahli ini</button>` : ''}</div>
   </form>`;
 }
+// Mula tambah jemaah: imbas pasport (paling cepat) atau isi sendiri
+function kadMulaDok(n, demo) {
+  return `<article class="kad mula-dok">
+    <div class="mula-dok-gambar" aria-hidden="true"><img src="${CONTOH_GAMBAR.pasport}" alt=""><span class="mula-dok-imbas"></span></div>
+    <div class="stack" style="gap:10px">
+      <b style="font-size:1.15rem">${n ? 'Tambah jemaah' : 'Mula dengan imbas pasport'}</b>
+      <span class="redup">Halakan kamera ke muka surat berfoto. Apps ambil gambar sendiri dan isi nama, nombor pasport, tarikh lahir dan tarikh luput.</span>
+      <label class="setuju"><input type="checkbox" id="setuju-imbas"${S.dokSetuju ? ' checked' : ''}> <span class="kecil">Saya bersetuju Juara Travel menyimpan dokumen ini untuk urusan visa dan perjalanan sahaja, mengikut Akta Perlindungan Data Peribadi 2010. Dokumen dipadam sendiri selepas perjalanan.</span></label>
+      <p class="kecil" id="ralat-mula-dok" role="alert" style="color:var(--merah);margin:0"></p>
+      <div class="dok-aksi"><button class="btn" type="button" data-aksi="dok-mula-imbas">${ic('kamera')}Imbas pasport</button><button class="btn garis" type="button" data-aksi="dok-mula-manual">${ic('pensel')}Isi sendiri</button>${n ? `<button class="pautan-kecil" type="button" data-aksi="dok-buka" data-nilai="baru">Batal</button>` : ''}</div>
+    </div>
+  </article>`;
+}
 function vDokumen(mod) {
   const demo = S.demo; S.dokMod = mod === 'pasport' ? 'pasport' : '';
   const pasportSahaja = S.dokMod === 'pasport';
@@ -2480,8 +2766,9 @@ function vDokumen(mod) {
   ${senarai.length ? `<div class="kad pad kemajuan-dok"><div class="baris"><b>${lulus} daripada ${semua} dokumen diterima</b><span class="kecil redup">${senarai.length} jemaah</span></div><div class="maju-dok"><span style="width:${semua ? Math.round(lulus / semua * 100) : 0}%"></span></div></div>` : ''}
   ${S.dokRalat ? `<div class="nota amaran">${ic('info')}<span>${esc(S.dokRalat)}</span></div>` : ''}
   ${!demo && !S.dok && !S.dokRalat ? rangka(2, 120) : `<div class="stack">${senarai.map(a => kadAhli(a, demo)).join('')}
-    ${S.dokBuka === 'baru' ? `<article class="kad ahli buka"><div class="ahli-kepala"><span class="ahli-avatar">+</span><b style="flex:1">${senarai.length ? 'Ahli keluarga baru' : 'Mula dengan maklumat anda'}</b></div><div class="ahli-badan">${borangAhli({ id: 'baru', nama: '', hubungan: senarai.length ? 'Pasangan' : 'Saya', maklumat: {} }, demo)}</div></article>`
-      : `<button class="btn garis penuh" type="button" data-aksi="dok-buka" data-nilai="baru">${ic('orang')}Tambah ahli keluarga</button>`}</div>`}
+    ${S.dokBuka === 'baru-manual' ? `<article class="kad ahli buka"><div class="ahli-kepala"><span class="ahli-avatar">+</span><b style="flex:1">${senarai.length ? 'Jemaah baru' : 'Mula dengan maklumat anda'}</b><button class="pautan-kecil" type="button" data-aksi="dok-buka" data-nilai="baru">Imbas pasport sahaja</button></div><div class="ahli-badan">${borangAhli({ id: 'baru', nama: '', hubungan: senarai.length ? 'Pasangan' : 'Saya', maklumat: {} }, demo)}</div></article>`
+      : !senarai.length || S.dokBuka === 'baru' ? kadMulaDok(senarai.length, demo)
+      : `<button class="btn garis penuh" type="button" data-aksi="dok-buka" data-nilai="baru">${ic('tambah')}Tambah jemaah</button>`}</div>`}
   <div class="kad pad stack panduan-dok" style="gap:8px">
     <b>Tip imbas pasport</b>
     <span class="kecil">Letak pasport di atas meja gelap, buka muka surat berfoto. Pastikan 2 baris kod di bawah (&lt;&lt;&lt;) jelas. Apps akan baca nama, nombor dan tarikh luput secara automatik.</span>
@@ -2539,15 +2826,21 @@ async function muatNaikDok(input) {
 }
 async function hantarDok(id, jenis, data) {
   if (S.demo) { toast('Paparan contoh: pasport tidak dihantar'); return; }
-  toast('Menghantar…');
   try {
+    // Jemaah baru yang mula dengan imbas pasport: rekod dibuat dahulu, nama diisi dari pasport
+    if (id === 'baru') {
+      const ada = (S.dok || []).some(x => x.hubungan === 'Saya');
+      const r0 = await apiDok('/dokumen/ahli', { method: 'POST', body: JSON.stringify({ sementara: true, setuju: true, hubungan: ada ? 'Lain-lain' : 'Saya', berlepas: tarikhBerlepasSaya(), maklumat: {} }) });
+      id = r0.id; S.dok = null; S.dokBuka = id; await muatDok();
+    }
+    S.dokHantar = id + ':' + jenis; render(false);
     const t = document.querySelector(`[data-vaksin-tarikh="${id}"]`);
     const r = await apiDok('/dokumen/muatnaik', { method: 'POST', body: JSON.stringify({ id, jenis, data, tarikh: t ? t.value : '' }) });
     if (jenis === 'pasport' && !r.diterima) S.dokMrz = { id, mrz: r.mrz, amaran: r.amaran };
     toast(r.diterima ? 'Pasport sah dan diterima. Tiada tindakan lagi.' : jenis === 'pasport' ? (r.mrz ?'Pasport dibaca. Sila semak butiran.' : 'Pasport dihantar. Sila isi butiran.') : 'Dokumen dihantar untuk semakan');
     if (jenis === 'pasport' && r.mrz && r.mrz.ic && !store.get(icKunci(), '')) muatSaya(r.mrz.ic);
-    S.dok = null; S.dokBuka = id; await muatDok();
-  } catch (e) { toast(e.message); render(false); }
+    S.dokHantar = null; S.dok = null; S.dokBuka = id; await muatDok();
+  } catch (e) { S.dokHantar = null; toast(e.message); render(false); }
 }
 
 /* ===== Notifikasi jemaah: jadual bayaran, senarai barang, hari berlepas, dokumen ===== */
@@ -2601,7 +2894,7 @@ const NAV_JEMAAH = [['saya', 'Utama', 'rumah'], ['pakej', 'Umrah', 'cari'], ['ma
 // Pautan tambahan di menu atas (desktop) untuk jemaah
 const NAV_JEMAAH_ATAS = [['kursus', 'Kursus'], ['dokumen', 'Dokumen'], ['cawangan', 'Cawangan'], ['bayaran', 'Bayaran'], ['mata', 'Mata Juara']];
 const JEMAAH = new Set(['persetujuan', 'privasi', 'ejen', 'saya', 'perjalanan', 'bayaran', 'persediaan', 'akaun', 'dokumen', 'profil', 'sejarah', 'resit']);
-const TAJUK = { persetujuan: 'Privasi dan persetujuan', privasi: 'Privasi dan tawaran', 'masuk-kod': 'Masuk guna kod', ejen: 'Panel ejen', profil: 'Maklumat peribadi', sejarah: 'Sejarah bayaran', resit: 'Resit', '': 'Juara Travel', pakej: 'Pakej umrah', kursus: 'Kursus umrah', cawangan: 'Cawangan', masuk: 'Log masuk', 'masuk-tel': 'Log masuk telefon', solat: 'Waktu solat', kredit: 'Kredit gambar', admin: 'Pendaftaran', tempah: 'Tempah', bayar: 'Bayaran deposit', mata: 'Mata Juara', bantuan: 'Pusat bantuan', haji: 'Haji', lawatan: 'Pelancongan', 'tempah-lawatan': 'Tempah pelancongan', notifikasi: 'Notifikasi', 'senarai-barang': 'Senarai barang', dokumen: 'Dokumen umrah', saya: 'Utama jemaah', perjalanan: 'Perjalanan', bayaran: 'Bayaran', persediaan: 'Persediaan', akaun: 'Akaun' };
+const TAJUK = { persetujuan: 'Privasi dan persetujuan', privasi: 'Privasi dan tawaran', 'masuk-kod': 'Masuk guna kod', ejen: 'Panel ejen', profil: 'Maklumat peribadi', sejarah: 'Sejarah bayaran', resit: 'Resit', '': 'Juara Travel', pakej: 'Pakej umrah', kursus: 'Kursus umrah', invois: 'Invois', cawangan: 'Cawangan', masuk: 'Log masuk', 'masuk-tel': 'Log masuk telefon', solat: 'Waktu solat', kredit: 'Kredit gambar', admin: 'Pendaftaran', tempah: 'Tempah', bayar: 'Bayaran deposit', mata: 'Mata Juara', bantuan: 'Pusat bantuan', haji: 'Haji', lawatan: 'Pelancongan', 'tempah-lawatan': 'Tempah pelancongan', notifikasi: 'Notifikasi', 'senarai-barang': 'Senarai barang', dokumen: 'Dokumen umrah', saya: 'Utama jemaah', perjalanan: 'Perjalanan', bayaran: 'Bayaran', persediaan: 'Persediaan', akaun: 'Akaun' };
 
 function laluan() {
   const [nama = '', ...args] = location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent);
@@ -2627,7 +2920,7 @@ function render(alih = true) {
   $('atas').innerHTML = `<div class="dalam">
     <a class="logo" href="#/${jemaah ? 'saya' : ''}" aria-label="Juara Travel, utama"><img src="logo-juara.png" alt="Juara Travel"></a>
     <nav aria-label="Menu utama">${nav.filter(([k]) => k !== 'masuk' && k !== 'akaun').map(([k, n]) => `<a href="#/${k}"${kini(k)}>${n}</a>${k === 'pakej' ? `<a href="#/haji"${kini('haji')}>Haji</a>` : ''}`).join('')}${jemaah ? NAV_JEMAAH_ATAS.map(([k, n]) => `<a href="#/${k}"${kini(k)}>${n}</a>`).join('') : '<a href="#/cawangan"' + kini('cawangan') + '>Cawangan</a><a href="#/mata"' + kini('mata') + '>Mata Juara</a>'}</nav>
-    <span class="kanan"><a class="pil pil-bahasa pil-bantuan" href="#/bantuan" aria-label="Bantuan">${ic('bantuan')}</a><button class="pil pil-bahasa" type="button" data-aksi="tukar-bahasa" aria-label="${window.JT_BAHASA === 'en' ? 'Tukar ke Bahasa Melayu' : 'Switch to English'}">${window.JT_BAHASA === 'en' ? 'BM' : 'EN'}</button>${jemaah ? `<a class="pil loceng" href="#/notifikasi" aria-label="Notifikasi">${ic('loceng')}${(n => n ? `<span class="bilangan">${n}</span>` : '')(senaraiNotis().filter(x => x.tahap === 'merah' || x.tahap === 'amber').length)}</a><a class="pil" href="#/akaun">${ic('orang')}Akaun</a>` : `<a class="pil" href="#/masuk">Log masuk</a>`}</span>
+    <span class="kanan"><a class="pil pil-bahasa pil-bantuan" href="#/bantuan" aria-label="Bantuan">${ic('bantuan')}</a><button class="pil pil-bahasa" type="button" data-aksi="tukar-bahasa" aria-label="${window.JT_BAHASA === 'en' ? 'Tukar ke Bahasa Melayu' : 'Switch to English'}">${window.JT_BAHASA === 'en' ? 'BM' : 'EN'}</button>${jemaah ? `<a class="pil loceng" href="#/notifikasi" aria-label="Notifikasi">${ic('loceng')}${(n => n ? `<span class="bilangan">${n}</span>` : '')(senaraiNotis().filter(x => x.tahap === 'merah' || x.tahap === 'amber').length)}</a><a class="pil pil-akaun" href="#/akaun" aria-label="Akaun">${ic('orang')}<span>Akaun</span></a>` : `<a class="pil" href="#/masuk">Log masuk</a>`}</span>
   </div>`;
   const bilNotis = jemaah ? senaraiNotis().filter(x => x.tahap === 'merah' || x.tahap === 'amber').length : 0;
   $('bawah').innerHTML = nav.map(([k, n, i]) => k === 'mata' ? `<a href="#/${k}"${kini(k)} class="tengah"><span class="ikon-tengah">${ic(i)}</span>${n}</a>` : `<a href="#/${k}"${kini(k)}><span class="ikon-nav">${ic(i)}${k === 'notifikasi' && bilNotis ? `<span class="bil-nav">${bilNotis}</span>` : ''}</span>${n}</a>`).join('');
@@ -2635,8 +2928,8 @@ function render(alih = true) {
   jalur.hidden = !S.demo;
   if (S.demo) jalur.innerHTML = `<span>Paparan contoh: pakej dan tarikh sebenar dari sistem Juara. Nama dan bayaran rekaan.</span><button type="button" data-aksi="keluar-contoh">Keluar</button>`;
 
-  const V = { profil: vProfil, sejarah: vSejarah, resit: () => vResitBayaran(args[0]), notifikasi: vNotifikasi, 'senarai-barang': vSenaraiBarang, bantuan: vBantuan, haji: () => args[0] ? vHajiButiran(args[0]) : vHaji(), lawatan: () => args[0] ? vLawatanButiran(args[0]) : vLawatan(), 'tempah-lawatan': () => vTempahLawatan(args[0], args[1]), dokumen: () => vDokumen(args[0]), mata: vMata, bayar: vBayar, '': vUtama, pakej: () => args[0] ? vButiran(args[0]) : vPakej(), tempah: () => vTempah(args[0], args[1]), kursus: vKursus, cawangan: vCawangan, solat: vSolat, masuk: vMasuk, persetujuan: vPersetujuan, privasi: vPrivasi, 'masuk-kod': () => vMasukKod(args[0]), ejen: vEjen, 'masuk-tel': vMasukTel, kredit: vKredit, admin: vAdmin, saya: vSaya, perjalanan: vPerjalanan, bayaran: vBayaran, persediaan: vPersediaan, akaun: vAkaun };
-  $('isi').innerHTML = (V[nama] || vUtama)();
+  const V = { profil: vProfil, sejarah: vSejarah, resit: () => vResitBayaran(args[0]), notifikasi: vNotifikasi, 'senarai-barang': vSenaraiBarang, bantuan: vBantuan, haji: () => args[0] ? vHajiButiran(args[0]) : vHaji(), lawatan: () => args[0] ? vLawatanButiran(args[0]) : vLawatan(), 'tempah-lawatan': () => vTempahLawatan(args[0], args[1]), dokumen: () => vDokumen(args[0]), mata: vMata, bayar: vBayar, '': vUtama, pakej: () => args[0] ? vButiran(args[0]) : vPakej(), tempah: () => vTempah(args[0], args[1]), kursus: vKursus, invois: () => vInvois(args[0], args[1]), cawangan: vCawangan, solat: vSolat, masuk: vMasuk, persetujuan: vPersetujuan, privasi: vPrivasi, 'masuk-kod': () => vMasukKod(args[0]), ejen: vEjen, 'masuk-tel': vMasukTel, kredit: vKredit, admin: vAdmin, saya: vSaya, perjalanan: vPerjalanan, bayaran: vBayaran, persediaan: vPersediaan, akaun: vAkaun };
+  $('isi').innerHTML = (modEjen() && ['pakej', 'tempah', ''].includes(nama) ? jalurEjen() : '') + (V[nama] || vUtama)();
   aturVideo();
   if (nama === 'persetujuan') aturTandatangan();
   document.body.classList.toggle('ada-bar', (nama === 'pakej' || nama === 'lawatan') && !!args[0]);
@@ -2674,13 +2967,14 @@ document.addEventListener('click', e => {
   else if (a === 'ejen-semak') { const x = $('input-ejen'); semakEjen(x && x.value); }
   else if (a === 'ejen-buang') { store.set('ejen', null); toast('Kod ejen dibuang'); render(false); }
   else if (a === 'ejen-muat') { S.ejenSaya = null; render(false); }
+  else if (a === 'mod-ejen-mula') { S.modEjen = true; try { sessionStorage.setItem('jt.modEjen', '1'); } catch (x) { /* abaikan */ } location.hash = '#/pakej'; }
+  else if (a === 'mod-ejen-tamat') { S.modEjen = false; try { sessionStorage.removeItem('jt.modEjen'); } catch (x) { /* abaikan */ } toast('Mod ejen ditutup'); render(false); }
+  else if (a === 'invois-bayar') bayarInvois(v, el.dataset.t);
+  else if (a === 'invois-muat') { if (S.invois) delete S.invois[v]; render(false); }
   else if (a === 'salin') { (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(() => toast(v.length > 20 ? 'Disalin' : 'Kod disalin')).catch(() => toast(v)); }
-  else if (a === 'jm-tambah' || a === 'jm-semua') {
+  else if (a === 'tb-set') {
     jmSimpan(); if (laluan().nama === 'tempah-lawatan') simpanDrafTl(); else simpanDrafTu();
-    const L = S.jm ? S.jm.L : [];
-    if (a === 'jm-tambah') { const x = L[+el.dataset.i]; if (x) x[v] = !x[v]; }
-    else { const semua = L.every(x => x[v]); L.forEach(x => { x[v] = !semua; }); }
-    render(false);
+    setTambahan(el.dataset.k, +el.dataset.n); render(false);
   }
   else if (a === 'topik') tanyaPanduan(PANDUAN[+v].t, PANDUAN[+v]);
   else if (a === 'ke-aduan') { S.aduanKat = v; if (!S.aduanTeks) { const q = [...(S.bual || [])].reverse().find(m => m.dari === 'saya'); S.aduanTeks = q ? q.teks : ''; } render(false); setTimeout(() => { const f = document.querySelector('.id-aduan'); if (f) f.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 50); }
@@ -2715,6 +3009,18 @@ document.addEventListener('click', e => {
   else if (a === 'pilih-dari-senarai') { S.pilih[el.dataset.id] = el.dataset.kod; }
   else if (a === 'lokasi') { S.lokasi = v; store.set('lokasi', v); render(false); }
   else if (a === 'kamera-pasport') bukaKamera(v);
+  else if (a === 'kamera-semula') semulaKamera();
+  else if (a === 'kamera-guna') gunaKamera();
+  else if (a === 'dok-gambar') lihatGambar(v, 'Dokumen yang dimuat naik');
+  else if (a === 'dok-mula-imbas' || a === 'dok-mula-manual') {
+    const c = $('setuju-imbas'); S.dokSetuju = !!(c && c.checked);
+    if (!S.dokSetuju) { const r = $('ralat-mula-dok'); if (r) r.textContent = 'Sila tandakan persetujuan dahulu.'; return; }
+    if (a === 'dok-mula-manual') { S.dokBuka = 'baru-manual'; render(false); }
+    else if (S.demo) toast('Paparan contoh: kamera dibuka dalam apps sebenar');
+    else bukaKamera('baru');
+  }
+  else if (a === 'pasport-manual') { const x = (S.demo ? CONTOH_DOK : S.dok || []).find(y => y.id === v); const p = (x && x.pasport) || {}; S.dokMrz = { id: v, manual: true, mrz: { ...p } }; S.dokBuka = v; render(false); }
+  else if (a === 'mrz-tutup') { S.dokMrz = null; render(false); }
   else if (a === 'kamera-ambil') ambilKamera(v);
   else if (a === 'kamera-tutup') tutupKamera();
   else if (a === 'tukar-bahasa') window.tukarBahasa(window.JT_BAHASA === 'en' ? 'ms' : 'en');
@@ -2781,6 +3087,7 @@ document.addEventListener('submit', e => {
   }
   else if (f.dataset.borang === 'pasport') {
     e.preventDefault();
+    if (S.demo) { S.dokMrz = null; toast('Paparan contoh: butiran tidak disimpan'); render(false); return; }
     const d = Object.fromEntries(new FormData(f)), btn = f.querySelector('button[type=submit]');
     btn.disabled = true; btn.textContent = 'Menyimpan…';
     apiDok('/dokumen/pasport', { method: 'POST', body: JSON.stringify({ id: f.dataset.id, ...d }) })
@@ -2870,6 +3177,20 @@ document.addEventListener('submit', e => {
     jmSimpan(); const J = jmBersih(jmSenarai('u:' + id + ':' + kod, +d.bil || 1), adaTambahUmrah(p));
     S.bilik[id] = d.bilik; S.bil[id] = +d.bil; S.draf = { nama: d.nama, tel: d.tel, emel: d.emel, nota: d.nota, ruj: d.ruj };
     const ruj = String(d.ruj || '').trim().toUpperCase(); if (ruj) d.nota = [d.nota && d.nota.trim(), 'Kod rujukan: ' + ruj].filter(Boolean).join(' | ');
+    if (e.submitter && e.submitter.value === 'invois') {
+      const kU = kiraUmrah(t, d.bilik, +d.bil, jmBil(J, 'ins'), jmBil(J, 'tren')), btn = e.submitter;
+      const data = { jenis: 'tempah', cara: 'invois', jemaah: J, insurans: kU.insurans, tren: kU.tren, nama: String(d.nama).trim(), tel, emel: String(d.emel || '').trim(), bil: +d.bil, pakej: p.nama, tarikh: t.d, kod: t.kod, bilik: d.bilik, nota: (d.nota || '').trim(), setuju: true };
+      S.invoisTel = S.invoisTel || {};
+      if (S.demo) {
+        const iid = 'demo-' + Date.now().toString(36), tok = Array.from({ length: 32 }, () => '0123456789abcdef'[Math.floor(Math.random() * 16)]).join('');
+        demoInvois()[iid] = { t: tok, data: { invois: 'INV' + hariIni().slice(2).replace(/-/g, '') + '-' + iid.slice(-6).toUpperCase(), masa: new Date().toISOString(), status: 'invois', jenis: 'tempah', nama: data.nama, tel: '••••••' + tel.slice(-4), emel: data.emel ? 1 : 0, pakej: p.nama, tarikh: t.d, pulang: t.p, kod: t.kod, bilik: d.bilik, bil: +d.bil, harga: kU.seorang, insurans: kU.insurans, tren: kU.tren, jemaah: J, jumlah: kU.jumlah, depositPerlu: kU.deposit, dibayar: 0, ejen: { nama: 'Hafiz Rahman', cawangan: 'Ibu Pejabat, Ampang', kod: 'AG0' } } };
+        S.invoisTel[iid] = tel; S.draf = null; S.jm = null; location.hash = `#/invois/${iid}/${tok}`; return;
+      }
+      btn.disabled = true; btn.textContent = 'Membuat invois…';
+      hantarDaftar(data).then(r => { S.invoisTel[r.id] = tel; S.draf = null; S.jm = null; setTimeout(muatEjenSaya, 1500); location.hash = `#/invois/${r.id}/${r.t}`; })
+        .catch(err => { $('ralat-tempah').textContent = err.message; $('ralat-tempah').style.color = 'var(--merah)'; btn.disabled = false; btn.textContent = 'Buat invois dan pautan bayaran'; });
+      return;
+    }
     if (e.submitter && e.submitter.value === 'bayar') {
       const kU = kiraUmrah(t, d.bilik, +d.bil, jmBil(J, 'ins'), jmBil(J, 'tren'));
       S.bayar = { jemaah: J, id, kod, d: t.d, pakej: p.nama, nama: String(d.nama).trim(), tel, emel: String(d.emel || '').trim(), bil: +d.bil, bilik: d.bilik, bilikN: bk ? bk[1] : d.bilik, nota: (d.nota || '').trim(), insurans: kU.insurans, tren: kU.tren, jumlah: kU.bayar, jumlahPenuh: kU.jumlah };
@@ -2888,6 +3209,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && Da
 setInterval(() => { const n = laluan().nama; if (n === '' || n === 'solat' || n === 'saya') render(false); }, 60000);
 
 try { const ej = new URLSearchParams(location.search).get('ejen'); if (ej) semakEjen(ej); } catch (e) { /* abaikan */ }
+try { if (sessionStorage.getItem('jt.modEjen')) S.modEjen = true; } catch (e) { /* abaikan */ }
 try { const ruj = new URLSearchParams(location.search).get('ruj'); if (ruj && /^JT[0-9A-Z]{6}$/i.test(ruj)) store.set('ruj', ruj.toUpperCase()); } catch (e) { /* abaikan */ }
 mulaAuth();
 render(false);

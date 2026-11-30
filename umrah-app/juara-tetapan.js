@@ -17,6 +17,8 @@ const JT = {
   insurans: {
     nama: 'Takaful perjalanan',
     liputan: 'Perubatan kecemasan di luar negara, pembatalan perjalanan dan kehilangan bagasi. Terma ikut polisi penyedia.',
+    // Senarai perlindungan yang dipapar dalam kad tambahan. Ikut polisi sebenar penyedia takaful.
+    perkara: ['Kos perubatan kecemasan semasa di luar negara', 'Pembatalan perjalanan atas sebab yang dilindungi', 'Kehilangan bagasi semasa perjalanan'],
     harga: { domestik: 15, asia: 45, jauh: 85 },          // seorang, ikut destinasi
     jauh: ['Eropah', 'Turkiye', 'Asia Tengah'],          // negara dalam senarai ini guna harga 'jauh'
     umrah: 45                                             // pakej umrah (Arab Saudi), seorang
@@ -27,7 +29,11 @@ const JT = {
   tren: {
     nama: 'Tiket tren laju Haramain',
     liputan: 'Sehala antara Madinah dan Makkah, kelas ekonomi. Perjalanan lebih kurang 2 jam 30 minit, ganti perjalanan bas.',
-    harga: 250                                            // seorang
+    harga: 250,                                           // seorang
+    // Perbandingan dalam kad tambahan. Anggaran sahaja, bergantung pada jadual dan trafik.
+    jarak: 'Lebih kurang 450 km',
+    masaTren: 'Lebih kurang 2 jam 30 minit',
+    masaBas: 'Biasanya 5 hingga 6 jam'
   },
 
   // Foto premis cawangan, dipadankan dengan id cawangan dari API (bukan susunan senarai).

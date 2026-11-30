@@ -29,7 +29,7 @@ rm -rf public && cp -r ../../ideaboss-demo/umrah-app public && rm -rf public/.gi
 sed -i "s#apiJuara: ''#apiJuara: '/api'#" public/juara-tetapan.js
 npx -y firebase-tools@13 hosting:channel:deploy revamp --project juaratravel-apps --only juaratravel-apps
 ```
-Naikkan juga versi cache dalam `umrah-app/sw.js` (`juara-travel-vNN`, kini v39) setiap kali apps diubah.
+Naikkan juga versi cache dalam `umrah-app/sw.js` (`juara-travel-vNN`, kini v40) setiap kali apps diubah.
 
 **Server:**
 ```
@@ -58,7 +58,8 @@ Fungsi lain: `hantarPeringatan` (setiap 10 minit) dan `bersihDokumen` (setiap ha
 | `core.js` | Laluan `/api/*` |
 | `pakej.js` | Pakej dari TravelDesk |
 | `lawatan.js` | Pelancongan dari TravelCRM |
-| `dokumen.js` | Pasport (OCR MRZ dengan Vision) |
+| `dokumen.js` | Pasport (OCR MRZ dengan Vision), jemaah lihat semula fail sendiri (`/dokumen/fail`) |
+| `resit.js` | Emel pengesahan bayaran terperinci (teks dan HTML) |
 | `otp.js` | Log masuk telefon |
 | `wabot.js` | WhatsApp (belum disambung) |
 
@@ -97,12 +98,19 @@ Fungsi lain: `hantarPeringatan` (setiap 10 minit) dan `bersihDokumen` (setiap ha
 - **Imbas IC:** `/dokumen/baca-ic` baca nombor IC dari gambar MyKad (gambar tidak disimpan) untuk hubungkan tempahan.
 - **Ejen kekal:** pautan ejen tiada had masa; pelanggan yang log masuk diikat kepada ejen pertama (`profil/<uid>.ejen`). Staf (ADMIN_EMAILS) yang bukan ejen guna kod HQ `AG0` (Pasukan HQ Juara).
 
+- **Dokumen kemas (30 Nov 2026):** setiap jemaah ada 3 jubin (pasport, gambar, vaksin) dengan gambar kecil fail yang dimuat naik (tekan untuk lihat penuh) dan butiran pasport dalam jadual. Tambah jemaah bermula dengan **Imbas pasport**: rekod dibuat dengan nama sementara (`namaSementara`), nama diisi dari MRZ. **Isi sendiri** juga ada (nama dahulu, butiran pasport boleh ditaip melalui "Isi butiran sendiri").
+- **Kamera tangkap sendiri:** apps semak bingkai setiap 0.2 saat. Bila baris kod MRZ tajam dan telefon tidak bergerak kira-kira 1 saat, gambar diambil, dipotong ikut bingkai, dan jemaah semak dahulu (Ambil semula / Guna gambar). Butang tangkap manual dan Galeri kekal.
+- **Tambahan bergambar:** kad tren (gambar IT-18, perbandingan tren lebih kurang 2 jam 30 minit vs bas 5 hingga 6 jam) dan kad takaful (gambar IT-19, senarai perlindungan `JT.insurans.perkara`). Pilih "Tidak perlu" atau "Ya, tambah" dan bilangan orang. Tiada lagi tanda pada setiap nama. Bilangan disimpan sebagai tanda pada n jemaah pertama (staf boleh ubah).
+- **Emel pengesahan bayaran:** pakej, tarikh, bilik, bilangan, tambahan (harga × orang), jumlah, dibayar, baki, senarai jemaah, ejen dan langkah seterusnya (`functions/resit.js`). Dihantar bila Resend disambung.
+- **Invois ejen:** Panel ejen > Daftar jemaah baru (mod ejen). Ejen pilih pakej, isi nama dan WhatsApp pelanggan, tekan Buat invois. Server simpan rekod `status: 'invois'` dengan `invois` (INVyymmdd-XXXXXX) dan `bayarToken`. Invois di `#/invois/<id>/<token>`: jadual harga, kod QR (`qr.js`, qrcode-generator MIT, dalam apps), pautan, WhatsApp, cetak PDF, butang Bayar. Selepas bayar (`/api/invois/bayar`), status jadi `baru`, emel dihantar. Pelanggan log masuk dengan telefon yang sama nampak tempahan (padanan `telNorm`). Invois pelancongan disokong server, belum ada butang dalam apps.
+- **UI:** jalur batik (corak.svg) ganti 3 garis warna di atas header dan atas menu bawah. Logo header tidak lagi mengecil di desktop, menu satu baris, tiada skrol ke tepi pada telefon 360px.
+
 ## Belum siap atau menunggu keputusan
 
 1. **Penghantar emel (Resend):** kod siap (`functions/emel.js`, fungsi `hantarEmel` setiap 5 minit). Tinggal: akaun Resend, sahkan domain, `firebase functions:secrets:set RESEND_KEY`, isi `EMEL_DARI` dalam `functions/.env.juaratravel-apps`, deploy.
 2. **Wabot:** dah diperbaharui (Wabot Plus hingga 29 Dis 2026). Kod siap (`functions/wabot.js`, `POST app.wabot.io/api/send`). Peranan *Service Account Token Creator* dah diberi kepada akaun servis compute. **OTP WhatsApp live dan diuji (28 Nov 2026):** template AUTHENTICATION `kod_juara` (ms) aktif, dihantar melalui endpoint Graph Wabot `/api/cloud/v23.0/{instance}/messages`, `WABOT_TOKEN` diset, `WABOT_AKTIF=ya`. Tinggal: peringatan berjadual masih tutup (`WABOT_PERINGATAN=tidak`); teks biasa hanya sampai dalam tetingkap 24 jam, jadi perlu template UTILITY peringatan dulu.
 3. **Harga sebenar takaful perjalanan dan tiket tren Haramain** (kini harga contoh dalam `juara-tetapan.js`).
-4. **Gerbang bayaran sebenar dan nombor akaun bank rasmi Juara.** Jangan guna key OneBytes yang tersebar di laman awam.
+4. **Gerbang bayaran sebenar dan nombor akaun bank rasmi Juara.** Jangan guna key OneBytes yang tersebar di laman awam. Bila gerbang sebenar disambung: set `BAYARAN_SEBENAR=ya` (tutup `/api/invois/bayar` mod ujian) dan sahkan bayaran melalui panggilan balik gerbang.
 5. **Izin guna gambar:** wajah jemaah dalam video dan foto, serta foto cawangan. Kemudian tukar `sedia: true` dan `pratonton: false`.
 6. **Foto 12 cawangan lagi.** Foto Puchong ialah sepanduk "akan dibuka". Alamat Bangi perlu disahkan.
 7. **Video Taif, Badar dan Turki:** belum ada. Kini guna gambar.

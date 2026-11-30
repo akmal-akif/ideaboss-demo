@@ -1045,7 +1045,35 @@
     'Deposit UJIAN {0}': 'TEST deposit {0}', 'resit {0}': 'receipt {0}', 'Ibu pejabat ·': 'Head office ·',
     'Kod {0} digit telah dihantar melalui WhatsApp ke': 'A {0}-digit code has been sent via WhatsApp to', 'Kod {0} digit telah dihantar melalui SMS ke': 'A {0}-digit code has been sent via SMS to',
     // Bahasa
-    'Bahasa: English': 'Language: English', 'Tukar ke Bahasa Melayu': 'Switch to Bahasa Melayu'
+    'Bahasa: English': 'Language: English', 'Tukar ke Bahasa Melayu': 'Switch to Bahasa Melayu',
+    // 30 Nov 2026: dokumen, tambahan bergambar, invois ejen
+    'Mula dengan imbas pasport': 'Start by scanning a passport', 'Tambah jemaah': 'Add pilgrim', 'Isi sendiri': 'Fill in yourself', 'Imbas semula': 'Scan again', 'Isi butiran sendiri': 'Enter details yourself',
+    'Halakan kamera ke muka surat berfoto. Apps ambil gambar sendiri dan isi nama, nombor pasport, tarikh lahir dan tarikh luput.': 'Point the camera at the photo page. The app takes the photo by itself and fills in the name, passport number, date of birth and expiry date.',
+    'Saya bersetuju Juara Travel menyimpan dokumen ini untuk urusan visa dan perjalanan sahaja, mengikut Akta Perlindungan Data Peribadi 2010. Dokumen dipadam sendiri selepas perjalanan.': 'I agree that Juara Travel may keep these documents for visa and travel purposes only, under the Personal Data Protection Act 2010. Documents are deleted automatically after the trip.',
+    'Sila tandakan persetujuan dahulu.': 'Please tick the consent box first.', 'Butiran pasport': 'Passport details', 'Betulkan': 'Correct', 'No pasport': 'Passport no', 'Tarikh lahir': 'Date of birth', 'Jantina': 'Gender', 'Tarikh luput': 'Expiry date', 'Negara': 'Country', 'Lelaki': 'Male', 'Perempuan': 'Female',
+    'Nama diberi': 'Given names', 'Nama keluarga': 'Surname', 'Simpan butiran pasport': 'Save passport details', 'Tutup': 'Close', 'Lihat': 'View', 'Belum diimbas': 'Not scanned yet', 'Belum dihantar': 'Not sent yet', 'Menghantar…': 'Sending…', 'Lengkap': 'Complete', '{0} perlu tindakan': '{0} need action',
+    'Sah. Tiada tindakan lagi.': 'Valid. Nothing more to do.', 'Staf Juara sedang semak. Anda akan dimaklumkan jika perlu hantar semula.': 'Juara staff are checking it. We will let you know if you need to resend.',
+    'Taip seperti yang tertulis dalam pasport. Imbas pasport kemudian supaya staf boleh sahkan.': 'Type exactly as written in the passport. Scan the passport later so staff can verify it.',
+    'Letak muka surat berfoto dalam bingkai. Gambar diambil sendiri bila jelas.': 'Place the photo page inside the frame. The photo is taken automatically when it is clear.',
+    'Letak muka surat berfoto dalam bingkai. Pastikan 2 baris kod di bawah kelihatan.': 'Place the photo page inside the frame. Make sure the 2 code lines at the bottom are visible.',
+    'Tahan telefon, jangan bergerak.': 'Hold the phone still.', 'Bagus. Sedang ambil gambar…': 'Good. Taking the photo…', 'Semak gambar': 'Check the photo', 'Ambil semula': 'Retake', 'Guna gambar': 'Use photo', 'Galeri': 'Gallery',
+    'Pastikan semua huruf dan 2 baris kod di bawah jelas, tiada silau.': 'Make sure all text and the 2 code lines at the bottom are sharp, with no glare.',
+    'Jemaah baru (nama dari pasport)': 'New pilgrim (name from passport)', 'Imbas pasport sahaja': 'Scan passport only', 'Jemaah baru': 'New pilgrim',
+    'Tambahan pilihan': 'Optional add-on', 'Nak naik tren laju dari Makkah ke Madinah?': 'Take the high-speed train from Makkah to Madinah?', 'Nak lindungi perjalanan dengan takaful?': 'Protect your trip with takaful?',
+    'Ganti perjalanan bas dengan tren laju Haramain. Lebih singkat, kerusi selesa, dan lebih banyak masa untuk rehat dan ibadah di Madinah.': 'Replace the bus journey with the Haramain high-speed train. Shorter, comfortable seats, and more time to rest and worship in Madinah.',
+    'Kalau jatuh sakit di Tanah Suci atau perjalanan terpaksa dibatalkan, kos besar boleh dituntut. Satu bayaran kecil untuk ketenangan seluruh keluarga.': 'If you fall ill in the Holy Land or the trip has to be cancelled, large costs can be claimed. A small payment for the whole family\'s peace of mind.',
+    'Tren laju Haramain': 'Haramain high-speed train', 'Bas': 'Bus', 'Lebih kurang 2 jam 30 minit': 'About 2 hours 30 minutes', 'Biasanya 5 hingga 6 jam': 'Usually 5 to 6 hours',
+    'Makkah ke Madinah, lebih kurang 450 km. Masa ialah anggaran dan bergantung pada jadual serta trafik.': 'Makkah to Madinah, about 450 km. Times are estimates and depend on schedules and traffic.',
+    'Terma dan had perlindungan ikut polisi penyedia takaful.': 'Terms and coverage limits follow the takaful provider\'s policy.', 'Kos perubatan kecemasan semasa di luar negara': 'Emergency medical costs abroad', 'Pembatalan perjalanan atas sebab yang dilindungi': 'Trip cancellation for covered reasons', 'Kehilangan bagasi semasa perjalanan': 'Lost baggage during the trip',
+    'Tidak perlu': 'No thanks', 'Ya, tambah': 'Yes, add', 'Untuk berapa orang?': 'For how many people?', 'daripada {0} orang': 'of {0} people', 'Makkah ke Madinah': 'Makkah to Madinah', 'Perlindungan perjalanan': 'Travel protection', 'Jumlah': 'Total',
+    'Mod ejen.': 'Agent mode.', 'Anda sedang daftar jemaah untuk pelanggan. Pilih pakej dan tarikh, kemudian buat invois.': 'You are registering pilgrims for a customer. Choose a package and date, then create an invoice.', 'Keluar mod ejen': 'Exit agent mode',
+    'Daftar jemaah untuk pelanggan': 'Register pilgrims for a customer', 'Daftar jemaah baru': 'Register new pilgrims', 'Maklumat pelanggan': 'Customer details', 'Buat invois dan pautan bayaran': 'Create invoice and payment link', 'Buat invois': 'Create invoice', 'Hantar pautan atau QR': 'Send link or QR', 'Pelanggan bayar': 'Customer pays',
+    'Pelanggan nak bayar terus di telefon ini': 'Customer wants to pay on this phone', 'Invois menunggu bayaran': 'Invoices awaiting payment', 'Menunggu bayaran': 'Awaiting payment', 'Dibayar': 'Paid', 'Invois': 'Invoice', 'Kepada': 'To', 'Ejen': 'Agent', 'Status': 'Status', 'Perkara': 'Item',
+    'Jumlah keseluruhan': 'Grand total', 'Perlu dibayar sekarang': 'Due now', 'Telah dibayar': 'Paid', 'Baki sebelum berlepas': 'Balance before departure', 'Imbas untuk bayar': 'Scan to pay', 'Hantar kepada pelanggan': 'Send to customer', 'Salin pautan': 'Copy link', 'Cetak atau simpan PDF': 'Print or save PDF',
+    'Daftar pelanggan lain': 'Register another customer', 'Kembali ke Panel ejen': 'Back to agent panel', 'Lihat invois': 'View invoice', 'Lihat invois dan bayar': 'View invoice and pay', 'Bayaran diterima': 'Payment received', 'Imbas pasport jemaah': 'Scan pilgrims\' passports',
+    'Imbas dengan kamera telefon. Pautan dibuka terus ke invois ini.': 'Scan with your phone camera. The link opens this invoice.', 'FPX perbankan internet, DuitNow QR atau kad': 'FPX online banking, DuitNow QR or card',
+    'Invois siap. Hantar pautan atau tunjuk kod QR kepada pelanggan. Status bertukar sendiri selepas pelanggan bayar.': 'Invoice ready. Send the link or show the QR code to the customer. The status updates by itself once the customer pays.',
+    'Emel pengesahan dengan butiran penuh tempahan dihantar ke': 'A confirmation email with full booking details is sent to',
   };
 
   /* Peraturan tambahan untuk teks bercampur data */
