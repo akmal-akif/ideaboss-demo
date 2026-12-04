@@ -17,6 +17,8 @@ const JT = {
   insurans: {
     nama: 'Takaful perjalanan',
     liputan: 'Perubatan kecemasan di luar negara, pembatalan perjalanan dan kehilangan bagasi. Terma ikut polisi penyedia.',
+    // Senarai perlindungan yang dipapar dalam kad tambahan. Ikut polisi sebenar penyedia takaful.
+    perkara: ['Kos perubatan kecemasan semasa di luar negara', 'Pembatalan perjalanan atas sebab yang dilindungi', 'Kehilangan bagasi semasa perjalanan'],
     harga: { domestik: 15, asia: 45, jauh: 85 },          // seorang, ikut destinasi
     jauh: ['Eropah', 'Turkiye', 'Asia Tengah'],          // negara dalam senarai ini guna harga 'jauh'
     umrah: 45                                             // pakej umrah (Arab Saudi), seorang
@@ -27,7 +29,11 @@ const JT = {
   tren: {
     nama: 'Tiket tren laju Haramain',
     liputan: 'Sehala antara Madinah dan Makkah, kelas ekonomi. Perjalanan lebih kurang 2 jam 30 minit, ganti perjalanan bas.',
-    harga: 250                                            // seorang
+    harga: 250,                                           // seorang
+    // Perbandingan dalam kad tambahan. Anggaran sahaja, bergantung pada jadual dan trafik.
+    jarak: 'Lebih kurang 450 km',
+    masaTren: 'Lebih kurang 2 jam 30 minit',
+    masaBas: 'Biasanya 5 hingga 6 jam'
   },
 
   // Foto premis cawangan, dipadankan dengan id cawangan dari API (bukan susunan senarai).
@@ -62,6 +68,36 @@ const JT = {
 
   // Mata Juara (loyalty). Cadangan awal, tukar ikut keputusan Juara.
   mata: { rmSeMata: 10, rmSe100: 10, bonusRujukan: 1000, bonusKursus: 100, bonusTestimoni: 200 },
+
+  // Video. src = fail dalam apps, yt = id video di saluran YouTube rasmi Juara. pendek: true = video menegak (Shorts).
+  // testimoni: 9 video mengisi grid paparan utama (1 besar, 8 kecil). podcast dan haji dipapar di halaman Haji.
+  video: {
+    saluran: 'https://www.youtube.com/@juaratravelofficial',
+    testimoni: [
+      { src: 'video/cerita-jemaah-1.mp4', poster: 'JR-cerita-poster', masa: '0:41', tajuk: 'Jemaah Juara berkongsi pengalaman' },
+      { yt: 'UhuPV_MVCnE', tajuk: 'Maklum balas umrah bersama Juara Travel', pendek: true },
+      { yt: 'Y9C-BaHGaA0', masa: '8:42', tajuk: 'Testimoni pelanggan Juara Travel' },
+      { yt: 'DX9Vwf10uh4', masa: '0:22', tajuk: 'Taklimat umrah di hotel' },
+      { yt: 'AkgAzB7JBss', tajuk: 'Prestasi Juara Travel mengurus jemaah', pendek: true },
+      { yt: 'AjUcyT3OMis', masa: '0:34', tajuk: 'Selamat datang ke Tanah Suci, jemaah umrah Juara' },
+      { yt: 'v42CX-3ffXc', masa: '4:15', tajuk: 'Umrah ziarah Taif bersama Juara' },
+      { yt: 'iMVIVKzjwl0', masa: '0:51', tajuk: 'Labbaikallah' },
+      { src: 'video/suasana-madinah.mp4', poster: 'JR-madinah-poster', masa: '0:10', tajuk: 'Suasana di Madinah' }
+    ],
+    podcast: [
+      { yt: 'rI2-3icfL-c', masa: '1:33:42', label: 'The Call · Episod 1', tajuk: 'Ustazah Hjh Yusnah binti Yusuf', tetamu: 'Bersama Mualim Muda Asyraf' },
+      { yt: '1lij8hFkUqg', masa: '2:10:09', label: 'The Call · Episod 2', tajuk: 'Ustaz Hj Firdaus Rock', tetamu: 'Bersama Mualim Muda Asyraf' },
+      { yt: 'G6hw9K2DZ74', masa: '1:43:32', label: 'The Call · Episod 3', tajuk: 'Ustaz Hj. Mohamad Hasnil bin Abu Bakar', tetamu: 'Bersama Mualim Muda Asyraf' },
+      { yt: 'JsLVcoyPdng', masa: '1:22:33', label: 'The Call · Episod 4', tajuk: 'Ustaz Hj. Muhammad Nasib bin Zawawi', tetamu: 'Bersama Mualim Muda Asyraf' },
+      { yt: 'JQvlygeAIpA', masa: '1:10:15', label: 'The Call · Episod 5', tajuk: 'Ust Dato Hj. Mohd Nizam bin Kamaruzaman', tetamu: 'Bersama Mualim Muda Asyraf' }
+    ],
+    haji: [
+      { yt: 'owKBsApcuE0', masa: '2:00', tajuk: 'Pengalaman jemaah haji bersama Juara Travel' },
+      { yt: 'lnmXg1pxwUc', masa: '2:01', tajuk: 'Perjalanan haji dari kaca mata jemaah' },
+      { yt: 'pUoqh34rgkU', masa: '1:03', tajuk: 'Cerita sebenar selepas menunaikan haji' },
+      { yt: 'ev5tPSq-d24', masa: '1:30', tajuk: 'Tangisan Arafah, jemaah haji Juara 1444H' }
+    ]
+  },
 
   // Nombor lesen KPK. Kosong = tidak dipaparkan sehingga disahkan.
   lesenKPK: '',
