@@ -976,3 +976,149 @@ body.kamera-buka{overflow:hidden}
 .solat-seterus{display:flex;flex-direction:column;gap:6px}
 .solat-seterus b{font-size:26px}
 .solat-seterus .lencana{align-self:flex-start}
+
+/* ===== Dokumen jemaah (30 Nov 2026): jubin bergambar, butiran pasport, mula dengan imbas ===== */
+.ahli-kepala .ahli-anak{color:var(--kelabu);transition:transform .2s}
+.ahli.buka .ahli-anak{transform:rotate(90deg)}
+.cincin{--p:0;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--hijau) calc(var(--p)*360deg),var(--garis) 0)}
+.cincin b{width:36px;height:36px;border-radius:50%;background:var(--kad);display:grid;place-items:center;font-size:12px}
+.ahli-ringkas{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:0 16px 14px}
+.titik-dok{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--dakwat2)}
+.titik-dok i{width:9px;height:9px;border-radius:50%;background:var(--garis2)}
+.titik-dok.hijau i{background:var(--hijau)}.titik-dok.amber i{background:#F59E0B}.titik-dok.merah i{background:var(--merah)}
+.dok-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.dok-jubin{display:flex;flex-direction:column;border:1px solid var(--garis);border-radius:14px;overflow:hidden;background:var(--kad)}
+.dok-jubin.merah{border-color:color-mix(in srgb,var(--merah) 45%,var(--garis))}
+.dok-pratonton{position:relative;aspect-ratio:4/3;width:100%;border:0;padding:0;background:var(--latar);display:grid;place-items:center;gap:6px;cursor:default;color:var(--kelabu);overflow:hidden}
+.dok-pratonton.ada{cursor:zoom-in;background:#F1EEE9}
+.dok-pratonton img{position:absolute;inset:6px;width:calc(100% - 12px);height:calc(100% - 12px);object-fit:contain}
+.dok-pratonton .pemutar{width:30px;height:30px;border-width:3px}
+.dok-pratonton .rangka-isi{position:absolute;inset:0;background:linear-gradient(90deg,#EEECEA 25%,#F5F4F2 50%,#EEECEA 75%);background-size:200% 100%;animation:kilat 1.2s infinite}
+.dok-kosong{display:flex;flex-direction:column;align-items:center;gap:6px;border:2px dashed var(--garis2);border-radius:12px;padding:16px;margin:12px;align-self:stretch;justify-self:stretch;justify-content:center}
+.dok-kosong .i{width:28px;height:28px}
+.dok-zum{position:absolute;right:8px;bottom:8px;display:inline-flex;align-items:center;gap:4px;background:rgba(28,25,23,.72);color:#fff;border-radius:999px;padding:3px 10px 3px 8px;font-size:12px;font-weight:600}
+.dok-zum .i{width:14px;height:14px}
+.dok-info{display:flex;flex-direction:column;gap:6px;padding:12px;flex:1}
+.dok-info .baris{display:flex;justify-content:space-between;flex-wrap:wrap}
+.dok-aksi{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:auto;padding-top:4px}
+.dok-aksi .btn .i{width:18px;height:18px}
+.dok-jubin label.btn{cursor:pointer}
+.medan-sebaris{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pasport-butiran{border:1px solid var(--garis);border-radius:14px;padding:14px 16px;background:linear-gradient(180deg,#FBF8F2,var(--kad))}
+.pasport-butiran>.baris{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pasport-butiran>.baris b{display:inline-flex;align-items:center;gap:8px}
+.pasport-butiran dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 16px;margin:12px 0 0}
+.pasport-butiran dt{font-size:12px;color:var(--kelabu)}
+.pasport-butiran dd{margin:2px 0 0;font-weight:600;font-size:15px;overflow-wrap:anywhere}
+.mrz{border:2px solid var(--dakwat)}
+.mrz>.baris{display:flex;justify-content:space-between;align-items:center}
+.mula-dok{display:grid;grid-template-columns:220px 1fr;gap:20px;align-items:center;padding:18px;border:2px solid color-mix(in srgb,var(--merah) 30%,var(--garis))}
+.mula-dok-gambar{position:relative;border-radius:12px;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.08)}
+.mula-dok-imbas{position:absolute;left:0;right:0;height:3px;top:10%;background:var(--merah);box-shadow:0 0 12px var(--merah);animation:imbas 2.4s ease-in-out infinite alternate}
+@keyframes imbas{to{top:88%}}
+@media (prefers-reduced-motion:reduce){.mula-dok-imbas{animation:none;top:72%}}
+@media (max-width:760px){.dok-grid{grid-template-columns:1fr}.dok-jubin{flex-direction:row}.dok-pratonton{width:112px;flex:none;aspect-ratio:auto;min-height:112px}.dok-kosong{margin:8px;padding:8px}.dok-kosong .kecil{font-size:11px;text-align:center}.pasport-butiran dl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:600px){.mula-dok{grid-template-columns:1fr}.mula-dok-gambar{max-width:260px}}
+/* Kamera: kemajuan tangkap sendiri dan pratonton */
+.kamera{--maju:0}
+.kamera-bingkai{transition:border-color .2s}
+.kamera-bingkai::after{content:'';position:absolute;inset:-3px;border-radius:14px;border:3px solid var(--hijau,#16A34A);opacity:var(--maju);transition:opacity .2s}
+.kamera-foto{position:absolute;left:5%;top:16%;width:24%;height:52%;border:2px dashed rgba(255,255,255,.55);border-radius:6px}
+.kamera-ambil{position:relative;background:conic-gradient(#22C55E calc(var(--maju)*360deg),transparent 0) border-box}
+.kamera-kecil{display:inline-flex;align-items:center;gap:6px}
+.kamera-kecil .i{width:18px;height:18px}
+.kamera.pratonton video,.kamera.pratonton .kamera-tudung,.kamera.pratonton .kamera-atas,.kamera.pratonton .kamera-bawah{visibility:hidden}
+.kamera-semak{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px 20px max(24px,env(safe-area-inset-bottom));background:#0C0A09;text-align:center}
+.kamera-semak img{max-width:min(92vw,640px);max-height:58vh;border-radius:12px;margin-bottom:8px}
+.kamera-semak span{opacity:.8;font-size:14px;max-width:420px}
+.kamera-semak .grid-2{width:min(92vw,440px);margin-top:8px}
+.btn.garis-putih{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5)}
+
+/* ===== Tambahan bergambar: tren laju dan takaful (30 Nov 2026) ===== */
+.tambahan-kad{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);border:2px solid var(--garis);border-radius:16px;overflow:hidden;background:var(--kad);transition:border-color .15s}
+.tambahan-kad.dipilih{border-color:var(--hijau)}
+.tambahan-gambar{position:relative;margin:0;min-height:100%}
+.tambahan-gambar>*:first-child{height:100%;aspect-ratio:auto!important;border-radius:0}
+.tambahan-gambar img{width:100%;height:100%;object-fit:cover}
+.tambahan-gambar figcaption{position:absolute;left:12px;bottom:12px;display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.94);color:var(--dakwat);border-radius:999px;padding:5px 12px 5px 9px;font-size:13px;font-weight:600}
+.tambahan-gambar figcaption .i{width:16px;height:16px;color:var(--merah)}
+.tambahan-isi{display:flex;flex-direction:column;gap:12px;padding:18px}
+.tambahan-label{font-size:12px;font-weight:700;color:var(--merah);letter-spacing:.02em}
+.tambahan-isi h3{font-size:1.15rem;line-height:1.3}
+.tambahan-isi p{font-size:.93rem}
+.banding{display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:12px;background:var(--latar)}
+.banding-baris{display:grid;grid-template-columns:36px minmax(0,1fr);grid-template-rows:auto auto;column-gap:10px;row-gap:6px;align-items:center}
+.banding-ikon{grid-row:span 2;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--garis);color:var(--dakwat2)}
+.banding-baris.laju .banding-ikon{background:color-mix(in srgb,var(--hijau) 14%,transparent);color:var(--hijau)}
+.banding-teks{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px;font-size:14px}
+.banding-teks span{color:var(--kelabu)}
+.banding-baris.laju .banding-teks span{color:var(--hijau);font-weight:600}
+.banding-bar{height:8px;border-radius:99px;background:var(--garis)}
+.banding-bar i{display:block;height:100%;border-radius:99px;background:var(--garis2)}
+.banding-baris.laju .banding-bar i{background:var(--hijau)}
+.tambahan-senarai{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.tambahan-senarai li{display:flex;gap:8px;align-items:flex-start;font-size:14px}
+.tambahan-senarai .i{width:18px;height:18px;color:var(--hijau);margin-top:2px}
+.tambahan-pilih{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tp{min-height:48px;border-radius:var(--r-btn);border:1.5px solid var(--garis2);background:var(--kad);font-weight:600;font-size:15px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.tp .i{width:18px;height:18px;display:none}
+.tp.on{border-color:var(--dakwat);background:var(--dakwat);color:#fff}
+.tp.on[data-n]:not([data-n="0"]){border-color:var(--hijau);background:var(--hijau)}
+.tp.on .i{display:inline}
+.tambahan-bil{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font-size:14px;font-weight:600}
+.stepper{display:inline-flex;align-items:center;border:1.5px solid var(--garis2);border-radius:999px;overflow:hidden}
+.stepper button{width:40px;height:38px;border:0;background:var(--kad);font-size:20px;cursor:pointer}
+.stepper button:disabled{opacity:.35;cursor:default}
+.stepper b{min-width:32px;text-align:center}
+.tambahan-harga{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;padding-top:10px;border-top:1px solid var(--garis);font-size:14px}
+.tambahan-harga b{font-size:17px}
+@media (max-width:700px){.tambahan-kad{grid-template-columns:1fr}.tambahan-gambar>*:first-child{aspect-ratio:16/8!important}}
+
+/* ===== Ejen: mod daftar pelanggan dan invois (30 Nov 2026) ===== */
+.jalur-ejen{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 16px;border-radius:12px;background:#EFF6FF;border:1px solid #BFDBFE;color:#1E3A8A;font-size:14px;margin-bottom:16px}
+.jalur-ejen>.i{color:var(--biru)}
+.jalur-ejen>span{flex:1;min-width:200px}
+.daftar-ejen{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;padding:18px;border-radius:16px;background:var(--kad);border:2px solid color-mix(in srgb,var(--merah) 30%,var(--garis))}
+.daftar-ejen>.stack{flex:1;min-width:240px}
+.hijau-nota{background:#DCFCE7;color:#14532D}
+.invois-susun{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:start}
+.invois{padding:0;overflow:hidden}
+.invois-kepala{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:20px 22px;border-bottom:3px solid var(--merah)}
+.invois-logo{height:44px;width:auto}
+.invois-no{display:flex;flex-direction:column;align-items:flex-end;text-align:right}
+.invois-no b{font-size:18px}
+.invois-pihak{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:18px 22px;border-bottom:1px solid var(--garis)}
+.invois-pihak>div{display:flex;flex-direction:column;gap:2px;align-items:flex-start;min-width:0}
+.invois-pakej{display:flex;flex-direction:column;gap:2px;padding:16px 22px 4px}
+.invois-jadual{width:100%;border-collapse:collapse;font-size:15px}
+.invois-jadual th{font-size:12px;font-weight:600;color:var(--kelabu);text-align:left;padding:12px 22px 6px}
+.invois-jadual td{padding:12px 22px;border-top:1px solid var(--garis);vertical-align:top}
+.invois-jadual td>.kecil{display:block}
+.invois-jadual .kanan-t{text-align:right;white-space:nowrap}
+.invois-jadual tfoot td{font-weight:600}
+.invois-perlu td{background:var(--merah-l);color:var(--merah-g);font-size:17px}
+.invois-perlu td .kecil{font-weight:500;font-size:13px}
+.invois-jemaah{padding:16px 22px}
+.invois-jemaah ol{margin:6px 0 0;padding-left:20px;font-size:14px;line-height:1.8}
+.invois-kaki{padding:14px 22px;background:var(--latar);border-top:1px solid var(--garis)}
+.invois-bayar{display:flex;flex-direction:column;gap:14px;position:sticky;top:96px}
+.qr-invois{width:200px;height:200px;padding:8px;background:#fff;border:1px solid var(--garis);border-radius:12px;display:grid;place-items:center}
+.qr-invois svg{width:184px;height:184px;display:block}
+.qr svg{width:220px;height:220px;display:block}
+@media (max-width:860px){.invois-susun{grid-template-columns:1fr}.invois-bayar{position:static}}
+@media (max-width:560px){.invois-pihak{grid-template-columns:1fr 1fr}.invois-kepala,.invois-pihak,.invois-pakej,.invois-jemaah,.invois-kaki{padding-left:16px;padding-right:16px}.invois-jadual td,.invois-jadual th{padding-left:16px;padding-right:16px}}
+@media print{.invois-bayar,.jalur-ejen,.nota.hijau-nota{display:none!important}.invois-susun{display:block}.invois{border:0;box-shadow:none}}
+
+/* ===== Jalur batik atas dan bawah, header kemas di semua saiz skrin (30 Nov 2026) ===== */
+.atas::after{height:12px;background:url(gambar/BR/corak.svg) repeat-x center;background-size:auto 12px}
+.bawah::before{top:-10px;height:10px;background:url(gambar/BR/corak.svg) repeat-x center;background-size:auto 10px}
+.kepala-jemaah::after{height:10px;background:url(gambar/BR/corak.svg) repeat-x center;background-size:auto 10px}
+.atas .logo{flex:none;display:block}
+.atas .logo img{width:78px;min-width:78px}
+.atas nav a{white-space:nowrap}
+@media (min-width:1024px) and (max-width:1360px){.atas .dalam{gap:16px}.atas nav{gap:16px;font-size:14px}.atas .kanan{gap:8px}}
+@media (min-width:1024px) and (max-width:1180px){.atas nav{gap:12px;font-size:13.5px}}
+@media (max-width:420px){body{background-size:56px 56px}}
+.bawah{grid-auto-columns:minmax(0,1fr)}
+@media (max-width:400px){.atas .dalam{gap:10px;padding-left:12px;padding-right:12px}.atas .kanan{gap:6px}.atas .kanan .pil{padding:0 10px;min-height:38px;font-size:14px}.atas .logo img{width:64px;min-width:64px}}
+@media (max-width:400px){.pil-akaun span{display:none}.pil-akaun{width:38px;padding:0!important;justify-content:center}}
