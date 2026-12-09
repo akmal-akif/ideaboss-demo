@@ -490,7 +490,9 @@ function vTempahLawatan(id, tid) {
         </div>
         ${barisVoucher('lawatan', k.pakej, bil)}
         <div class="baris-bayar-kini"><span>Bayar sekarang<br><span class="kecil redup">Deposit ${rm(k.deposit)}${k.insurans ? ` + insurans ${rm(k.insurans)}` : ''}</span></span><b class="num" style="font-size:26px">${rm(k.bayar)}</b></div>
-        <button class="btn penuh" type="submit" form="borang-tl" data-hantar-tl>Bayar ${rm(k.bayar)}</button>
+        ${modEjen() ? `<button class="btn penuh" type="submit" form="borang-tl" name="cara" value="invois" data-hantar-tl>${ic('resit')}Buat invois dan pautan bayaran</button>
+        <span class="kecil redup">Invois dengan pautan dan kod QR. Pelanggan bayar sendiri, atau terus di telefon ini.</span>`
+        : `<button class="btn penuh" type="submit" form="borang-tl" name="cara" value="bayar" data-hantar-tl>Bayar ${rm(k.bayar)}</button>`}
         <a class="btn garis penuh" href="${wa(`Assalamualaikum Juara Travel. Saya nak tanya pakej pelancongan ${t.negara}: ${t.tajuk}, ${sel.label}.`)}" target="_blank" rel="noopener">Tanya melalui WhatsApp</a>
         <div class="langkah-mini">${[['dompet', 'Bayar deposit'], ['buku', 'Imbas pasport'], ['betul', 'Staf sahkan tempat']].map(([i, n], x) => `<span>${ic(i)}<b>${x + 1}</b> ${n}</span>`).join('')}</div>
       </div>
@@ -1190,7 +1192,8 @@ function vBayarChip(b) {
       <a href="${esc(b.balik || '#/')}" style="text-align:center">${esc(b.labelBalik || 'Kembali')}</a>
     </div>`;
   }
-  const perluEmel = !b.emel && !(S.user && S.user.email) && !b.adaEmel;
+  // Emel resit pelanggan. Di telefon ejen, emel akaun ejen tidak dipakai untuk resit pelanggan.
+  const perluEmel = !b.emel && !b.adaEmel && !(S.user && S.user.email && !modEjen());
   return `
   <div class="stack" style="gap:16px;max-width:560px;margin:0 auto">
     ${(JT.bayaran || {}).mod === 'ujian' ? `<div class="jalur-ujian">${ic('info')}<span><b>Mod ujian.</b> Halaman CHIP dalam mod ujian. Guna kad ujian 4444 3333 2222 1111, tiada wang sebenar ditolak.</span></div>` : ''}
@@ -3329,6 +3332,15 @@ document.addEventListener('submit', e => {
     if (salah) { $('ralat-tempah').textContent = salah; $('ralat-tempah').style.color = 'var(--merah)'; return; }
     simpanDrafTl(); jmSimpan();
     const bil = +d.bil || 1, J = jmBersih(jmSenarai('tl:' + t.id + ':' + sel.id, bil), { ins: !!hargaInsurans(t) }), k = kiraLawatan(t, sel, bil, jmBil(J, 'ins'));
+    // Ejen: buat invois (tempahan milik pelanggan, bukan akaun ejen). Pelanggan bayar melalui pautan atau terus di telefon ejen.
+    if (modEjen() && !S.demo && e.submitter && e.submitter.value === 'invois') {
+      const btn = e.submitter; btn.disabled = true; btn.textContent = 'Membuat invois…';
+      S.invoisTel = S.invoisTel || {};
+      hantarDaftar({ jenis: 'lawatan', cara: 'invois', jemaah: J, insurans: k.insurans, tarikhId: sel.id, nama: String(d.nama).trim(), tel, emel: String(d.emel || '').trim(), bil, pakej: `${t.negara}: ${t.tajuk}`, tarikh: sel.d, kod: sel.kod, nota: (d.nota || '').trim(), depositPerlu: k.deposit, setuju: true })
+        .then(r => { S.invoisTel[r.id] = tel; S.draf = null; S.jm = null; setTimeout(muatEjenSaya, 1500); location.hash = `#/invois/${r.id}/${r.t}`; })
+        .catch(err => { $('ralat-tempah').textContent = err.message; $('ralat-tempah').style.color = 'var(--merah)'; btn.disabled = false; btn.textContent = 'Buat invois dan pautan bayaran'; });
+      return;
+    }
     S.bayar = { jemaah: J, lawatan: true, id: t.id, tarikhId: sel.id, kod: sel.kod, d: sel.d, pakej: `${t.negara}: ${t.tajuk}`, nama: String(d.nama).trim(), tel, emel: String(d.emel || '').trim(), bil, bilik: '', bilikN: '', nota: (d.nota || '').trim(), insurans: k.insurans, jumlah: k.bayar, jumlahPenuh: k.jumlah, ...vcUntukBayar('lawatan', k.pakej, bil), balik: `#/tempah-lawatan/${t.id}/${sel.id}` };
     location.hash = '#/bayar';
   }
@@ -3342,7 +3354,9 @@ document.addEventListener('submit', e => {
     jmSimpan(); const J = jmBersih(jmSenarai('u:' + id + ':' + kod, +d.bil || 1), adaTambahUmrah(p));
     S.bilik[id] = d.bilik; S.bil[id] = +d.bil; S.draf = { nama: d.nama, tel: d.tel, emel: d.emel, nota: d.nota, ruj: d.ruj };
     const ruj = String(d.ruj || '').trim().toUpperCase(); if (ruj) d.nota = [d.nota && d.nota.trim(), 'Kod rujukan: ' + ruj].filter(Boolean).join(' | ');
-    if (e.submitter && e.submitter.value === 'invois') {
+    // Ejen pilih "pelanggan bayar terus di telefon ini" dengan CHIP: buat invois dahulu supaya tempahan milik pelanggan
+    // (bukan akaun ejen), kemudian pelanggan tekan Bayar di halaman invois.
+    if (e.submitter && (e.submitter.value === 'invois' || (e.submitter.value === 'bayar' && modEjen() && chipHidup()))) {
       const kU = kiraUmrah(t, d.bilik, +d.bil, jmBil(J, 'ins'), jmBil(J, 'tren')), btn = e.submitter;
       const data = { jenis: 'tempah', cara: 'invois', jemaah: J, insurans: kU.insurans, tren: kU.tren, nama: String(d.nama).trim(), tel, emel: String(d.emel || '').trim(), bil: +d.bil, pakej: p.nama, tarikh: t.d, kod: t.kod, bilik: d.bilik, nota: (d.nota || '').trim(), setuju: true };
       S.invoisTel = S.invoisTel || {};
