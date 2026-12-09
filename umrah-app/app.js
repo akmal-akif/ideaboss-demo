@@ -2413,7 +2413,7 @@ function vAkaun() {
   ${kumpulanSenarai('Persediaan', baris('#/kursus', 'buku', 'Kursus umrah') + baris('#/senarai-barang', 'beg', 'Senarai barang') + baris('#/cawangan', 'pin', 'Cawangan Juara'))}
   ${kumpulanSenarai('Bantuan', baris('#/bantuan', 'bantuan', 'Pusat bantuan', 'Panduan apps dan aduan ke HQ') + baris(bantu, 'telefon', 'Hubungi Juara', 'WhatsApp', true) + baris('#/kredit', 'info', 'Kredit gambar') + baris('#/ejen', 'orang', 'Panel ejen', 'Kod dan pautan rujukan ejen Juara') + baris('#/admin', 'perisai', 'Panel staf', 'Untuk staf Juara sahaja'))}
   ${S.demo ? '<button class="log-keluar" type="button" data-aksi="keluar-contoh">Keluar dari mod demo</button>' : '<button class="log-keluar" type="button" data-aksi="log-keluar">Log keluar</button>'}
-  <p class="versi">Juara Apps · versi 1.0.1</p>`;
+  <p class="versi">MyJuara · versi 1.0.3</p>`;
 }
 function vProfil() {
   if (S.demo && !DEMO_AKTIF) return denganDemo(vProfil);
