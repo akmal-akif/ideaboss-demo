@@ -1163,12 +1163,88 @@ function lukisQr() {
   const el = $('qr-ujian'); if (!el || !S.bayar) return;
   muatQr().then(() => { el.innerHTML = svgQr(`UJIAN-JUARA|DEPOSIT|${S.bayar.kod}|RM${S.bayar.jumlah}|TIDAK-SAH-UNTUK-BAYARAN`); }).catch(() => { el.textContent = 'Kod QR tidak dapat dipaparkan.'; });
 }
+/* ===== Gerbang bayaran CHIP (pelancongan sahaja) =====
+   Hidup bila JT.bayaran.penyedia = 'chip'. Umrah, percutian dan invois ejen dibayar di halaman CHIP (FPX, DuitNow QR, kad).
+   Server kira jumlah dan sahkan bayaran melalui panggilan balik CHIP. JShop dan Juara Kasih kekal dengan skrin lama (ditahan).
+   Badal dan DIY Trip dihantar sebagai permintaan; staf sahkan harga sebelum kutip bayaran. */
+const chipHidup = () => (JT.bayaran || {}).penyedia === 'chip' && !!JT.apiJuara && !S.demo;
+function vBayarChip(b) {
+  if (b.ota) {
+    if (b.permintaan) return `
+    <div class="kad pad stack" style="gap:14px;max-width:560px;margin:0 auto">
+      <span class="lencana hijau" style="align-self:flex-start">${ic('betul')}Permintaan dihantar</span>
+      <h1 style="font-size:1.3rem;margin:0">${esc(b.ringkas ? b.ringkas.tajuk : 'Permintaan anda')}</h1>
+      <p class="redup" style="margin:0">Staf Juara akan sahkan harga dan ketersediaan, kemudian hubungi anda melalui WhatsApp untuk cara bayaran. Tiada bayaran dikutip dalam apps untuk permintaan ini.</p>
+      <a class="btn" href="${esc((b.ringkas && b.ringkas.seterusnya && b.ringkas.seterusnya[0]) || '#/')}">${esc((b.ringkas && b.ringkas.seterusnya && b.ringkas.seterusnya[1]) || 'Ke Utama')}</a>
+    </div>`;
+    return `
+    <div class="stack" style="gap:16px;max-width:560px;margin:0 auto">
+      <div class="kad pad stack" style="gap:6px">
+        <span class="kecil redup">Anggaran</span>
+        <b class="num" style="font-size:32px">${rm(b.jumlah)}</b>
+        <span class="redup">${esc(b.perihal || '')}</span>
+      </div>
+      <div class="nota">${ic('info')}<span>Untuk ${b.ota === 'badal' ? 'badal' : 'DIY Trip'}, staf Juara sahkan harga dahulu dan hubungi anda melalui WhatsApp untuk bayaran. Tiada bayaran sekarang.</span></div>
+      ${b.ralatChip ? `<p class="vc-ralat" role="alert">${esc(b.ralatChip)}</p>` : ''}
+      <button class="btn penuh" type="button" data-aksi="bayar-chip"${b.proses ? ' disabled' : ''}>${b.proses ? 'Sedang menghantar…' : 'Hantar permintaan'}</button>
+      <a href="${esc(b.balik || '#/')}" style="text-align:center">${esc(b.labelBalik || 'Kembali')}</a>
+    </div>`;
+  }
+  const perluEmel = !b.emel && !(S.user && S.user.email) && !b.adaEmel;
+  return `
+  <div class="stack" style="gap:16px;max-width:560px;margin:0 auto">
+    ${(JT.bayaran || {}).mod === 'ujian' ? `<div class="jalur-ujian">${ic('info')}<span><b>Mod ujian.</b> Halaman CHIP dalam mod ujian. Guna kad ujian 4444 3333 2222 1111, tiada wang sebenar ditolak.</span></div>` : ''}
+    <div class="kad pad stack" style="gap:6px">
+      <span class="kecil redup">Bayar kepada Juara Travel & Tours Sdn Bhd</span>
+      <b class="num" style="font-size:32px">${rm(b.jumlah)}</b>
+      <span class="redup">${b.lawatan ? `Deposit ${b.bil} peserta${b.insurans ? ' + insurans perjalanan' : ''}` : `Deposit ${b.bil} jemaah${b.insurans || b.tren ? ' + tambahan' : ''}`} · ${esc(b.pakej)}${b.d ? ` · ${fTkh(b.d, 1)}` : ''}${b.kod ? ` (${esc(b.kod)})` : ''}</span>
+    </div>
+    <div class="nota">${ic('perisai')}<span>Anda akan dibawa ke halaman bayaran selamat CHIP. Pilih FPX perbankan internet, DuitNow QR atau kad di sana. Apps Juara tidak menyimpan maklumat bank atau kad anda.</span></div>
+    ${perluEmel ? `<label class="medan">Emel untuk resit<input class="input" id="emel-chip" type="email" inputmode="email" autocomplete="email" value="${esc(b.emelChip || '')}"></label>` : ''}
+    ${b.ralatChip ? `<p class="vc-ralat" role="alert">${esc(b.ralatChip)}</p>` : ''}
+    <button class="btn penuh" type="button" data-aksi="bayar-chip"${b.proses ? ' disabled' : ''}>${b.proses ? 'Membuka halaman bayaran…' : `${ic('dompet')}Teruskan bayar ${rm(b.jumlah)}`}</button>
+    <a href="${esc(b.balik || `#/tempah/${b.id}/${b.kod}`)}" style="text-align:center">${esc(b.labelBalik || 'Kembali ke tempahan')}</a>
+  </div>`;
+}
+async function bayarChip() {
+  const b = S.bayar; if (!b || b.proses) return;
+  const eIn = $('emel-chip'); if (eIn) b.emelChip = eIn.value.trim();
+  if (eIn && !/^\S+@\S+\.\S+$/.test(b.emelChip)) { b.ralatChip = 'Isi emel untuk terima resit bayaran.'; render(false); return; }
+  b.proses = true; b.ralatChip = ''; render(false);
+  try {
+    if (b.ota) {
+      await hantarDaftar({ ...b.muatan });
+      if (b.ota === 'diy') { S.diy = null; store.set('diy', null); S.drafDiy = null; }
+      if (b.ota === 'badal') S.drafBadal = null;
+      b.permintaan = true;
+    } else {
+      let url;
+      if (!b.invois) {
+        // Rekod tempahan disimpan dahulu (menunggu bayaran), kemudian server beri pautan CHIP
+        const r = simpanTuntut(await hantarDaftar({ jenis: b.lawatan ? 'lawatan' : 'tempah', jemaah: b.jemaah || [], insurans: b.insurans || 0, tren: b.tren || 0, tarikhId: b.tarikhId || '', nama: b.nama, tel: b.tel, emel: b.emel || b.emelChip || '', bil: b.bil, pakej: b.pakej, tarikh: b.d, kod: b.kod, bilik: b.bilik, nota: b.nota || '', voucher: b.voucher || '', setuju: true, cara: 'chip' }));
+        if (S.vc) { delete S.vc.umrah; delete S.vc.lawatan; }
+        if (r && r.id && r.t) { b.invois = { id: r.id, t: r.t }; b.balik = '#/invois/' + encodeURIComponent(r.id) + '/' + r.t; b.labelBalik = 'Lihat tempahan'; }
+        if (r && r.ralatBayar) throw new Error(r.ralatBayar + ' Tempahan anda sudah disimpan, tekan butang sekali lagi.');
+        url = r && r.url;
+      } else {
+        const rr = await fetch(apiUrl('/bayar/mula'), { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ ...b.invois, emel: b.emelChip || b.emel || '' }) });
+        const j = await rr.json().catch(() => ({}));
+        if (!rr.ok) throw new Error(j.ralat || 'Pautan bayaran tidak dapat dibuat. Cuba lagi.');
+        url = j.data && j.data.url;
+      }
+      if (!/^https:\/\//.test(url || '')) throw new Error('Pautan bayaran tidak diterima. Cuba lagi.');
+      location.href = url; return;
+    }
+  } catch (e) { b.ralatChip = e.message; }
+  b.proses = false; render(false);
+}
 function vBayar() {
   const b = S.bayar;
   if (!b) return kosong('IL-07', 'Tiada', 'Tiada bayaran untuk diproses', 'Mulakan dari halaman pakej.', `<a class="btn" href="#/pakej">Senarai pakej</a>`);
   if (b.ota && (b.resit || b.menunggu)) return resitOta(b);
   if (b.jenis && (b.resit || b.menunggu || b.hasil || b.ralatNiaga)) return resitNiaga(b);
   if (b.resit) return vResit(b);
+  if (chipHidup() && !b.jenis) return vBayarChip(b);
   if (b.alih) return `
   <div class="kad kosong" style="max-width:480px;margin:0 auto">
     ${b.bankLogo ? `<img src="${esc(b.bankLogo)}" alt="${esc(b.bankNama)}" style="height:56px;object-fit:contain">` : `<b style="font-size:22px">${esc(b.bankNama)}</b>`}
@@ -1557,6 +1633,14 @@ function vInvois(id, t) {
   const mesej = `Assalamualaikum ${v.nama}. Ini invois tempahan ${lawatan ? 'pelancongan' : 'umrah'} anda dengan Juara Travel.\n\n${v.pakej}\nBerlepas ${fTkh(v.tarikh, 1)} · ${v.bil} orang\nPerlu dibayar sekarang: ${rm(perlu)}\n\nBayar di pautan ini (FPX, DuitNow QR atau kad):\n${link}\n\nSelepas bayar, log masuk apps Juara dengan nombor telefon anda untuk lihat status tempahan.`;
   const waUrl = telPenuh ? `https://wa.me/${telPenuh.replace(/\D/g, '').replace(/^0/, '60')}?text=${encodeURIComponent(mesej)}` : `https://wa.me/?text=${encodeURIComponent(mesej)}`;
   if (belum) setTimeout(() => lukisQrInvois(link), 0);
+  const kembali = new URLSearchParams(location.search).get('bayar');
+  if (kembali && !belum) history.replaceState(null, '', location.pathname + location.hash);
+  if (kembali === 'selesai' && belum && !S.demo) {
+    S.semakChip = (S.semakChip || 0) + 1;
+    if (S.semakChip <= 10) setTimeout(() => { if (laluan().nama === 'invois' && S.invois) { delete S.invois[id]; muatInvois(id, t); } }, 3000);
+  }
+  const notaChip = !belum && kembali ? '' : kembali === 'selesai' ? (S.semakChip <= 10 ? `<div class="nota">${ic('jam')}<span>Menyemak bayaran anda dengan CHIP. Halaman ini dikemas kini sendiri.</span></div>` : `<div class="nota">${ic('info')}<span>Bayaran belum disahkan lagi. Jika wang sudah ditolak, status akan bertukar sendiri dalam beberapa minit. Hubungi Juara jika perlu bantuan.</span></div>`)
+    : kembali === 'gagal' || kembali === 'batal' ? `<div class="nota">${ic('info')}<span>Bayaran belum selesai. Anda boleh cuba bayar sekali lagi.</span></div>` : '';
   const item = [
     [`Pakej${bk ? ', bilik ' + bk[1] : ''}`, v.harga ? `${rm(v.harga)} × ${v.bil} orang` : `${v.bil} orang`, v.harga * v.bil],
     v.tren ? ['Tiket tren laju Haramain', `${rm(v.tren / nTren)} × ${nTren} orang`, v.tren] : null,
@@ -1564,6 +1648,7 @@ function vInvois(id, t) {
   ].filter(Boolean);
   return `
   ${modEjen() && belum ? `<div class="nota hijau-nota">${ic('betul')}<span>Invois siap. Hantar pautan atau tunjuk kod QR kepada pelanggan. Status bertukar sendiri selepas pelanggan bayar.</span></div>` : ''}
+  ${notaChip}
   <div class="invois-susun">
     <article class="kad invois" id="invois-cetak">
       <header class="invois-kepala">
@@ -1597,12 +1682,12 @@ function vInvois(id, t) {
         <button class="btn penuh" type="button" data-aksi="invois-bayar" data-nilai="${esc(id)}" data-t="${esc(t)}">${ic('dompet')}Bayar ${rm(perlu)}</button>
         <span class="kecil redup">FPX perbankan internet, DuitNow QR atau kad</span>
       </div>
-      <div class="kad pad stack" style="gap:10px">
+      ${v.cara === 'chip' && !modEjen() ? '' : `<div class="kad pad stack" style="gap:10px">
         <b>Hantar kepada pelanggan</b>
         <div class="pautan-ejen num">${esc(link)}</div>
         <div class="grid-2"><a class="btn" href="${esc(waUrl)}" target="_blank" rel="noopener">${ic('telefon')}WhatsApp</a><button class="btn garis" type="button" data-aksi="salin" data-nilai="${esc(link)}">${ic('pautan')}Salin pautan</button></div>
         <button class="btn garis" type="button" data-aksi="cetak">${ic('cetak')}Cetak atau simpan PDF</button>
-      </div>` : `<div class="kad pad stack" style="gap:10px">
+      </div>`}` : `<div class="kad pad stack" style="gap:10px">
         <span class="lencana hijau" style="align-self:flex-start">${ic('betul')}Bayaran diterima</span>
         <span class="redup">Staf Juara akan hubungi pelanggan dalam 1 hari bekerja untuk sahkan tempat. Pelanggan boleh log masuk apps dengan nombor telefon yang sama untuk ikut status dan imbas pasport.</span>
         <a class="btn" href="#/dokumen">${ic('kamera')}Imbas pasport jemaah</a>
@@ -1617,7 +1702,7 @@ function bayarInvois(id, t) {
   const x = S.demo && demoInvois()[id] ? { data: demoInvois()[id].data } : (S.invois || {})[id]; if (!x || !x.data) return;
   const v = x.data, bk = BILIK.find(([k]) => k === v.bilik);
   S.bayar = { invois: { id, t }, jemaah: v.jemaah || [], id: '', kod: v.kod, d: v.tarikh, pakej: v.pakej, nama: v.nama, tel: '', emel: '', bil: v.bil, bilik: v.bilik, bilikN: bk ? bk[1] : v.bilik, insurans: v.insurans, tren: v.tren, lawatan: v.jenis === 'lawatan',
-    jumlah: (v.depositPerlu || 0) + (v.insurans || 0) + (v.tren || 0), jumlahPenuh: v.jumlah || 0, balik: '#/invois/' + encodeURIComponent(id) + '/' + t };
+    jumlah: (v.depositPerlu || 0) + (v.insurans || 0) + (v.tren || 0), jumlahPenuh: v.jumlah || 0, adaEmel: !!v.emel, balik: '#/invois/' + encodeURIComponent(id) + '/' + t };
   location.hash = '#/bayar';
 }
 
@@ -2284,7 +2369,7 @@ function kadTempahanProses() {
     const pk = S.data && S.data.pakej.find(p => p.nama === t.pakej), gbr = pk ? kodPakej(pk)[0] : 'JR-melambai';
     if (t.status === 'invois') return `<article class="kad-proses">
       <div class="kp-atas">${gb(gbr, '', 'kp-gb', t.pakej || 'Pakej umrah')}<div class="kp-teks"><span class="lencana amber">Menunggu bayaran</span><b>${esc(t.pakej || 'Pakej umrah')}</b><span class="kecil redup">${t.tarikh ? `${fHari(t.tarikh)}, ${fTkh(t.tarikh, 1)}` : ''} · ${t.bil} orang</span></div></div>
-      <p class="kecil redup" style="margin:0">Ejen Juara${t.ejen ? ' ' + esc(t.ejen.nama) : ''} telah sediakan invois ${esc(t.invois || '')} untuk anda.</p>
+      <p class="kecil redup" style="margin:0">${t.cara === 'chip' ? 'Tempahan anda belum dibayar. Selesaikan bayaran deposit untuk simpan tempat.' : `Ejen Juara${t.ejen ? ' ' + esc(t.ejen.nama) : ''} telah sediakan invois ${esc(t.invois || '')} untuk anda.`}</p>
       ${t.t ? `<a class="btn" href="#/invois/${esc(t.id)}/${esc(t.t)}">${ic('resit')}Lihat invois dan bayar</a>` : ''}
     </article>`;
     return `<article class="kad-proses">
@@ -3032,6 +3117,7 @@ document.addEventListener('click', e => {
   else if (a === 'zon') { S.zon = v; render(false); }
   else if (a === 'kaedah') { S.kaedah = v; render(false); }
   else if (a === 'bayar-ujian') bayarUjian();
+  else if (a === 'bayar-chip') bayarChip();
   else if (a === 'cetak') window.print();
   else if (a === 'kod-buka') { S.kodBuka = v; S.kodBaru = null; render(false); setTimeout(() => { const x = document.querySelector('.kod-borang input'); if (x) x.focus(); }, 30); }
   else if (a === 'tt-padam') aturTandatangan();

@@ -84,7 +84,9 @@ const JT = {
   // Alamat apps yang dikongsi kepada orang lain (apps iPhone guna alamat web ini)
   pautanAsas: 'https://juaratravel-apps.web.app/',
 
-  // Gerbang pembayaran. 'ujian' = paparan dummy (tiada caj sebenar). Tukar selepas akaun gateway (contoh ToyyibPay/Billplz/SenangPay) siap.
+  // Gerbang pembayaran. penyedia: '' = skrin bayaran contoh (tiada caj). 'chip' = CHIP Collect untuk umrah, percutian dan invois ejen
+  // (server mesti ada CHIP_API=ya, CHIP_BRAND_ID dan rahsia CHIP_KEY). mod 'ujian' = papar jalur ujian (kunci ujian CHIP, kad ujian).
+  // JShop dan Juara Kasih kekal dengan skrin contoh (ditahan). Badal dan DIY Trip dihantar sebagai permintaan bila penyedia 'chip'.
   bayaran: { mod: 'ujian', penyedia: '', akhirHari: 45 },
 
   // Mata Juara (loyalty). Cadangan awal, tukar ikut keputusan Juara.
