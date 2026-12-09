@@ -1248,6 +1248,14 @@ function vBayar() {
   if (b.jenis && (b.resit || b.menunggu || b.hasil || b.ralatNiaga)) return resitNiaga(b);
   if (b.resit) return vResit(b);
   if (chipHidup() && !b.jenis) return vBayarChip(b);
+  // JShop dan Juara Kasih ditahan: tiada skrin bayaran contoh bila bayaran sebenar (CHIP) hidup
+  if (chipHidup() && b.jenis) return `
+  <div class="kad pad stack" style="gap:12px;max-width:520px;margin:0 auto">
+    <span class="lencana amber" style="align-self:flex-start">${ic('jam')}Akan dibuka</span>
+    <h1 style="font-size:1.3rem;margin:0">Bayaran ${b.jenis === 'kasih' ? 'Juara Kasih' : 'JShop'} belum dibuka</h1>
+    <p class="redup" style="margin:0">Bayaran dalam talian untuk ${b.jenis === 'kasih' ? 'Juara Kasih' : 'JShop'} sedang disediakan. Tiada bayaran diambil. Hubungi Juara melalui WhatsApp jika anda mahu membeli sekarang.</p>
+    <a class="btn garis" href="${esc(b.balik || '#/kedai')}">${esc(b.labelBalik || 'Kembali')}</a>
+  </div>`;
   if (b.alih) return `
   <div class="kad kosong" style="max-width:480px;margin:0 auto">
     ${b.bankLogo ? `<img src="${esc(b.bankLogo)}" alt="${esc(b.bankNama)}" style="height:56px;object-fit:contain">` : `<b style="font-size:22px">${esc(b.bankNama)}</b>`}
@@ -1669,7 +1677,7 @@ function vInvois(id, t) {
         <tbody>${item.map(([n, k, j]) => `<tr><td>${esc(n)}<span class="kecil redup">${esc(k)}</span></td><td class="kanan-t num">${j ? rm(j) : '-'}</td></tr>`).join('')}</tbody>
         <tfoot>
           ${v.jumlah ? `<tr><td>Jumlah keseluruhan</td><td class="kanan-t num">${rm(v.jumlah)}</td></tr>` : ''}
-          <tr class="invois-perlu"><td>${belum ? 'Perlu dibayar sekarang' : 'Telah dibayar'}<span class="kecil">Deposit ${rm(v.depositPerlu)}${v.insurans || v.tren ? ' + tambahan ' + rm((v.insurans || 0) + (v.tren || 0)) : ''}</span></td><td class="kanan-t num">${rm(belum ? perlu : v.dibayar || perlu)}</td></tr>
+          <tr class="invois-perlu"><td>${belum ? 'Perlu dibayar sekarang' : v.dibayar ? 'Telah dibayar' : 'Belum dibayar'}<span class="kecil">Deposit ${rm(v.depositPerlu)}${v.insurans || v.tren ? ' + tambahan ' + rm((v.insurans || 0) + (v.tren || 0)) : ''}</span></td><td class="kanan-t num">${rm(belum || !v.dibayar ? perlu : v.dibayar)}</td></tr>
           ${v.jumlah ? `<tr><td class="redup">Baki sebelum berlepas</td><td class="kanan-t num redup">${rm(baki)}</td></tr>` : ''}
         </tfoot>
       </table>
@@ -1690,8 +1698,13 @@ function vInvois(id, t) {
         <div class="pautan-ejen num">${esc(link)}</div>
         <div class="grid-2"><a class="btn" href="${esc(waUrl)}" target="_blank" rel="noopener">${ic('telefon')}WhatsApp</a><button class="btn garis" type="button" data-aksi="salin" data-nilai="${esc(link)}">${ic('pautan')}Salin pautan</button></div>
         <button class="btn garis" type="button" data-aksi="cetak">${ic('cetak')}Cetak atau simpan PDF</button>
-      </div>`}` : `<div class="kad pad stack" style="gap:10px">
+      </div>`}` : v.status === 'batal' ? `<div class="kad pad stack" style="gap:10px">
+        <span class="lencana merah" style="align-self:flex-start">${ic('tutup')}Dibatalkan</span>
+        <span class="redup">${v.batalAuto ? 'Tempahan ini dibatalkan kerana bayaran tidak dibuat dalam 3 hari.' : 'Tempahan ini telah dibatalkan.'} Sila buat tempahan baru, atau hubungi Juara jika anda sudah membayar.</span>
+        <a class="btn" href="#/${lawatan ? 'lawatan' : 'pakej'}">${ic('cari')}Pilih pakej</a>
+      </div>` : `<div class="kad pad stack" style="gap:10px">
         <span class="lencana hijau" style="align-self:flex-start">${ic('betul')}Bayaran diterima</span>
+        ${v.ujian ? `<span class="kecil redup">Bayaran ujian CHIP, tiada wang sebenar.</span>` : ''}
         <span class="redup">Staf Juara akan hubungi pelanggan dalam 1 hari bekerja untuk sahkan tempat. Pelanggan boleh log masuk apps dengan nombor telefon yang sama untuk ikut status dan imbas pasport.</span>
         <a class="btn" href="#/dokumen">${ic('kamera')}Imbas pasport jemaah</a>
         <button class="btn garis" type="button" data-aksi="cetak">${ic('cetak')}Cetak atau simpan PDF</button>
@@ -2373,7 +2386,7 @@ function kadTempahanProses() {
     if (t.status === 'invois') return `<article class="kad-proses">
       <div class="kp-atas">${gb(gbr, '', 'kp-gb', t.pakej || 'Pakej umrah')}<div class="kp-teks"><span class="lencana amber">Menunggu bayaran</span><b>${esc(t.pakej || 'Pakej umrah')}</b><span class="kecil redup">${t.tarikh ? `${fHari(t.tarikh)}, ${fTkh(t.tarikh, 1)}` : ''} · ${t.bil} orang</span></div></div>
       <p class="kecil redup" style="margin:0">${t.cara === 'chip' ? 'Tempahan anda belum dibayar. Selesaikan bayaran deposit untuk simpan tempat.' : `Ejen Juara${t.ejen ? ' ' + esc(t.ejen.nama) : ''} telah sediakan invois ${esc(t.invois || '')} untuk anda.`}</p>
-      ${t.t ? `<a class="btn" href="#/invois/${esc(t.id)}/${esc(t.t)}">${ic('resit')}Lihat invois dan bayar</a>` : ''}
+      ${t.t ? `<a class="btn" href="#/invois/${esc(t.id)}/${esc(t.t)}">${ic('dompet')}${t.cara === 'chip' ? 'Bayar sekarang' : 'Lihat invois dan bayar'}</a>` : ''}
     </article>`;
     return `<article class="kad-proses">
       <div class="kp-atas">${gb(gbr, '', 'kp-gb', t.pakej || 'Pakej umrah')}<div class="kp-teks"><span class="lencana ${i === 2 ? 'hijau' : 'amber'}">${i === 2 ? 'Disahkan' : 'Dalam proses'}</span><b>${esc(t.pakej || 'Pakej umrah')}</b><span class="kecil redup">${t.tarikh ? `${fHari(t.tarikh)}, ${fTkh(t.tarikh, 1)}` : ''}${t.kod ? ' · ' + esc(t.kod) : ''}</span></div></div>
