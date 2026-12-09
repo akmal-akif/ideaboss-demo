@@ -12,6 +12,22 @@ const JT = {
   // Deposit untuk setiap jemaah (RM)
   depositSeorang: 100,
 
+  // Komisen ejen (Panel ejen). CADANGAN: sahkan kadar dengan pengurusan Juara sebelum lancar.
+  // - Berperingkat seperti cukai: pax ke-1 hingga 20 dapat RM150 seorang, pax ke-21 hingga 40 RM200, dan seterusnya.
+  //   Pax awal tidak dikira semula bila ejen naik tier, jadi kos Juara terkawal dan ejen tetap untung setiap naik tier.
+  // - Kiraan pax bermula semula setiap 1 Januari (ikut tarikh daftar), supaya setiap tahun ada sasaran baru.
+  // - Dikira: tempahan umrah yang deposit sudah dibayar. "Layak" bila status disahkan, "menunggu" sebelum itu.
+  //   Invois belum bayar dan tempahan batal tidak dikira.
+  komisen: {
+    jenis: ['tempah'],
+    tier: [
+      { nama: 'Perak', dari: 1, kadar: 150 },
+      { nama: 'Emas', dari: 21, kadar: 200 },
+      { nama: 'Platinum', dari: 41, kadar: 250 },
+      { nama: 'Juara', dari: 101, kadar: 300 }
+    ]
+  },
+
   // Insurans perjalanan, ditawarkan semasa tempah pakej pelancongan (dibayar penuh bersama deposit).
   // HARGA CONTOH untuk demo. Tukar ikut sebut harga penyedia takaful sebelum lancar.
   insurans: {
@@ -63,6 +79,11 @@ const JT = {
   // Kulit pakej: setiap pakej dapat satu foto jemaah yang berbeza (bukan staf). Tambah lagi jika pakej bertambah.
   poolPakej: ['JR-melambai', 'JP-02', 'JR-08', 'JP-04', 'JR-nabawi-payung', 'JP-05', 'JR-05', 'JP-18', 'JR-kumpulan-quba', 'JP-03', 'JR-06', 'JP-11', 'JR-tren', 'JP-16', 'JR-07', 'JP-17', 'JR-ziarah-makkah', 'JP-06', 'JR-cerita-poster', 'JP-12', 'JR-madinah-poster', 'JP-19', 'JP-01', 'JP-20', 'JP-07', 'JP-21', 'JP-08', 'JP-13', 'JP-09', 'JP-14', 'JP-10', 'JP-15', 'JP-22', 'JP-23', 'JP-24', 'JP-25', 'JP-26', 'JP-27'],
 
+  // Log masuk Apple di web. Hidupkan (true) selepas Apple disambung dalam Firebase Console. Dalam apps iPhone butang ini sentiasa dipapar.
+  masukApple: false,
+  // Alamat apps yang dikongsi kepada orang lain (apps iPhone guna alamat web ini)
+  pautanAsas: 'https://juaratravel-apps.web.app/',
+
   // Gerbang pembayaran. 'ujian' = paparan dummy (tiada caj sebenar). Tukar selepas akaun gateway (contoh ToyyibPay/Billplz/SenangPay) siap.
   bayaran: { mod: 'ujian', penyedia: '', akhirHari: 45 },
 
@@ -107,6 +128,7 @@ const JT = {
     apiKey: 'AIzaSyAo1UkKuMjAsD8gBkd1dIASP7bB0xSPkzc',
     authDomain: 'juaratravel-apps.firebaseapp.com',
     projectId: 'juaratravel-apps',
+    messagingSenderId: '878219715391',
     appId: '1:878219715391:web:a2254cd2773ea9bfd2e98a'
   },
 

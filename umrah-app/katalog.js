@@ -1,4 +1,4 @@
-/* Katalog niaga Juara: voucher, barang JShop dan tabung Juara Kasih.
+/* Katalog niaga Juara: voucher, badal dan barang JShop.
    Fail ini dikongsi oleh apps (paparan) dan server (kiraan harga yang sebenar).
    Selepas ubah: salin ke juara-api/functions/katalog.js, kemudian deploy server DAN apps.
    SEMUA HARGA, VOUCHER DAN SASARAN DI SINI IALAH CONTOH. Tukar ikut keputusan Juara sebelum lancar. */
@@ -17,6 +17,13 @@ const KATALOG = {
     { kod: 'KURSUS50', tajuk: 'RM50 untuk peserta kursus umrah', ringkas: 'Potongan RM50', jenis: 'rm', nilai: 50, untuk: ['umrah'], min: 0, tamat: '2027-06-30', had: 2000, sekali: true, sulit: true, syarat: 'Kod diberi kepada peserta kursus umrah Juara.' }
   ],
 
+  /* Badal umrah dan badal haji. HARGA DAN BUTIRAN IALAH CONTOH: tukar ikut senarai harga sebenar Juara.
+     Tempahan badal disimpan sebagai permintaan. Staf sahkan harga dan cara bayar sebelum kutip bayaran. */
+  badal: [
+    { id: 'umrah', nama: 'Badal Umrah', harga: 800, ringkas: 'Umrah bagi pihak insan tersayang', butir: ['Dilaksanakan oleh petugas Juara di Tanah Suci', 'Anda dimaklumkan bila umrah selesai dilaksanakan', 'Boleh pilih bulan pelaksanaan'] },
+    { id: 'haji', nama: 'Badal Haji', harga: 4500, ringkas: 'Haji bagi pihak insan tersayang', butir: ['Dilaksanakan pada musim haji yang dipilih', 'Pelaksana telah menunaikan haji untuk dirinya sendiri', 'Anda dimaklumkan bila haji selesai dilaksanakan'] }
+  ],
+
   /* JShop. harga dalam RM. berat (kg) untuk rujukan staf. Gambar hiasan, tukar dengan foto barang Juara sendiri. */
   kedai: { pos: 10, posPercuma: 150, pointMaksPeratus: 50, maksSatuBarang: 10 },
   /* Barang JShop. Gambar dalam gambar/KD ialah visual untuk semakan Juara (nisbah 1:1).
@@ -33,16 +40,6 @@ const KATALOG = {
     { id: 'air-zamzam', nama: 'Air zam-zam 5 liter', kat: 'Dari Tanah Suci', harga: 85, gambar: 'gambar/KD/air-zamzam.webp', ringkas: 'Botol 5 liter berkotak', butir: ['Satu botol 5 liter bersama kotak', 'Dihantar dari stok Juara di Malaysia', 'Had 2 botol setiap pesanan'], maks: 2 },
     { id: 'kurma', nama: 'Kurma', kat: 'Dari Tanah Suci', harga: 45, gambar: 'gambar/KD/kurma.webp', ringkas: 'Buah tangan untuk keluarga', butir: ['Sesuai untuk hadiah atau kegunaan sendiri', 'Simpan di tempat sejuk dan kering'] },
     { id: 'tshirt-juara', nama: 'T-shirt Juara', kat: 'Pakaian', harga: 35, gambar: 'gambar/KD/tshirt-juara.webp', ringkas: 'T-shirt kumpulan untuk ziarah dan aktiviti', butir: ['Kain selesa untuk cuaca panas', 'Sesuai dipakai beramai-ramai semasa ziarah'], varian: ['S', 'M', 'L', 'XL', 'XXL'] }
-  ],
-
-  /* Juara Kasih: tabung hantar asnaf menunaikan umrah.
-     akaun: isi selepas akaun bank khas tabung dibuka. Kosong = pindahan bank terus tidak dipaparkan. */
-  kasih: {
-    nama: 'Juara Kasih',
-    kosSeorang: 7000, sasaranOrang: 10,
-    pilihan: [1, 10, 30, 50, 100, 300],
-    min: 1, maks: 20000,
-    akaun: { bank: '', nombor: '', nama: '' }
-  }
+  ]
 };
 if (typeof module !== 'undefined') module.exports = KATALOG;

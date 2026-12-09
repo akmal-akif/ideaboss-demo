@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "com.juaratravel.apps",
+    "sha256_cert_fingerprints": ["77:24:3C:4A:76:CC:7E:B8:F7:3B:A7:8E:D9:35:7E:7E:D0:BD:2B:06:14:6E:4A:40:37:CF:D7:79:EC:3B:E3:CD", "BF:D5:54:C6:D0:34:75:53:5D:A0:5B:28:73:44:F8:23:13:8C:B9:68:BF:12:B1:83:19:94:1D:7F:76:EB:57:93"]
+  }
+}]

@@ -254,27 +254,41 @@ function heroKursus(data, semua, negeri) {
 
 /* ===== Tempat ziarah ===== */
 const cariTempat = id => (typeof TEMPAT !== 'undefined' ? TEMPAT : []).find(t => t.id === id);
-const kadTempat = t => `<a class="kad-foto" href="#/tempat/${esc(t.id)}">${media(t.vid, t.gbr, t.nama, '')}<span class="kf-teks"><span class="kf-kecil">${esc(t.kota)}</span><b>${esc(t.nama)}</b><span class="kf-baca">Baca kisahnya ${ic('kanan')}</span></span></a>`;
+const ziarahSudah = () => store.get('ziarah', []).filter(cariTempat);
+const kumpTempat = t => t.kota === 'Makkah' ? 'Makkah' : t.kota === 'Madinah' ? 'Madinah' : 'Luar kota';
+const petaTempat = t => t.id === 'ladang-kurma' ? '' : 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(t.nama.replace(/\s*\(.*\)/, '') + ', ' + (kumpTempat(t) === 'Luar kota' ? 'Saudi Arabia' : t.kota));
+const kadTempat = t => `<a class="kad-foto" href="#/tempat/${esc(t.id)}">${media(t.vid, t.gbr, t.nama, '')}${ziarahSudah().includes(t.id) ? `<span class="kf-sudah">${ic('betul')}Sudah ziarah</span>` : ''}<span class="kf-teks"><span class="kf-kecil">${esc(t.kota)}</span><b>${esc(t.nama)}</b><span class="kf-baca">Baca kisahnya ${ic('kanan')}</span></span></a>`;
 function panelTempat() {
   if (typeof TEMPAT === 'undefined') return '';
   return panel('Tempat yang anda akan jejaki', `<p class="kecil redup" style="margin:-6px 0 0">Baca sejarah dan pengajarannya dahulu, supaya ziarah anda lebih bermakna.</p><div class="rel">${TEMPAT.slice(0, 8).map(kadTempat).join('')}</div>`, '<a href="#/tempat">Semua</a>');
 }
 function vTempat(id) {
   if (typeof TEMPAT === 'undefined') return kosong('IL-09', 'Ralat', 'Kandungan tidak dapat dimuat', 'Cuba muat semula halaman.', '');
-  if (!id) return `
-    <div class="kepala-niaga"><div><h1>Tempat ziarah</h1><p class="redup">Sejarah, dalil dan pengajaran bagi setiap tempat. Baca sebelum sampai, dan dengar kupasan penuh daripada mutawwif Juara di lokasi.</p></div></div>
-    <div class="grid-tempat">${TEMPAT.map(kadTempat).join('')}</div>
-    <p class="kecil redup">Ringkasan untuk bacaan awal, disusun daripada al-Quran, hadis dan kitab sirah.</p>`;
+  if (!id) {
+    const sudah = ziarahSudah(), K = ['Semua', 'Makkah', 'Madinah', 'Luar kota'], pilih = K.includes(S.tempatKota) ? S.tempatKota : 'Semua';
+    const L = TEMPAT.filter(t => pilih === 'Semua' || kumpTempat(t) === pilih), pc = Math.round(sudah.length / TEMPAT.length * 100);
+    return `
+    <div class="kepala-niaga"><div><h1>Panduan ziarah</h1><p class="redup">Buka semasa ziarah di Makkah dan Madinah. Sejarah, dalil dan adab setiap tempat, dengan peta lokasi.</p></div></div>
+    <div class="ziarah-maju"><div class="zm-atas"><span><b>Buku ziarah anda</b><span class="kecil redup">${sudah.length ? `${sudah.length} daripada ${TEMPAT.length} tempat sudah diziarahi` : 'Tandakan setiap tempat selepas anda sampai.'}</span></span><b class="num zm-bil">${sudah.length}/${TEMPAT.length}</b></div><div class="zm-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pc}"><span style="width:${pc}%"></span></div></div>
+    <div class="cips" role="group" aria-label="Kawasan">${K.map(k => `<button type="button" class="cip" aria-pressed="${pilih === k}" data-aksi="tempat-kota" data-nilai="${k}">${k}</button>`).join('')}</div>
+    <div class="grid-tempat">${L.map(kadTempat).join('')}</div>
+    <p class="kecil redup">Ringkasan untuk bacaan awal, disusun daripada al-Quran, hadis dan kitab sirah. Kupasan penuh disampaikan oleh mutawwif Juara di lokasi.</p>`;
+  }
   const t = cariTempat(id);
   if (!t) return kosong('IL-07', 'Tiada', 'Tempat tidak dijumpai', 'Lihat senarai tempat ziarah.', `<a class="btn" href="#/tempat">Tempat ziarah</a>`);
-  const i = TEMPAT.indexOf(t), lain = [1, 2, 3, 4].map(n => TEMPAT[(i + n) % TEMPAT.length]);
+  const i = TEMPAT.indexOf(t), lain = [1, 2, 3, 4].map(n => TEMPAT[(i + n) % TEMPAT.length]), sudah = ziarahSudah().includes(t.id), peta = petaTempat(t);
+  const dulu = TEMPAT[(i - 1 + TEMPAT.length) % TEMPAT.length], lepas = TEMPAT[(i + 1) % TEMPAT.length];
   return `
-  <a href="#/tempat" class="pautan-balik">${ic('kembali')}Semua tempat ziarah</a>
+  <a href="#/tempat" class="pautan-balik">${ic('kembali')}Panduan ziarah</a>
   <section class="hero hero-pakej">
     ${t.vid ? heroMedia(t.vid) : heroGambar(t.gbr)}
     <div class="hero-teks"><span class="hero-label">${esc(t.kota)}</span><h1>${esc(t.nama)}</h1><p>${esc(t.ringkas)}</p></div>
   </section>
   <div class="jalur-fakta">${t.fakta.map(([l, v]) => `<div><span>${esc(l)}</span><b>${esc(v)}</b></div>`).join('')}</div>
+  <div class="ziarah-aksi">
+    ${peta ? `<a class="btn garis" href="${esc(peta)}" target="_blank" rel="noopener">${ic('pin')}Buka di peta</a>` : ''}
+    <button class="btn${sudah ? ' garis' : ''}" type="button" data-aksi="ziarah-tanda" data-nilai="${esc(t.id)}" aria-pressed="${sudah}">${ic('betul')}${sudah ? 'Sudah ziarah' : 'Tandakan sudah ziarah'}</button>
+  </div>
   <div class="dua-lajur tempat-isi">
     <article class="kiri">
       <section class="bacaan"><h2>Sejarah ringkas</h2>${t.sejarah.map(p => `<p>${esc(p)}</p>`).join('')}</section>
@@ -287,6 +301,7 @@ function vTempat(id) {
       <button class="btn garis kecil" type="button" data-aksi="cetak">${ic('cetak')}Cetak nota ini</button>
     </aside>
   </div>
+  <nav class="ziarah-nav" aria-label="Tempat sebelum dan seterusnya"><a href="#/tempat/${esc(dulu.id)}">${ic('kembali')}<span><span class="kecil redup">Sebelum</span><b>${esc(dulu.nama)}</b></span></a><a class="kanan" href="#/tempat/${esc(lepas.id)}"><span><span class="kecil redup">Seterusnya</span><b>${esc(lepas.nama)}</b></span>${ic('kanan')}</a></nav>
   ${panel('Tempat lain', `<div class="rel">${lain.map(kadTempat).join('')}</div>`, '<a href="#/tempat">Semua</a>')}
   <p class="kecil redup">Ringkasan untuk bacaan awal, disusun daripada al-Quran, hadis dan kitab sirah. Terjemahan ayat ialah maksud ringkas. Kupasan penuh disampaikan oleh mutawwif Juara di lokasi.</p>`;
 }
@@ -386,4 +401,11 @@ function penyataBayaran({ pakej, berlepas, jumlah, dibayar, baki, akhir, pecahan
       <section class="py-blok"><h2>Pecahan harga</h2><dl class="py-pecahan">${pecahan.map(([l, v]) => `<div><dt>${esc(l)}</dt><dd class="num">${v}</dd></div>`).join('')}<div class="py-jumlah"><dt>Jumlah</dt><dd class="num">${rm(jumlah)}</dd></div></dl></section>
     </div>
   </div>`;
+}
+
+// Peristiwa panduan ziarah (dipanggil dari aksiOta)
+function aksiTempat(a, v) {
+  if (a === 'tempat-kota') { S.tempatKota = v; render(false); return true; }
+  if (a === 'ziarah-tanda') { const L = store.get('ziarah', []); const ada = L.includes(v); store.set('ziarah', ada ? L.filter(x => x !== v) : [...L, v]); toast(ada ? 'Tanda dibuang' : 'Ditanda sudah ziarah'); render(false); return true; }
+  return false;
 }

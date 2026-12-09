@@ -955,6 +955,24 @@ body.kamera-buka{overflow:hidden}
 .statistik-ejen span{display:flex;flex-direction:column;align-items:center;padding:12px 6px;border:1px solid var(--garis);border-radius:12px;background:var(--kad);font-size:13px;color:var(--dakwat2)}
 .statistik-ejen b{font-size:22px;color:var(--dakwat)}
 .pautan-ejen{white-space:normal!important;overflow-wrap:anywhere}
+/* Komisen ejen */
+.kad-komisen{display:flex;flex-direction:column;gap:8px;padding:18px;border:1px solid var(--garis);border-radius:var(--r);background:var(--kad)}
+.kad-komisen .kk-kepala{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.kad-komisen .kk-mata{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 12px;border:1px solid var(--garis);border-radius:99px;background:var(--latar);color:var(--dakwat2);font:inherit;font-size:13px;cursor:pointer}
+.kad-komisen .kk-mata .i{width:18px;height:18px}
+.kad-komisen .kk-jumlah{font-size:2rem;line-height:1.1;color:var(--hijau);letter-spacing:-.01em}
+.kad-komisen .kk-tunggu{color:var(--amber);font-weight:600}
+.kad-komisen .kk-tier{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:4px}
+.kad-komisen .kk-lencana{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;background:color-mix(in srgb,var(--merah) 10%,var(--kad));color:var(--merah);font-weight:600;font-size:14px}
+.kad-komisen .kk-lencana .i{width:16px;height:16px}
+.kad-komisen .kk-maju{height:10px;border-radius:99px;background:var(--garis);overflow:hidden}
+.kad-komisen .kk-maju span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--merah),var(--merah-g))}
+.kad-komisen .kk-jadual{margin-top:4px;border-top:1px solid var(--garis);padding-top:10px}
+.kad-komisen .kk-jadual summary{cursor:pointer;font-weight:600;font-size:14px;min-height:32px;display:flex;align-items:center}
+.kad-komisen .kk-baris{display:grid;grid-template-columns:1fr 1.4fr auto;gap:8px;padding:8px 10px;border-radius:8px;font-size:14px}
+.kad-komisen .kk-baris.kk-head{color:var(--kelabu);font-size:12px;padding-bottom:2px}
+.kad-komisen .kk-baris.aktif{background:color-mix(in srgb,var(--merah) 8%,var(--kad));font-weight:600}
+.komisen-baris{color:var(--hijau);font-weight:600}
 .jm-kod-isi .grid-2{grid-template-columns:1fr}
 .jm-kod-isi .pautan-kecil{align-self:flex-start}
 

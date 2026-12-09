@@ -74,6 +74,20 @@ function kiraKedai() {
   return { baris, bil, subtotal, pos, serah, vc, dv, pt, bolehPoint, gunaPoint, nilaiPoint, jumlah: Math.max(0, subtotal - dv - nilaiPoint) + pos };
 }
 
+/* ===== Point untuk satu barang: RM yang boleh ditolak (gandaan 100 Point, had peratus harga) ===== */
+function potongPoint(harga, baki) {
+  const rm100 = JT.mata.rmSe100, kd = KATALOG.kedai;
+  return Math.max(0, Math.min(Math.floor((baki || 0) / 100), Math.floor(harga * kd.pointMaksPeratus / 100 / rm100))) * rm100;
+}
+// Jalur dompet Point di JShop: baki dan nilai RM
+function dompetPoint() {
+  const pt = pointSaya(), rm100 = JT.mata.rmSe100, nilai = Math.floor(pt.baki / 100) * rm100;
+  if (!S.demo && !S.user) return `<a class="dompet-pt" href="#/masuk"><span class="dp-ikon">${ic('hadiah')}</span><span class="dp-teks"><b>Log masuk untuk guna Point</b><span>100 Point = ${rm(rm100)}, ditolak semasa bayar</span></span>${ic('kanan')}</a>`;
+  if (!pt.sedia) return `<div class="dompet-pt"><span class="dp-ikon">${ic('hadiah')}</span><span class="dp-teks"><b>Point Juara</b><span>${esc(pt.sebab || 'Menyemak baki Point…')}</span></span></div>`;
+  return `<a class="dompet-pt" href="#/mata"><span class="dp-ikon">${ic('hadiah')}</span><span class="dp-teks"><span>Point anda</span><b class="num">${pt.baki.toLocaleString('ms-MY')} Point</b></span><span class="dp-nilai"><span>Bernilai</span><b class="num">${rm(nilai)}</b></span>${ic('kanan')}</a>${pt.sebab && !pt.baki ? `<p class="kecil redup" style="margin:-8px 0 0">${esc(pt.sebab)}</p>` : ''}`;
+}
+const labelPoint = p => { const pt = pointSaya(), pot = pt.sedia ? potongPoint(p.harga, pt.baki) : 0; return pot ? `<span class="kp-pt">${ic('hadiah')}${rm(p.harga - pot)} dengan Point</span>` : ''; };
+
 /* ===== Kad dan senarai barang ===== */
 const butangTroli = () => `<a class="btn garis kecil btn-troli" href="#/kedai/troli">${ic('troli')}Troli${bilTroli() ? `<span class="bil-troli num">${bilTroli()}</span>` : ''}</a>`;
 function kadProduk(p) {
@@ -85,6 +99,7 @@ function kadProduk(p) {
       <a class="kp-nama" href="#/kedai/${esc(p.id)}">${esc(p.nama)}</a>
       ${p.harga >= KATALOG.kedai.posPercuma ? `<span class="tag-kd">${ic('lori')}Pos percuma</span>` : ''}
       <div class="kp-bawah"><span class="kp-harga"><b class="num">${rm(p.harga)}</b>${p.hargaAsal > p.harga ? `<s class="num">${rm(p.hargaAsal)}</s>` : ''}</span>${p.varian ? `<a class="kp-tambah" href="#/kedai/${esc(p.id)}" aria-label="Pilih saiz ${esc(p.nama)}">${ic('tambah')}</a>` : `<button class="kp-tambah" type="button" data-aksi="kd-tambah" data-nilai="${esc(p.id)}" aria-label="Tambah ${esc(p.nama)} ke troli">${ic('tambah')}</button>`}</div>
+      ${labelPoint(p)}
       ${barisStat(st)}
     </div>
   </article>`;
@@ -122,12 +137,13 @@ function vKedai(args) {
   const kat = ['Semua', ...new Set(KATALOG.produk.map(p => p.kat))], pilih = S.kdKat || 'Semua', kd = KATALOG.kedai, pt = pointSaya(), nSuka = sukaSenarai().length;
   return `
   <div class="kepala-niaga"><div><h1>JShop</h1><p class="redup">Barang perjalanan dan buah tangan dari Tanah Suci, terus dari Juara.</p></div><div class="kn-aksi"><a class="btn garis kecil" href="#/kedai/suka">${ic('hati')}Suka${nSuka ? `<span class="bil-troli kelabu num">${nSuka}</span>` : ''}</a><a class="btn garis kecil" href="#/kedai/pesanan">${ic('kotak')}Pesanan saya</a>${butangTroli()}</div></div>
+  ${dompetPoint()}
   <div class="cari-kedai" role="search">
-    <label class="ck-cari">${ic('cari')}<input type="search" class="input" placeholder="Cari barang, contoh: bagasi" aria-label="Cari barang JShop" value="${esc(S.kdCari || '')}" data-kd-cari autocomplete="off" enterkeyhint="search"></label>
+    <label class="ck-cari">${ic('cari')}<input type="search" class="input" placeholder="Cari barang, seperti bagasi" aria-label="Cari barang JShop" value="${esc(S.kdCari || '')}" data-kd-cari autocomplete="off" enterkeyhint="search"></label>
     <label class="ck-susun"><span class="kecil redup">Susun</span><select class="input" data-pilih="kd-susun" aria-label="Susun barang">${SUSUN_KD.map(([k, n]) => `<option value="${k}"${(S.kdSusun || 'syor') === k ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
   </div>
   <div class="jalur-kedai">
-    <div>${ic('hadiah')}<span><b>Guna Point untuk potongan</b><span class="kecil redup">${pt.sedia && pt.baki ? `Anda ada ${pt.baki.toLocaleString('ms-MY')} Point, bernilai ${rm(Math.floor(pt.baki / 100) * JT.mata.rmSe100)}.` : `100 Point = ${rm(JT.mata.rmSe100)}, sehingga ${kd.pointMaksPeratus}% harga barang.`}</span></span></div>
+    <div>${ic('hadiah')}<span><b>Guna Point untuk potongan</b><span class="kecil redup">100 Point = ${rm(JT.mata.rmSe100)}, sehingga ${kd.pointMaksPeratus}% harga barang.</span></span></div>
     <div>${ic('lori')}<span><b>Pos ${rm(kd.pos)}, percuma untuk ${rm(kd.posPercuma)} ke atas</b><span class="kecil redup">Atau ambil sendiri di cawangan Juara.</span></span></div>
     <div>${ic('perisai')}<span><b>Terus dari Juara</b><span class="kecil redup">Status pesanan dan nombor jejak ada dalam apps.</span></span></div>
   </div>
@@ -343,10 +359,10 @@ const kunciPesanan = () => S.demo ? 'pesananDemo' : 'pesanan';
 function pesananTempatan() {
   if (S.demo && !store.get('pesananDemoSedia', false)) {
     const brg = (id, bil, varian = '') => { const p = cariProduk(id); return { id, nama: p.nama, varian, bil, harga: p.harga, jumlah: p.harga * bil }; };
-    const alamat = { baris1: '12 Jalan Contoh 3', baris2: 'Taman Contoh', poskod: '43500', bandar: 'Semenyih', negeri: 'Selangor' };
+    const alamat = { baris1: '12 Jalan Demo 3', baris2: 'Taman Demo', poskod: '43500', bandar: 'Semenyih', negeri: 'Selangor' };
     store.set('pesananDemo', [
-      { id: 'contoh2', no: 'JS-CONTOH-02', masa: hariLalu(3), barang: [brg('kain-ihram', 1), brg('pouch-juara', 1)], subtotal: 88, pos: 10, voucher: { kod: 'JSHOP10', diskaun: 10 }, point: null, jumlah: 88, serah: 'pos', cawangan: '', alamat, nama: 'Puan Aminah', kaedah: 'FPX · Maybank', status: 'dihantar', jejak: 'CONTOH123456MY', kurier: 'Pos Laju', sejarah: [{ status: 'baru', masa: hariLalu(3) }, { status: 'diproses', masa: hariLalu(2.6) }, { status: 'dihantar', masa: hariLalu(1.8) }], ulasan: {} },
-      { id: 'contoh1', no: 'JS-CONTOH-01', masa: hariLalu(40), barang: [brg('bagasi-juara', 1)], subtotal: 199, pos: 0, voucher: null, point: null, jumlah: 199, serah: 'pos', cawangan: '', alamat, nama: 'Puan Aminah', kaedah: 'DuitNow QR', status: 'selesai', jejak: 'CONTOH654321MY', kurier: 'Pos Laju', sejarah: [{ status: 'baru', masa: hariLalu(40) }, { status: 'diproses', masa: hariLalu(39.5) }, { status: 'dihantar', masa: hariLalu(38.9) }, { status: 'selesai', masa: hariLalu(36) }], ulasan: {} }
+      { id: 'contoh2', no: 'JS-DEMO-02', masa: hariLalu(3), barang: [brg('kain-ihram', 1), brg('pouch-juara', 1)], subtotal: 88, pos: 10, voucher: { kod: 'JSHOP10', diskaun: 10 }, point: null, jumlah: 88, serah: 'pos', cawangan: '', alamat, nama: 'Puan Aminah', kaedah: 'FPX · Maybank', status: 'dihantar', jejak: 'CONTOH123456MY', kurier: 'Pos Laju', sejarah: [{ status: 'baru', masa: hariLalu(3) }, { status: 'diproses', masa: hariLalu(2.6) }, { status: 'dihantar', masa: hariLalu(1.8) }], ulasan: {} },
+      { id: 'contoh1', no: 'JS-DEMO-01', masa: hariLalu(40), barang: [brg('bagasi-juara', 1)], subtotal: 199, pos: 0, voucher: null, point: null, jumlah: 199, serah: 'pos', cawangan: '', alamat, nama: 'Puan Aminah', kaedah: 'DuitNow QR', status: 'selesai', jejak: 'CONTOH654321MY', kurier: 'Pos Laju', sejarah: [{ status: 'baru', masa: hariLalu(40) }, { status: 'diproses', masa: hariLalu(39.5) }, { status: 'dihantar', masa: hariLalu(38.9) }, { status: 'selesai', masa: hariLalu(36) }], ulasan: {} }
     ]);
     store.set('pesananDemoSedia', true);
   }
@@ -382,7 +398,7 @@ function kadPesanan(p) {
 function vPesanan() {
   const L = senaraiPesanan(), tab = S.kdTab || 'semua', tapis = (TAB_PESANAN.find(t => t[0] === tab) || TAB_PESANAN[0])[2];
   const kepala = `<a href="#/kedai" class="pautan-balik">${ic('kembali')}JShop</a>
-  <div class="kepala-niaga"><div><h1>Pesanan saya</h1><p class="redup">${pelayanKedai() ? 'Pesanan JShop dalam akaun anda.' : S.demo ? 'Contoh pesanan untuk tunjuk aliran dari bayar hingga terima.' : 'Pesanan yang dibuat pada peranti ini. Log masuk untuk lihat status terkini di semua peranti.'}</p></div>${!S.user && !S.demo ? `<div class="kn-aksi"><a class="btn garis kecil" href="#/masuk">Log masuk</a></div>` : ''}</div>`;
+  <div class="kepala-niaga"><div><h1>Pesanan saya</h1><p class="redup">${pelayanKedai() ? 'Pesanan JShop dalam akaun anda.' : S.demo ? 'Pesanan demo untuk tunjuk aliran dari bayar hingga terima.' : 'Pesanan yang dibuat pada peranti ini. Log masuk untuk lihat status terkini di semua peranti.'}</p></div>${!S.user && !S.demo ? `<div class="kn-aksi"><a class="btn garis kecil" href="#/masuk">Log masuk</a></div>` : ''}</div>`;
   if (L == null) return kepala + rangka(3, 150);
   const kira = t => t ? L.filter(p => t.includes(p.status || 'baru')).length : L.length, P = tapis ? L.filter(p => tapis.includes(p.status || 'baru')) : L;
   return `${kepala}

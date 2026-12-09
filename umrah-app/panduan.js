@@ -183,7 +183,7 @@ function vBuku(b) {
       <div class="ka-butang"><a class="btn" href="#/panduan/${esc(b.id)}/${dah.length && dah.length < b.bab.length ? Math.min(b.bab.length, Math.max(...dah) + 1) : 1}">${dah.length && dah.length < b.bab.length ? 'Sambung baca' : 'Mula baca'}</a></div>
     </div>
   </section>
-  ${masuk ? '' : `<div class="jalur-masuk">${ic('kunci')}<span><b>${S.demo ? 'Paparan contoh: bab pertama sahaja' : 'Log masuk untuk buka semua bab'}</b><span class="kecil redup">${S.demo ? 'Bab lain dibuka selepas log masuk dengan akaun sebenar.' : 'Percuma. Guna Google atau nombor telefon anda.'}</span></span><a class="btn kecil" href="#/masuk" data-aksi="pd-masuk">Log masuk</a></div>`}
+  ${masuk ? '' : `<div class="jalur-masuk">${ic('kunci')}<span><b>${S.demo ? 'Mod demo: bab pertama sahaja' : 'Log masuk untuk buka semua bab'}</b><span class="kecil redup">${S.demo ? 'Bab lain dibuka selepas log masuk dengan akaun sebenar.' : 'Percuma. Guna Google atau nombor telefon anda.'}</span></span><a class="btn kecil" href="#/masuk" data-aksi="pd-masuk">Log masuk</a></div>`}
   <section class="panel"><h2>Kandungan</h2>
     <ol class="senarai-bab">${b.bab.map((x, i) => { const kunci = i > 0 && !masuk; return `<li><a href="#/panduan/${esc(b.id)}/${i + 1}"><span class="sb-no num">${i + 1}</span><span class="sb-tajuk">${esc(x.t)}</span>${dah.includes(i + 1) ? `<span class="sb-dah">${ic('betul')}<span class="sr">Sudah dibaca</span></span>` : kunci ? `<span class="sb-kunci">${ic('kunci')}<span class="sr">Perlu log masuk</span></span>` : ic('kanan')}</a></li>`; }).join('')}</ol>
   </section>`;
@@ -196,7 +196,7 @@ function vBab(b, n) {
   if (!bab.isi) {
     if (!bolehBacaPenuh()) return `${nav}
     <div class="kad kosong kunci-bab"><span class="bulat-ikon">${ic('kunci')}</span><h1 style="font-size:1.4rem">${esc(bab.t)}</h1>
-      <p class="redup">${S.demo ? 'Dalam paparan contoh, hanya bab pertama dibuka. Log masuk dengan akaun sebenar untuk baca semua bab.' : 'Bab ini percuma untuk pengguna yang log masuk. Guna Google atau nombor telefon anda, tidak sampai seminit.'}</p>
+      <p class="redup">${S.demo ? 'Dalam mod demo, hanya bab pertama dibuka. Log masuk dengan akaun sebenar untuk baca semua bab.' : 'Bab ini percuma untuk pengguna yang log masuk. Guna Google atau nombor telefon anda, tidak sampai seminit.'}</p>
       <a class="btn" href="#/masuk" data-aksi="pd-masuk">Log masuk untuk baca</a><a href="#/panduan/${esc(b.id)}/1">Baca bab pertama dahulu</a></div>`;
     const penuh = (S.pustaka || {})[b.id];
     if (!penuh) { muatBuku(b.id); return nav + rangka(1, 60) + rangka(4, 90); }

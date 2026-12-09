@@ -29,7 +29,7 @@ rm -rf public && cp -r ../../ideaboss-demo/umrah-app public && rm -rf public/.gi
 sed -i "s#apiJuara: ''#apiJuara: '/api'#" public/juara-tetapan.js
 npx -y firebase-tools@13 hosting:channel:deploy revamp --project juaratravel-apps --only juaratravel-apps
 ```
-Naikkan juga versi cache dalam `umrah-app/sw.js` (`juara-travel-vNN`, kini v43) setiap kali apps diubah.
+Naikkan juga versi cache dalam `umrah-app/sw.js` (`juara-travel-vNN`, kini v45) setiap kali apps diubah.
 
 **Server:**
 ```
@@ -103,6 +103,7 @@ Fungsi lain: `hantarPeringatan` (setiap 10 minit) dan `bersihDokumen` (setiap ha
 - **Tambahan bergambar:** kad tren (gambar IT-18, perbandingan tren lebih kurang 2 jam 30 minit vs bas 5 hingga 6 jam) dan kad takaful (gambar IT-19, senarai perlindungan `JT.insurans.perkara`). Pilih "Tidak perlu" atau "Ya, tambah" dan bilangan orang. Tiada lagi tanda pada setiap nama. Bilangan disimpan sebagai tanda pada n jemaah pertama (staf boleh ubah).
 - **Emel pengesahan bayaran:** pakej, tarikh, bilik, bilangan, tambahan (harga × orang), jumlah, dibayar, baki, senarai jemaah, ejen dan langkah seterusnya (`functions/resit.js`). Dihantar bila Resend disambung.
 - **Invois ejen:** Panel ejen > Daftar jemaah baru (mod ejen). Ejen pilih pakej, isi nama dan WhatsApp pelanggan, tekan Buat invois. Server simpan rekod `status: 'invois'` dengan `invois` (INVyymmdd-XXXXXX) dan `bayarToken`. Invois di `#/invois/<id>/<token>`: jadual harga, kod QR (`qr.js`, qrcode-generator MIT, dalam apps), pautan, WhatsApp, cetak PDF, butang Bayar. Selepas bayar (`/api/invois/bayar`), status jadi `baru`, emel dihantar. Pelanggan log masuk dengan telefon yang sama nampak tempahan (padanan `telNorm`). Invois pelancongan disokong server, belum ada butang dalam apps.
+- **Komisen ejen (1 Dis 2026):** kad "Komisen <tahun>" dalam Panel ejen. Kadar berperingkat dalam `JT.komisen` (`juara-tetapan.js`): pax 1-20 RM150, 21-40 RM200, 41-100 RM250, 101+ RM300 seorang (CADANGAN, belum disahkan pengurusan). Kiraan pax bermula semula 1 Januari. Dikira dalam apps (`kiraKomisen`) dari senarai `/ejen/saya`: umrah sahaja, deposit dibayar; "layak" bila status disahkan, "menunggu" sebelum itu. Butang mata sorok jumlah (disimpan dalam `localStorage` `sorokKomisen`). Anggaran sahaja; bayaran komisen ikut rekod rasmi Juara.
 - **UI:** jalur batik (corak.svg) ganti 3 garis warna di atas header dan atas menu bawah. Logo header tidak lagi mengecil di desktop, menu satu baris, tiada skrol ke tepi pada telefon 360px.
 
 ## Revamp 30 Nov 2026 (v43)
