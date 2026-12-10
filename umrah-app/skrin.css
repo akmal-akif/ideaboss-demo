@@ -336,3 +336,16 @@
 @media (min-width:760px){.grid-tiket{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:899px){.grid-cerita .jubin-video:not(.utama),.grid-video .jubin-video{aspect-ratio:4/3}.grid-cerita .jubin-video:not(.utama) .jv-main,.grid-video .jubin-video .jv-main{width:34px;height:34px;top:10px;left:10px;transform:none}.grid-cerita .jubin-video:not(.utama) .jv-main .i,.grid-video .jubin-video .jv-main .i{width:14px;height:14px}.jv-teks b{font-size:13px}}
 main:focus-visible{outline:none}
+/* Pop up voucher semasa bayar */
+.vc-buka{display:flex;align-items:center;gap:10px;width:100%;padding:0;border:0;background:none;cursor:pointer;font:inherit;color:var(--dakwat);text-align:left}
+.vc-buka>.i{width:18px;height:18px;color:var(--kelabu);flex:none}
+.dialog-vc{border:0;padding:0;border-radius:16px;background:var(--kad,#fff);color:var(--dakwat);width:min(480px,94vw);max-height:84vh;display:flex;flex-direction:column}
+.dialog-vc:not([open]){display:none}
+.dialog-vc::backdrop{background:rgba(0,0,0,.5)}
+.dvc-kepala{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--garis)}
+.dvc-isi{padding:14px 16px;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.vc-baris{display:flex;align-items:center;gap:12px;padding:12px;border:1px dashed var(--merah);border-radius:12px;background:#FEF6F6}
+.vc-baris.mati{border-color:var(--garis);background:transparent;opacity:.65}
+.vc-nilai{font-weight:700;color:var(--merah-g);min-width:72px}
+.vc-sebab{color:var(--kelabu)}
+@media (max-width:600px){.dialog-vc{width:100vw;max-width:100vw;margin:auto 0 0;border-radius:16px 16px 0 0;max-height:88vh}}

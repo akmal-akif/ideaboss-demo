@@ -107,6 +107,7 @@ function simpanDrafSemasa() {
 function aksiTambahan(a, v, el, e) {
   if (a === 'main-media') mainMedia(el.dataset.kump, +v);
   else if (a === 'vc-simpan') { if (!vcDompet().includes(v)) store.set('voucher', [...vcDompet(), v]); toast('Voucher disimpan'); render(false); }
+  else if (a === 'vc-buka') { simpanDrafSemasa(); bukaVoucher(v); }
   else if (a === 'vc-buang') { simpanDrafSemasa(); if (S.vc) delete S.vc[v]; render(false); }
   else if (a === 'vc-pilih') { simpanDrafSemasa(); vcGuna(v, el.dataset.kod); }
   else if (a === 'vc-guna') { simpanDrafSemasa(); const x = $('vc-input-' + v); vcGuna(v, x && x.value); }

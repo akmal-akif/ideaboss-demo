@@ -88,14 +88,64 @@ function barisJumlah(jenis, asas, bil, jumlah) {
 function barisVoucher(jenis, jumlah, bil) {
   const a = vcAktif(jenis, jumlah, bil), ralat = (S.vcRalat || {})[jenis] || '', ctx = `data-vc-jenis="${jenis}" data-vc-jumlah="${jumlah}" data-vc-bil="${bil}"`;
   if (a) return `<div class="vc-kotak" ${ctx}><div class="vc-pakai"><span class="vc-ikon">${ic('tiket')}</span><span class="vc-teks"><b>${esc(a.kod)}</b><span class="kecil redup">${esc(a.tajuk)}</span></span><b class="num vc-tolak">- ${rm(a.diskaun)}</b><button type="button" class="vc-buang" data-aksi="vc-buang" data-nilai="${jenis}" aria-label="Buang voucher">${ic('tutup')}</button></div></div>`;
-  const boleh = vcDompet().map(vcCari).filter(v => v.untuk.includes(jenis) && !vcKira(v, { jenis, jumlah, bil }).ralat);
+  // Bilangan voucher yang layak (anggaran tempatan). Senarai penuh dan status sebenar disemak server dalam pop up.
+  const layak = vcCalon(jenis).filter(v => !vcKira(v, { jenis, jumlah, bil }).ralat).length;
   return `<div class="vc-kotak" ${ctx}>
-    <span class="label-medan">${ic('tiket')}Voucher</span>
-    ${boleh.length ? `<div class="vc-cadang">${boleh.map(v => `<button type="button" class="vc-cip" data-aksi="vc-pilih" data-nilai="${jenis}" data-kod="${esc(v.kod)}"><b>${esc(v.ringkas)}</b><span>${esc(v.kod)}</span></button>`).join('')}</div>` : ''}
-    <div class="vc-isi"><input class="input" id="vc-input-${jenis}" autocapitalize="characters" autocomplete="off" placeholder="Masukkan kod voucher" aria-label="Kod voucher"><button type="button" class="btn garis kecil" data-aksi="vc-guna" data-nilai="${jenis}">Guna</button></div>
-    <p class="kecil vc-ralat" id="vc-ralat-${jenis}" role="alert">${esc(ralat)}</p>
-    ${boleh.length ? '' : `<a class="kecil" href="#/voucher" style="font-weight:600">Lihat voucher yang ada</a>`}
+    <button type="button" class="vc-buka" data-aksi="vc-buka" data-nilai="${jenis}">
+      <span class="vc-ikon">${ic('tiket')}</span>
+      <span class="vc-teks"><b>Guna voucher</b><span class="kecil redup">${layak ? layak + ' voucher boleh dipakai' : 'Pilih voucher atau masukkan kod'}</span></span>
+      ${ic('kanan')}
+    </button>
+    ${ralat ? `<p class="kecil vc-ralat" role="alert">${esc(ralat)}</p>` : ''}
   </div>`;
+}
+// Calon voucher untuk satu jenis: voucher awam + voucher yang disimpan pengguna
+const vcCalon = jenis => { const L = [...vcAwam(), ...vcDompet().map(vcCari)]; return L.filter((v, i) => v && v.untuk.includes(jenis) && L.findIndex(x => x && x.kod === v.kod) === i); };
+
+/* Pop up voucher (macam Shopee): tidak tinggalkan skrin bayar, jadi borang yang diisi kekal.
+   Server semak setiap voucher (had, sudah guna oleh telefon atau akaun ini) supaya senarai tepat. */
+function bukaVoucher(jenis) {
+  const lama = document.getElementById('dialog-vc'); if (lama) lama.remove();
+  const d = document.createElement('dialog'); d.id = 'dialog-vc'; d.className = 'dialog-vc'; d.dataset.jenis = jenis;
+  document.body.appendChild(d);
+  const tutup = () => { d.close(); d.remove(); };
+  d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-tutup]')) tutup(); });
+  d.addEventListener('cancel', e => { e.preventDefault(); tutup(); });
+  lukisVoucher(d, null); d.showModal(); muatSenaraiVoucher(d);
+}
+async function muatSenaraiVoucher(d) {
+  const jenis = d.dataset.jenis, ctx = vcKonteks(jenis), telEl = document.querySelector('form [name=tel]');
+  let L;
+  if (JT.apiJuara && !S.demo) {
+    try {
+      const h = { 'Content-Type': 'application/json' };
+      if (S.user) { try { h.Authorization = 'Bearer ' + await S.user.getIdToken(); } catch (e) { /* tanpa log masuk */ } }
+      const r = await fetch(apiUrl('/promo/senarai'), { method: 'POST', headers: h, body: JSON.stringify({ ...ctx, tel: telEl ? telEl.value : '', kod: vcDompet() }) });
+      const j = await r.json().catch(() => ({}));
+      if (r.ok) L = j.data;
+    } catch (e) { /* guna kiraan tempatan */ }
+  }
+  if (!L) L = vcCalon(jenis).map(v => { const k = vcKira(v, ctx); return { kod: v.kod, tajuk: v.tajuk, ringkas: v.ringkas, tamat: v.tamat, status: k.ralat ? 'syarat' : 'boleh', diskaun: k.diskaun, sebab: k.ralat }; });
+  // Voucher yang sudah digunakan dibuang dari simpanan pengguna
+  const sudah = L.filter(v => v.status === 'sudah').map(v => v.kod);
+  if (sudah.length) store.set('voucher', vcDompet().filter(k => !sudah.includes(k)));
+  if (d.isConnected) lukisVoucher(d, L);
+}
+function lukisVoucher(d, L) {
+  const jenis = d.dataset.jenis, kini = S.vc && S.vc[jenis];
+  const boleh = (L || []).filter(v => v.status === 'boleh'), tak = (L || []).filter(v => v.status !== 'boleh' && v.status !== 'sudah');
+  const kad = v => `<div class="vc-baris${v.status === 'boleh' ? '' : ' mati'}">
+      <span class="vc-nilai num">${v.status === 'boleh' ? '- ' + rm(v.diskaun) : esc(v.ringkas || '')}</span>
+      <span class="vc-teks"><b>${esc(v.tajuk)}</b><span class="kecil redup">${esc(v.kod)}${v.tamat ? ' · sah hingga ' + fTkh(v.tamat) : ''}</span>${v.status !== 'boleh' ? `<span class="kecil vc-sebab">${esc(v.sebab || '')}</span>` : ''}</span>
+      ${v.status === 'boleh' ? (kini === v.kod ? `<span class="lencana hijau">Dipakai</span>` : `<button type="button" class="btn kecil" data-aksi="vc-pilih" data-nilai="${jenis}" data-kod="${esc(v.kod)}">Guna</button>`) : ''}
+    </div>`;
+  d.innerHTML = `<div class="dvc-kepala"><b>Pilih voucher</b><button type="button" class="vc-buang" data-tutup aria-label="Tutup">${ic('tutup')}</button></div>
+    <div class="dvc-isi">
+      ${L == null ? '<p class="redup">Menyemak voucher anda…</p>' : boleh.length ? boleh.map(kad).join('') : '<p class="redup" style="margin:0">Tiada voucher yang boleh dipakai untuk tempahan ini.</p>'}
+      ${tak.length ? `<p class="kecil redup" style="margin:8px 0 0">Tidak layak untuk tempahan ini</p>${tak.map(kad).join('')}` : ''}
+      <div class="vc-isi" style="margin-top:8px"><input class="input" id="vc-input-${jenis}" autocapitalize="characters" autocomplete="off" placeholder="Ada kod lain? Masukkan di sini" aria-label="Kod voucher"><button type="button" class="btn garis kecil" data-aksi="vc-guna" data-nilai="${jenis}">Guna</button></div>
+      <p class="kecil vc-ralat" id="vc-ralat-${jenis}" role="alert">${esc((S.vcRalat || {})[jenis] || '')}</p>
+    </div>`;
 }
 // Jumlah dan bilangan semasa untuk skrin tempah atau troli, dibaca daripada atribut pada ringkasan bayaran
 function vcKonteks(jenis) {
@@ -104,7 +154,7 @@ function vcKonteks(jenis) {
 }
 async function vcGuna(jenis, kod) {
   kod = vcBersih(kod);
-  const salah = t => { S.vcRalat = { ...(S.vcRalat || {}), [jenis]: t }; render(false); };
+  const salah = t => { S.vcRalat = { ...(S.vcRalat || {}), [jenis]: t }; const e = document.getElementById('vc-ralat-' + jenis); if (e) e.textContent = t; render(false); };
   if (!kod) return salah('Sila masukkan kod voucher.');
   const ctx = vcKonteks(jenis), v = vcCari(kod), k = vcKira(v, ctx);
   if (k.ralat) return salah(k.ralat);
@@ -120,6 +170,7 @@ async function vcGuna(jenis, kod) {
   }
   S.vc = { ...(S.vc || {}), [jenis]: kod }; S.vcRalat = { ...(S.vcRalat || {}), [jenis]: '' };
   if (!vcDompet().includes(kod)) store.set('voucher', [...vcDompet(), kod]);
+  const dv = document.getElementById('dialog-vc'); if (dv) { dv.close(); dv.remove(); }
   toast('Voucher ' + kod + ' dipakai'); render(false);
 }
 function tiket(v, habis) {
