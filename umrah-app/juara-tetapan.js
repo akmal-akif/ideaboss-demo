@@ -88,6 +88,15 @@ const JT = {
   // (server mesti ada CHIP_API=ya, CHIP_BRAND_ID dan rahsia CHIP_KEY). mod 'ujian' = papar jalur ujian (kunci ujian CHIP, kad ujian).
   // JShop dan Juara Kasih kekal dengan skrin contoh (ditahan). Badal dan DIY Trip dihantar sebagai permintaan bila penyedia 'chip'.
   // bank: akaun Juara untuk pindahan bila gerbang ada gangguan. Isi bila Juara sahkan; kosong = butang minta butiran melalui WhatsApp.
+  // Terma dan syarat tempahan yang dipaparkan sebelum bayar. DRAF: ganti dengan terma rasmi Juara Travel.
+  terma: [
+    'Deposit RM100 seorang dibayar untuk membuat tempahan. Tempat disahkan oleh staf Juara selepas deposit diterima dan dokumen disemak.',
+    'Baki harga pakej dibayar sebelum tarikh berlepas, mengikut jadual bayaran yang dipaparkan dalam apps.',
+    'Harga mengikut jenis bilik dan tarikh yang dipilih. Tambahan pilihan seperti takaful perjalanan dan tiket tren dicaj berasingan.',
+    'Nama dan maklumat setiap jemaah mesti sama seperti dalam pasport. Pasport mesti sah sekurang-kurangnya 6 bulan dari tarikh berlepas.',
+    'Pertukaran tarikh dan pembatalan diuruskan oleh staf Juara mengikut polisi tempahan Juara Travel. Sila hubungi Juara dahulu jika ada soalan sebelum membuat bayaran.',
+    'Maklumat peribadi digunakan untuk urusan tempahan, visa dan perjalanan sahaja, mengikut notis privasi Juara Travel.'
+  ],
   bayaran: { mod: 'ujian', penyedia: 'chip', akhirHari: 45, bank: { nama: '', bank: '', akaun: '' } },
 
   // Mata Juara (loyalty). Cadangan awal, tukar ikut keputusan Juara.
