@@ -1194,6 +1194,8 @@ function vBayarChip(b) {
   }
   // Emel resit pelanggan. Di telefon ejen, emel akaun ejen tidak dipakai untuk resit pelanggan.
   const perluEmel = !b.emel && !b.adaEmel && !(S.user && S.user.email && !modEjen());
+  statusGerbang();
+  if (b.gangguan || (S.gerbang && S.gerbang.keadaan === 'gangguan')) return vGangguan(b);
   return `
   <div class="stack" style="gap:16px;max-width:560px;margin:0 auto">
     ${(JT.bayaran || {}).mod === 'ujian' ? `<div class="jalur-ujian">${ic('info')}<span><b>Mod ujian.</b> Halaman CHIP dalam mod ujian. Guna kad ujian 4444 3333 2222 1111, tiada wang sebenar ditolak.</span></div>` : ''}
@@ -1227,11 +1229,14 @@ async function bayarChip() {
         const r = simpanTuntut(await hantarDaftar({ jenis: b.lawatan ? 'lawatan' : 'tempah', jemaah: b.jemaah || [], insurans: b.insurans || 0, tren: b.tren || 0, tarikhId: b.tarikhId || '', nama: b.nama, tel: b.tel, emel: b.emel || b.emelChip || '', bil: b.bil, pakej: b.pakej, tarikh: b.d, kod: b.kod, bilik: b.bilik, nota: b.nota || '', voucher: b.voucher || '', setuju: true, cara: 'chip' }));
         if (S.vc) { delete S.vc.umrah; delete S.vc.lawatan; }
         if (r && r.id && r.t) { b.invois = { id: r.id, t: r.t }; b.balik = '#/invois/' + encodeURIComponent(r.id) + '/' + r.t; b.labelBalik = 'Lihat tempahan'; }
+        if (r && r.invois) b.noInvois = r.invois;
+        if (r && r.gangguan) { b.gangguan = true; S.gerbang = { keadaan: 'gangguan', t: Date.now() }; b.proses = false; render(false); return; }
         if (r && r.ralatBayar) throw new Error(r.ralatBayar + ' Tempahan anda sudah disimpan, tekan butang sekali lagi.');
         url = r && r.url;
       } else {
         const rr = await fetch(apiUrl('/bayar/mula'), { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ ...b.invois, emel: b.emelChip || b.emel || '' }) });
         const j = await rr.json().catch(() => ({}));
+        if (j.data && j.data.gangguan) { b.gangguan = true; if (j.data.invois) b.noInvois = j.data.invois; S.gerbang = { keadaan: 'gangguan', t: Date.now() }; b.proses = false; render(false); return; }
         if (!rr.ok) throw new Error(j.ralat || 'Pautan bayaran tidak dapat dibuat. Cuba lagi.');
         url = j.data && j.data.url;
       }
@@ -1240,6 +1245,48 @@ async function bayarChip() {
     }
   } catch (e) { b.ralatChip = e.message; }
   b.proses = false; render(false);
+}
+/* Status gerbang bayaran (server semak CHIP setiap 10 minit). Disimpan 60 saat. */
+async function statusGerbang(paksa) {
+  if (!chipHidup() || statusGerbang.sedang || (!paksa && S.gerbang && Date.now() - S.gerbang.t < 60e3)) return S.gerbang;
+  statusGerbang.sedang = true;
+  try {
+    const j = await (await fetch(apiUrl('/bayar/status'), { headers: { Accept: 'application/json' } })).json();
+    const lama = S.gerbang && S.gerbang.keadaan;
+    S.gerbang = { keadaan: (j.data && j.data.keadaan) || 'ok', sejak: j.data && j.data.sejak, t: Date.now() };
+    if (lama && lama !== S.gerbang.keadaan) { if (S.bayar && S.gerbang.keadaan === 'ok') S.bayar.gangguan = false; render(false); }
+  } catch (e) { S.gerbang = { keadaan: (S.gerbang && S.gerbang.keadaan) || 'ok', t: Date.now() }; }
+  statusGerbang.sedang = false;
+  return S.gerbang;
+}
+// Gerbang ada gangguan: tempahan sudah disimpan (atau belum dibuat), beri pilihan lain
+function vGangguan(b) {
+  const bk = (JT.bayaran || {}).bank || {}, adaBank = bk.akaun && bk.bank;
+  const inv = b.noInvois || (b.invoisNo) || '';
+  const mesej = `Assalamualaikum Juara Travel. Gerbang bayaran dalam apps ada gangguan. Saya ingin bayar deposit ${rm(b.jumlah)} untuk ${b.pakej || 'tempahan'}${b.d ? ' (' + fTkh(b.d, 1) + ')' : ''}${inv ? ', invois ' + inv : ''}, atas nama ${b.nama || ''}.`;
+  return `
+  <div class="stack" style="gap:16px;max-width:560px;margin:0 auto">
+    <div class="kad pad stack" style="gap:8px">
+      <span class="lencana" style="align-self:flex-start">${ic('info')}Gangguan bayaran dalam talian</span>
+      <b class="num" style="font-size:28px">${rm(b.jumlah)}</b>
+      <span class="redup">${esc(b.pakej || '')}${b.d ? ' · ' + fTkh(b.d, 1) : ''}</span>
+      <p style="margin:0">Halaman bayaran kami tidak dapat dihubungi buat masa ini. ${b.invois ? 'Tempahan anda sudah disimpan dan tempat anda dipegang selama 3 hari.' : 'Tiada wang ditolak.'}</p>
+    </div>
+    <section class="kad pad stack" style="gap:10px">
+      <h2 style="margin:0;font-size:1.05rem">Pilihan 1: Tunggu dan bayar dalam apps</h2>
+      <p class="redup" style="margin:0">Sistem semak setiap 10 minit. ${b.invois ? 'Bila sudah pulih, kami hantar notifikasi dan anda boleh bayar dari halaman tempahan.' : 'Simpan tempahan dahulu supaya tempat anda dipegang 3 hari. Bila pulih, kami hantar notifikasi untuk bayar.'}</p>
+      ${b.invois ? '' : `<button class="btn penuh" type="button" data-aksi="bayar-chip"${b.proses ? ' disabled' : ''}>${b.proses ? 'Menyimpan…' : 'Simpan tempahan dan pegang tempat'}</button>`}
+      ${b.ralatChip ? `<p class="vc-ralat" role="alert">${esc(b.ralatChip)}</p>` : ''}
+      <button class="btn garis penuh" type="button" data-aksi="gerbang-cuba">Cuba semula sekarang</button>
+    </section>
+    <section class="kad pad stack" style="gap:10px">
+      <h2 style="margin:0;font-size:1.05rem">Pilihan 2: Pindahan bank</h2>
+      ${adaBank ? `<dl class="py-pecahan"><div><dt>Bank</dt><dd>${esc(bk.bank)}</dd></div><div><dt>No akaun</dt><dd class="num">${esc(bk.akaun)}</dd></div><div><dt>Nama akaun</dt><dd>${esc(bk.nama || 'Juara Travel & Tours Sdn Bhd')}</dd></div>${inv ? `<div><dt>Rujukan</dt><dd class="num">${esc(inv)}</dd></div>` : ''}</dl>
+      <p class="redup kecil" style="margin:0">Selepas pindahan, hantar resit bank melalui WhatsApp. Staf Juara sahkan dan resit rasmi masuk dalam apps.</p>` : `<p class="redup" style="margin:0">Staf Juara akan beri butiran akaun bank dan sahkan bayaran anda. Resit rasmi akan masuk dalam apps.</p>`}
+      <a class="btn penuh" href="${wa(mesej)}" target="_blank" rel="noopener">${adaBank ? 'Hantar resit bank melalui WhatsApp' : 'WhatsApp Juara untuk butiran bank'}</a>
+    </section>
+    <a href="${esc(b.balik || '#/')}" style="text-align:center">${esc(b.labelBalik || 'Kembali')}</a>
+  </div>`;
 }
 function vBayar() {
   const b = S.bayar;
@@ -1717,7 +1764,7 @@ function vInvois(id, t) {
 function bayarInvois(id, t) {
   const x = S.demo && demoInvois()[id] ? { data: demoInvois()[id].data } : (S.invois || {})[id]; if (!x || !x.data) return;
   const v = x.data, bk = BILIK.find(([k]) => k === v.bilik);
-  S.bayar = { invois: { id, t }, jemaah: v.jemaah || [], id: '', kod: v.kod, d: v.tarikh, pakej: v.pakej, nama: v.nama, tel: '', emel: '', bil: v.bil, bilik: v.bilik, bilikN: bk ? bk[1] : v.bilik, insurans: v.insurans, tren: v.tren, lawatan: v.jenis === 'lawatan',
+  S.bayar = { invois: { id, t }, noInvois: v.invois || "", jemaah: v.jemaah || [], id: '', kod: v.kod, d: v.tarikh, pakej: v.pakej, nama: v.nama, tel: '', emel: '', bil: v.bil, bilik: v.bilik, bilikN: bk ? bk[1] : v.bilik, insurans: v.insurans, tren: v.tren, lawatan: v.jenis === 'lawatan',
     jumlah: (v.depositPerlu || 0) + (v.insurans || 0) + (v.tren || 0), jumlahPenuh: v.jumlah || 0, adaEmel: !!v.emel, balik: '#/invois/' + encodeURIComponent(id) + '/' + t };
   location.hash = '#/bayar';
 }
@@ -1908,7 +1955,8 @@ function vAdmin() {
   if (!S.user) return kosong('IL-09', 'Log masuk', 'Log masuk staf diperlukan', 'Log masuk dengan akaun Google staf Juara.', `<a class="btn" href="#/masuk">Log masuk</a>`);
   if (!S.admin) { muatAdmin(); return rangka(1, 60) + rangka(5, 44); }
   if (S.admin.ralat) return kosong('IL-09', 'Tiada akses', 'Tiada akses', esc(S.admin.ralat), '');
-  const tabStaf = `<div class="cips tab-staf" role="tablist">${[['daftar', 'Pendaftaran'], ['dokumen', 'Dokumen jemaah'], ['aduan', 'Aduan'], ['pesanan', 'JShop']].map(([k, n]) => `<button type="button" role="tab" class="cip" aria-pressed="${(S.adminTab || 'daftar') === k}" data-aksi="admin-tab" data-nilai="${k}">${n}</button>`).join('')}</div>`;
+  const tabStaf = `<div class="cips tab-staf" role="tablist">${[['daftar', 'Pendaftaran'], ['bayaran', 'Bayaran'], ['dokumen', 'Dokumen jemaah'], ['aduan', 'Aduan'], ['pesanan', 'JShop']].map(([k, n]) => `<button type="button" role="tab" class="cip" aria-pressed="${(S.adminTab || 'daftar') === k}" data-aksi="admin-tab" data-nilai="${k}">${n}</button>`).join('')}</div>`;
+  if (S.adminTab === 'bayaran') return `<h1>Panel staf</h1>${tabStaf}${vAdminBayaran()}`;
   if (S.adminTab === 'dokumen') return `<h1>Panel staf</h1>${tabStaf}${vAdminDok()}`;
   if (S.adminTab === 'aduan') return `<h1>Panel staf</h1>${tabStaf}${vAdminAduan()}`;
   if (S.adminTab === 'pesanan') return `<h1>Panel staf</h1>${tabStaf}${vAdminPesanan()}`;
@@ -1923,6 +1971,90 @@ function vAdmin() {
     <thead><tr style="text-align:left;color:var(--kelabu)">${['Masa', 'Jenis', 'Nama', 'Telefon', 'Kursus / Pakej', 'Anggaran umrah', 'Bil.', 'Status tempahan'].map(h => `<th style="padding:10px 12px;border-bottom:1px solid var(--garis)">${h}</th>`).join('')}</tr></thead>
     <tbody>${rows.map(r => `<tr>${[tTkh(r.masa), r.jenis, r.nama, `<a href="https://wa.me/${esc(String(r.tel).replace(/\D/g, '').replace(/^0/, '60'))}" target="_blank" rel="noopener">${esc(r.tel)}</a>`, (r.jenis === 'kursus' && Array.isArray(r.peserta) && r.peserta.length ? esc(r.sesi) + `<div class="kecil redup" style="margin-top:4px">${r.peserta.map((p, i) => `${i + 2}. ${esc(p.nama)} · ${esc(p.tel)}`).join('<br>')}</div>` : '') || esc(r.jenis === 'kursus' ? r.sesi : [r.pakej, r.tarikh, r.bilik, r.tahunDaftar && 'Daftar TH: ' + r.tahunDaftar, r.simpananTH && 'Simpanan RM15,000: ' + r.simpananTH, r.voucher && r.voucher.kod && 'Voucher ' + r.voucher.kod + ' -RM' + r.voucher.diskaun, r.mutawwif && 'Mutawwif ' + r.mutawwif.nama].filter(Boolean).join(' · ')) + butirOta(r) + (Array.isArray(r.jemaah) && r.jemaah.length ? `<div class="kecil redup" style="margin-top:4px">${r.jemaah.map((j, i) => `${i + 1}. ${j.nama ? esc(j.nama) : '<i>nama belum diisi</i>'}${j.ins ? ' · takaful' : ''}${j.tren ? ' · tren' : ''}`).join('<br>')}</div>` : ''), esc(r.anggaran ? (/^\d{4}-\d{2}$/.test(r.anggaran) ? fBulan(r.anggaran) : r.anggaran) : ''), r.bil].map((c, i) => `<td style="padding:10px 12px;border-bottom:1px solid #F0EEEC">${i === 3 || i === 4 || i === 5 ? c : esc(c)}</td>`).join('')}<td style="padding:10px 12px;border-bottom:1px solid #F0EEEC">${r.jenis === 'tempah' ? `<select class="input kecil-input" data-tempah-status="${esc(r.id)}">${[['baru', 'Baru'], ['diproses', 'Sedang diproses'], ['disahkan', 'Disahkan (dalam TravelDesk)'], ['batal', 'Batal']].map(([k, n]) => `<option value="${k}"${(r.status || 'baru') === k ? ' selected' : ''}>${n}</option>`).join('')}</select>` : ''}</td></tr>`).join('')}</tbody>
   </table></div>`;
+}
+/* ===== Staf: buku rekod bayaran =====
+   Setiap bayaran dalam apps (CHIP, pindahan bank disahkan staf, ujian). Tanda "Sudah direkod dalam Airis" selepas masukkan
+   dalam akaun jemaah di Airis, supaya baki jemaah dalam apps tepat. */
+function vAdminBayaran() {
+  const A = S.adminBayar;
+  if (!A) { muatAdminBayaran(); return rangka(3, 60); }
+  if (A.ralat) return `<p class="vc-ralat">${esc(A.ralat)}</p>`;
+  const tapis = S.adminBayarTapis || 'airis', g = A.gerbang || {};
+  const rows = A.bayaran.filter(b => tapis === 'semua' ? true : tapis === 'ujian' ? b.ujian : !b.ujian && b.airis.status !== 'direkod');
+  const sebenar = A.bayaran.filter(b => !b.ujian), belum = sebenar.filter(b => b.airis.status !== 'direkod');
+  const jum = L => L.reduce((s, b) => s + (+b.jumlah || 0), 0);
+  const tTkh = s => s ? new Date(s).toLocaleString('ms-MY', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : '';
+  return `
+  <div class="kad pad baris" style="flex-wrap:wrap;gap:12px;justify-content:space-between">
+    <span><b>Gerbang bayaran CHIP:</b> ${g.keadaan === 'gangguan' ? `<span class="lencana">Gangguan sejak ${tTkh(g.sejak)}</span>` : g.keadaan === 'tutup' ? '<span class="lencana">Belum diaktifkan</span>' : '<span class="lencana hijau">Berjalan</span>'}${g.disemak ? `<span class="kecil redup"> · disemak ${tTkh(g.disemak)}</span>` : ''}</span>
+    <button class="btn garis kecil" type="button" data-aksi="muat-csv-bayaran">Muat turun Excel (CSV)</button>
+  </div>
+  <div class="grid-2" style="margin:12px 0">
+    <div class="kad pad"><span class="kecil redup">Belum direkod dalam Airis</span><br><b class="num" style="font-size:22px">${rm(jum(belum))}</b> <span class="kecil redup">(${belum.length} bayaran)</span></div>
+    <div class="kad pad"><span class="kecil redup">Jumlah diterima dalam apps (${A.bayaran.length >= 300 ? '300 terkini' : 'semua'})</span><br><b class="num" style="font-size:22px">${rm(jum(sebenar))}</b></div>
+  </div>
+  ${A.semak.length ? `<section class="kad pad stack" style="gap:10px;border-left:4px solid var(--merah)"><h2 style="margin:0;font-size:1.05rem">Perlu tindakan staf (${A.semak.length})</h2>
+    <p class="kecil redup" style="margin:0">Wang masuk tetapi tempahan tidak boleh ditanda dibayar (bayaran kedua, tempahan dibatalkan, atau jumlah tidak sama). Pulangkan wang atau laraskan dalam Airis.</p>
+    ${A.semak.map(s => `<div class="baris" style="flex-wrap:wrap;gap:8px;justify-content:space-between;border-top:1px solid var(--garis);padding-top:8px"><span><b>${esc(s.nama)}</b> · ${esc(s.invois || s.pendaftaran)} · ${rm((s.jumlahSen || 0) / 100)}${s.ujian ? ' · ujian' : ''}<br><span class="kecil redup">${esc(s.sebab)} · ${tTkh(s.masa)} · CHIP ${esc(s.chipId)}</span></span><button class="btn garis kecil" type="button" data-aksi="bayaran-semak-selesai" data-nilai="${esc(s.id)}">Tanda selesai</button></div>`).join('')}
+  </section>` : ''}
+  <details class="kad pad" style="margin:12px 0"${A.bukaManual ? ' open' : ''}><summary><b>Sahkan pindahan bank atau tunai</b> <span class="kecil redup">(bila gerbang ada gangguan)</span></summary>
+    <div class="stack" style="gap:10px;margin-top:12px;max-width:520px">
+      <label class="medan">No invois (INV...)<input class="input" id="bm-id" placeholder="INV241210-ABC123"></label>
+      <label class="medan">Jumlah diterima (RM)<input class="input" id="bm-jumlah" type="number" inputmode="decimal" step="0.01"></label>
+      <label class="medan">Kaedah<select class="input" id="bm-kaedah"><option>Pindahan bank</option><option>DuitNow</option><option>Tunai di cawangan</option></select></label>
+      <label class="medan">Rujukan bayaran (no rujukan bank)<input class="input" id="bm-rujukan"></label>
+      ${A.ralatManual ? `<p class="vc-ralat" role="alert">${esc(A.ralatManual)}</p>` : ''}
+      <button class="btn" type="button" data-aksi="bayaran-manual"${A.proses ? ' disabled' : ''}>${A.proses ? 'Menyimpan…' : 'Sahkan bayaran dan keluarkan resit'}</button>
+      <p class="kecil redup" style="margin:0">Pastikan wang sudah masuk akaun bank Juara sebelum sahkan. Tempahan ditanda dibayar, resit masuk apps pelanggan, ejen dimaklumkan.</p>
+    </div>
+  </details>
+  <div class="cips" role="group" aria-label="Tapis bayaran">${[['airis', 'Belum direkod dalam Airis'], ['semua', 'Semua'], ['ujian', 'Ujian']].map(([k, n]) => `<button type="button" class="cip" aria-pressed="${tapis === k}" data-aksi="bayaran-tapis" data-nilai="${k}">${n}</button>`).join('')}</div>
+  <p class="kecil redup">${rows.length} bayaran</p>
+  <div class="kad" style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:14px;min-width:820px">
+    <thead><tr style="text-align:left;color:var(--kelabu)">${['Masa', 'Resit', 'Nama', 'Pakej', 'Jumlah', 'Kaedah', 'Airis'].map(h => `<th style="padding:10px 12px;border-bottom:1px solid var(--garis)">${h}</th>`).join('')}</tr></thead>
+    <tbody>${rows.map(b => `<tr>${[tTkh(b.masa), esc(b.resit) + (b.invois ? `<br><span class="kecil redup">${esc(b.invois)}</span>` : ''), esc(b.nama) + `<br><span class="kecil redup">${esc(b.tel)}${b.ejen ? ' · ejen ' + esc(b.ejen) : ''}</span>`, esc(b.pakej) + (b.tarikh ? `<br><span class="kecil redup">${fTkh(b.tarikh, 1)}</span>` : ''), `<b class="num">${rm(b.jumlah)}</b>${b.ujian ? '<br><span class="kecil redup">ujian</span>' : ''}`, esc(b.kaedah) + `<br><span class="kecil redup">${b.sumber === 'manual' ? 'disahkan ' + esc(b.oleh) : esc(b.sumber)}${b.rujukan ? ' · ' + esc(b.rujukan) : ''}</span>`,
+      b.airis.status === 'direkod' ? `<span class="lencana hijau">Direkod</span>${b.airis.trxId ? `<br><span class="kecil redup">${esc(b.airis.trxId)}</span>` : ''}` : b.ujian ? '<span class="kecil redup">Tidak perlu</span>' : `<button class="btn kecil" type="button" data-aksi="bayaran-airis" data-nilai="${esc(b.resit)}">Sudah direkod</button>`
+    ].map(c => `<td style="padding:10px 12px;border-bottom:1px solid var(--garis);vertical-align:top">${c}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="7" style="padding:16px" class="redup">Tiada bayaran.</td></tr>`}</tbody>
+  </table></div>`;
+}
+async function muatAdminBayaran() {
+  if (muatAdminBayaran.sedang) return; muatAdminBayaran.sedang = true;
+  try { const d = await apiDok('/admin/bayaran'); S.adminBayar = { ...d, bukaManual: S.adminBayar && S.adminBayar.bukaManual }; }
+  catch (e) { S.adminBayar = { ralat: e.message }; }
+  muatAdminBayaran.sedang = false; render(false);
+}
+async function aksiAdminBayaran(a, v) {
+  const A = S.adminBayar || {};
+  try {
+    if (a === 'bayaran-tapis') { S.adminBayarTapis = v; render(false); return; }
+    if (a === 'muat-csv-bayaran') {
+      const blob = await apiDok('/admin/bayaran?format=csv', { blob: true });
+      const el = document.createElement('a'); el.href = URL.createObjectURL(blob); el.download = `bayaran-juara-${hariIni()}.csv`; document.body.appendChild(el); el.click(); el.remove(); return;
+    }
+    if (a === 'bayaran-airis') {
+      const trxId = prompt('No transaksi dalam Airis (boleh kosong):', '');
+      if (trxId === null) return;
+      await apiDok('/admin/bayaran/airis', { method: 'POST', body: JSON.stringify({ resit: v, trxId }) });
+      toast('Ditanda sudah direkod dalam Airis');
+    }
+    if (a === 'bayaran-semak-selesai') {
+      const tindakan = prompt('Tindakan yang diambil (contoh: wang dipulangkan, dilaras dalam Airis):', '');
+      if (!tindakan) return;
+      await apiDok('/admin/bayaran/semak', { method: 'POST', body: JSON.stringify({ id: v, tindakan }) });
+      toast('Ditanda selesai');
+    }
+    if (a === 'bayaran-manual') {
+      const id = ($('bm-id') || {}).value || '', jumlah = +(($('bm-jumlah') || {}).value || 0), kaedah = ($('bm-kaedah') || {}).value || '', rujukan = ($('bm-rujukan') || {}).value || '';
+      A.bukaManual = true; A.ralatManual = '';
+      if (!id.trim() || !(jumlah > 0) || !rujukan.trim()) { A.ralatManual = 'Isi no invois, jumlah dan rujukan bayaran.'; render(false); return; }
+      if (!confirm(`Sahkan ${rm(jumlah)} untuk ${id.trim()}? Pastikan wang sudah masuk akaun bank Juara.`)) return;
+      A.proses = true; render(false);
+      try { const r = await apiDok('/admin/bayaran/manual', { method: 'POST', body: JSON.stringify({ id: id.trim(), jumlah, kaedah, rujukan: rujukan.trim() }) }); toast('Bayaran disahkan. Resit ' + r.resit); }
+      catch (e) { A.ralatManual = e.message; A.proses = false; render(false); return; }
+      A.proses = false;
+    }
+    S.adminBayar = null; render(false);
+  } catch (e) { toast(e.message); }
 }
 async function muatAdmin() {
   if (muatAdmin.sedang) return; muatAdmin.sedang = true;
@@ -2205,11 +2337,23 @@ function vBayaran() {
   if (S.demo) return vBayaranContoh();
   return perluData(r => {
     const b = r.bayaran;
-    return penyataBayaran({ pakej: tajukKes(r.pakej), berlepas: r.berlepas, jumlah: b.jumlah, dibayar: b.dibayar, baki: b.baki,
+    // Bayaran dalam apps yang staf belum rekod dalam akaun Airis: dikira dalam baki supaya jemaah nampak angka terkini
+    muatBayaranSaya();
+    const belum = (S.bayaranSaya || []).filter(x => !x.ujian && !x.diAiris && (!r.berlepas || !x.tarikh || String(x.tarikh).slice(0, 10) === String(r.berlepas).slice(0, 10)));
+    const tambah = belum.reduce((s, x) => s + (+x.jumlah || 0), 0), baki = Math.max(0, b.baki - tambah);
+    return penyataBayaran({ pakej: tajukKes(r.pakej), berlepas: r.berlepas, jumlah: b.jumlah, dibayar: b.dibayar + tambah, baki,
       pecahan: [['Harga pakej', rm(b.harga)]].concat(b.upgrade ? [['Naik taraf', rm(b.upgrade)]] : [], b.tambahan ? [['Tambahan', rm(b.tambahan)]] : [], b.diskaun ? [['Diskaun', '- ' + rm(b.diskaun)]] : []),
-      aksi: b.baki > 0 ? `<a class="btn penuh" href="${wa(`Assalamualaikum Juara Travel. Saya ingin bayar baki ${rm(b.baki)} untuk ${tajukKes(r.pakej)}${r.berlepas ? ', berlepas ' + fTkh(r.berlepas, 1) : ''}.`)}" target="_blank" rel="noopener">Hubungi Juara untuk bayar baki</a>` : '',
-      nota: b.baki > 0 ? 'Bayaran baki terus dalam apps akan dibuka kemudian.' : '' });
+      sejarah: belum.length ? belum.map(x => ['Bayaran dalam apps', x.masa, (x.kaedah || '') + ' · ' + x.resit, +x.jumlah || 0]) : undefined,
+      aksi: baki > 0 ? `<a class="btn penuh" href="${wa(`Assalamualaikum Juara Travel. Saya ingin bayar baki ${rm(baki)} untuk ${tajukKes(r.pakej)}${r.berlepas ? ', berlepas ' + fTkh(r.berlepas, 1) : ''}.`)}" target="_blank" rel="noopener">Hubungi Juara untuk bayar baki</a>` : '',
+      nota: [tambah > 0 ? `Termasuk ${rm(tambah)} yang anda bayar dalam apps. Staf Juara sedang kemas kini akaun anda.` : '', baki > 0 ? 'Bayaran baki terus dalam apps akan dibuka kemudian.' : ''].filter(Boolean).join(' ') });
   });
+}
+async function muatBayaranSaya() {
+  if (!S.user || muatBayaranSaya.sedang || (S.bayaranSayaT && Date.now() - S.bayaranSayaT < 120e3)) return;
+  muatBayaranSaya.sedang = true; S.bayaranSayaT = Date.now();
+  try { const d = await apiDok('/bayaran-saya'); const lama = JSON.stringify(S.bayaranSaya || []); S.bayaranSaya = d || []; if (JSON.stringify(S.bayaranSaya) !== lama) render(false); }
+  catch (e) { /* senyap: baki Airis tetap dipapar */ }
+  muatBayaranSaya.sedang = false;
 }
 function vPersediaan() {
   if (S.demo) return vPersediaanContoh();
@@ -3134,6 +3278,8 @@ document.addEventListener('click', e => {
   else if (a === 'kaedah') { S.kaedah = v; render(false); }
   else if (a === 'bayar-ujian') bayarUjian();
   else if (a === 'bayar-chip') bayarChip();
+  else if (['bayaran-tapis', 'muat-csv-bayaran', 'bayaran-airis', 'bayaran-semak-selesai', 'bayaran-manual'].includes(a)) aksiAdminBayaran(a, v);
+  else if (a === 'gerbang-cuba') statusGerbang(true).then(g => { if (g && g.keadaan === 'ok') { if (S.bayar) S.bayar.gangguan = false; toast('Bayaran dalam talian sudah pulih'); } else toast('Masih ada gangguan. Cuba lagi sebentar.'); render(false); });
   else if (a === 'cetak') window.print();
   else if (a === 'kod-buka') { S.kodBuka = v; S.kodBaru = null; render(false); setTimeout(() => { const x = document.querySelector('.kod-borang input'); if (x) x.focus(); }, 30); }
   else if (a === 'tt-padam') aturTandatangan();
@@ -3174,7 +3320,7 @@ document.addEventListener('click', e => {
   else if (a === 'lawatan-semula') { S.lawatanRalat = ''; render(false); }
   else if (a === 'dok-buka') { S.dokBuka = S.dokBuka === v ? null : v; if (!(S.dokMrz && S.dokMrz.id === v)) S.dokMrz = null; render(false); }
   else if (a === 'dok-padam') { if (S.dokPadam !== v) { S.dokPadam = v; toast('Tekan sekali lagi untuk buang ahli dan dokumennya'); } else { apiDok('/dokumen/padam', { method: 'POST', body: JSON.stringify({ id: v }) }).then(() => { S.dok = null; S.dokBuka = null; toast('Ahli dibuang'); muatDok(); }).catch(e => toast(e.message)); } }
-  else if (a === 'admin-tab') { S.adminTab = v; render(false); }
+  else if (a === 'admin-tab') { S.adminTab = v; if (v === 'bayaran') S.adminBayar = null; render(false); }
   else if (a === 'admin-dok-tapis') { S.adminDokTapis = v; render(false); }
   else if (a === 'dok-lihat') lihatDok(el.dataset.id, el.dataset.jenis);
   else if (a === 'dok-terima') statusDok(el.dataset.id, el.dataset.jenis, 'diterima');

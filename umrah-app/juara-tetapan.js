@@ -87,7 +87,8 @@ const JT = {
   // Gerbang pembayaran. penyedia: '' = skrin bayaran contoh (tiada caj). 'chip' = CHIP Collect untuk umrah, percutian dan invois ejen
   // (server mesti ada CHIP_API=ya, CHIP_BRAND_ID dan rahsia CHIP_KEY). mod 'ujian' = papar jalur ujian (kunci ujian CHIP, kad ujian).
   // JShop dan Juara Kasih kekal dengan skrin contoh (ditahan). Badal dan DIY Trip dihantar sebagai permintaan bila penyedia 'chip'.
-  bayaran: { mod: 'ujian', penyedia: '', akhirHari: 45 },
+  // bank: akaun Juara untuk pindahan bila gerbang ada gangguan. Isi bila Juara sahkan; kosong = butang minta butiran melalui WhatsApp.
+  bayaran: { mod: 'ujian', penyedia: '', akhirHari: 45, bank: { nama: '', bank: '', akaun: '' } },
 
   // Mata Juara (loyalty). Cadangan awal, tukar ikut keputusan Juara.
   mata: { rmSeMata: 10, rmSe100: 10, bonusRujukan: 1000, bonusKursus: 100, bonusTestimoni: 200 },
