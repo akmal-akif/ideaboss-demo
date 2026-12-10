@@ -1119,6 +1119,7 @@ function vTempah(id, kod) {
       <p class="kecil redup" style="margin:-8px 0 0">${ejen ? 'Invois dan pautan bayaran dihantar ke WhatsApp ini. Pelanggan log masuk apps dengan nombor yang sama untuk ikut status tempahan.' : 'Kami hubungi nombor ini untuk urusan tempahan dan hantar resit ke emel ini.'}</p>
       <label class="medan">Nama penuh${ejen ? ' pelanggan' : ''}<input class="input" name="nama" autocomplete="${ejen ? 'off' : 'name'}" required value="${esc(draf.nama || (!ejen && S.user && S.user.displayName) || '')}"></label>
       <label class="medan">Nombor telefon (WhatsApp)<input class="input" name="tel" type="tel" inputmode="tel" autocomplete="${ejen ? 'off' : 'tel'}" placeholder="012-345 6789" required value="${esc(draf.tel || '')}"></label>
+      <label class="medan">No kad pengenalan${ejen ? ' pelanggan (pilihan)' : ''}<input class="input num" name="ic" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="000000-00-0000" value="${esc(draf.ic || (!ejen && store.get(icKunci(), '')) || '')}"><span class="kecil redup">Untuk padankan tempahan dengan rekod Juara. Tidak dikongsi dengan pihak lain.</span></label>
       <label class="medan">Emel (untuk resit)<input class="input" name="emel" type="email" inputmode="email" autocomplete="${ejen ? 'off' : 'email'}" value="${esc(draf.emel || (!ejen && S.user && S.user.email) || '')}"></label>
       ${ejen ? '' : `<label class="medan">Kod rujukan (pilihan)<input class="input" name="ruj" autocapitalize="characters" placeholder="Contoh: JT4K9Q2A" value="${esc(draf.ruj || store.get('ruj', ''))}"></label>`}
       <label class="medan">Nota (pilihan)<textarea class="input" name="nota" placeholder="Contoh: warga emas, perlu kerusi roda">${esc(draf.nota || '')}</textarea></label>
@@ -1226,7 +1227,7 @@ async function bayarChip() {
       let url;
       if (!b.invois) {
         // Rekod tempahan disimpan dahulu (menunggu bayaran), kemudian server beri pautan CHIP
-        const r = simpanTuntut(await hantarDaftar({ jenis: b.lawatan ? 'lawatan' : 'tempah', jemaah: b.jemaah || [], insurans: b.insurans || 0, tren: b.tren || 0, tarikhId: b.tarikhId || '', nama: b.nama, tel: b.tel, emel: b.emel || b.emelChip || '', bil: b.bil, pakej: b.pakej, tarikh: b.d, kod: b.kod, bilik: b.bilik, nota: b.nota || '', voucher: b.voucher || '', setuju: true, cara: 'chip' }));
+        const r = simpanTuntut(await hantarDaftar({ jenis: b.lawatan ? 'lawatan' : 'tempah', ic: b.ic || '', jemaah: b.jemaah || [], insurans: b.insurans || 0, tren: b.tren || 0, tarikhId: b.tarikhId || '', nama: b.nama, tel: b.tel, emel: b.emel || b.emelChip || '', bil: b.bil, pakej: b.pakej, tarikh: b.d, kod: b.kod, bilik: b.bilik, nota: b.nota || '', voucher: b.voucher || '', setuju: true, cara: 'chip' }));
         if (S.vc) { delete S.vc.umrah; delete S.vc.lawatan; }
         if (r && r.id && r.t) { b.invois = { id: r.id, t: r.t }; b.balik = '#/invois/' + encodeURIComponent(r.id) + '/' + r.t; b.labelBalik = 'Lihat tempahan'; }
         if (r && r.invois) b.noInvois = r.invois;
@@ -1351,7 +1352,7 @@ function bayarUjian() {
       else fetch(apiUrl('/invois/bayar'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, t, resit: b.resit, kaedah: b.kaedah }), keepalive: true }).then(() => { if (S.invois) delete S.invois[id]; muatTempahanApps(); }).catch(() => {});
       render(); return;
     }
-    hantarDaftar({ jenis: b.lawatan ? 'lawatan' : 'tempah', dibayar: b.jumlah, jemaah: b.jemaah || [], insurans: b.insurans || 0, tren: b.tren || 0, tarikhId: b.tarikhId || '', nama: b.nama, tel: b.tel, emel: b.emel, bil: b.bil, pakej: b.pakej, tarikh: b.d, kod: b.kod, bilik: b.bilik, nota: [b.nota, `Deposit UJIAN ${rm(b.jumlah)} · ${b.kaedah} · resit ${b.resit}`].filter(Boolean).join(' | '), resit: b.resit, kaedah: b.kaedah, voucher: b.voucher || '', setuju: true }, true).then(simpanTuntut).then(() => muatTempahanApps()).catch(() => {});
+    hantarDaftar({ jenis: b.lawatan ? 'lawatan' : 'tempah', ic: b.ic || '', dibayar: b.jumlah, jemaah: b.jemaah || [], insurans: b.insurans || 0, tren: b.tren || 0, tarikhId: b.tarikhId || '', nama: b.nama, tel: b.tel, emel: b.emel, bil: b.bil, pakej: b.pakej, tarikh: b.d, kod: b.kod, bilik: b.bilik, nota: [b.nota, `Deposit UJIAN ${rm(b.jumlah)} · ${b.kaedah} · resit ${b.resit}`].filter(Boolean).join(' | '), resit: b.resit, kaedah: b.kaedah, voucher: b.voucher || '', setuju: true }, true).then(simpanTuntut).then(() => muatTempahanApps()).catch(() => {});
     if (S.vc) { delete S.vc.umrah; delete S.vc.lawatan; }
     render();
   }, k === 'fpx' ? 2600 : 1400);
@@ -1469,6 +1470,8 @@ async function masukKod(f) {
     if (!r.ok) throw new Error(j.ralat || 'Kod tidak dapat disahkan. Cuba lagi.');
     if (j.data.token) await AUTH.signInWithCustomToken(j.data.token);
     S.drafKod = null; S.tempahanApps = null; S.user = AUTH.currentUser;
+    // IC yang baru disahkan dengan kod diingat pada akaun ini: borang Maklumat jemaah terisi, dan rekod Juara dicari sendiri
+    if (S.user && !store.get(icKunci(), '')) store.set(icKunci(), icNo);
     toast(j.data.nama ? 'Selamat datang, ' + tajukKes(j.data.nama) : 'Tempahan disambung ke akaun anda');
     location.hash = '#/saya'; muatTempahanApps();
   } catch (e) { salah.textContent = e.message; btn.disabled = false; btn.textContent = 'Masuk'; }
@@ -2805,7 +2808,7 @@ async function mampatGambar(fail) {
     return c.toDataURL('image/jpeg', 0.85);
   } finally { URL.revokeObjectURL(url); }
 }
-const tarikhBerlepasSaya = () => { const t = (S.saya || []).map(x => x.berlepas).filter(d => d && d >= hariIni()).sort()[0]; return t || ''; };
+const tarikhBerlepasSaya = () => { const t = (S.saya || []).map(x => x.berlepas).filter(d => d && d >= hariIni()).sort()[0]; return t || (S.tempahanApps || []).filter(x => x.status !== 'batal' && x.status !== 'invois').map(x => x.tarikh).filter(d => d && d >= hariIni()).sort()[0] || ''; };
 
 /* Kamera imbas pasport: video skrin penuh dengan bingkai. Gambar diambil sendiri bila pasport jelas dan tidak bergerak,
    kemudian jemaah semak gambar sebelum dihantar. Jika kamera tiada, buka pemilih fail. */
@@ -3002,7 +3005,7 @@ function borangAhli(a, demo) {
       <label class="medan">Nama penuh seperti pasport<input class="input" name="nama" value="${esc(a.nama || (baru && !(S.dok || []).length && S.user ? (S.user.displayName || '') : ''))}" required></label>
       <label class="medan">Hubungan dengan anda<select class="input" name="hubungan">${HUBUNGAN.filter(h => h !== 'Saya' || baru && !(S.dok || []).some(x => x.hubungan === 'Saya') || a.hubungan === 'Saya').map(h => `<option${(a.hubungan || '') === h ? ' selected' : ''}>${h}</option>`).join('')}</select></label>
       <label class="medan">Tarikh berlepas (jika tahu)<input class="input" type="date" name="berlepas" value="${esc(a.berlepas || (baru ? tarikhBerlepasSaya() : ''))}"></label>
-      <label class="medan">No kad pengenalan${icPasport ? ' (dari pasport)' : ''}<input class="input" name="ic" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="Contoh: 680314015555" value="${esc(icPasport || m.ic || '')}"${icPasport ? ' readonly' : ''} required></label>
+      <label class="medan">No kad pengenalan${icPasport ? ' (dari pasport)' : ''}<input class="input" name="ic" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="Contoh: 680314015555" value="${esc(icPasport || m.ic || ((baru ? !(S.dok || []).some(x => x.hubungan === 'Saya') : a.hubungan === 'Saya') ? store.get(icKunci(), '') : '') || '')}"${icPasport ? ' readonly' : ''} required></label>
       <label class="medan">No telefon jemaah<input class="input" name="tel" type="tel" inputmode="tel" value="${esc(m.tel || '')}" required></label>
       <label class="medan">Emel jemaah (pilihan)<input class="input" name="emel" type="email" inputmode="email" value="${esc(m.emel || '')}"></label>
       <label class="medan">Negara<input class="input" name="negara" value="${esc(m.negara || 'Malaysia')}"></label>
@@ -3507,17 +3510,21 @@ document.addEventListener('submit', e => {
     e.preventDefault();
     const d = Object.fromEntries(new FormData(f)), id = f.dataset.id, kod = f.dataset.kod;
     const tel = String(d.tel || '').replace(/[^\d+]/g, '');
-    const salah = !String(d.nama || '').trim() ? 'Sila isi nama penuh.' : tel.replace(/\D/g, '').length < 9 ? 'Sila isi nombor telefon yang sah.' : '';
+    const icNo = String(d.ic || '').replace(/\D/g, ''), icOk = /^\d{12}$/.test(icNo) && +icNo.slice(2, 4) >= 1 && +icNo.slice(2, 4) <= 12 && +icNo.slice(4, 6) >= 1 && +icNo.slice(4, 6) <= 31;
+    const salah = !String(d.nama || '').trim() ? 'Sila isi nama penuh.' : tel.replace(/\D/g, '').length < 9 ? 'Sila isi nombor telefon yang sah.'
+      : (icNo || (!modEjen() && e.submitter && e.submitter.value === 'bayar')) && !icOk ? 'Sila isi no kad pengenalan 12 digit yang sah.' : '';
     if (salah) { $('ralat-tempah').textContent = salah; $('ralat-tempah').style.color = 'var(--merah)'; return; }
     const p = cariPakej(id), t = p.tarikh.find(x => x.kod === kod), bk = BILIK.find(([k]) => k === d.bilik);
     jmSimpan(); const J = jmBersih(jmSenarai('u:' + id + ':' + kod, +d.bil || 1), adaTambahUmrah(p));
-    S.bilik[id] = d.bilik; S.bil[id] = +d.bil; S.draf = { nama: d.nama, tel: d.tel, emel: d.emel, nota: d.nota, ruj: d.ruj };
+    S.bilik[id] = d.bilik; S.bil[id] = +d.bil; S.draf = { nama: d.nama, tel: d.tel, emel: d.emel, nota: d.nota, ruj: d.ruj, ic: d.ic };
+    // IC pendaftar diingat pada akaun ini (telefon ini sahaja) supaya tempahan dipadankan dengan rekod Juara dan borang jemaah terisi
+    if (icOk && !modEjen() && S.user && !store.get(icKunci(), '')) store.set(icKunci(), icNo);
     const ruj = String(d.ruj || '').trim().toUpperCase(); if (ruj) d.nota = [d.nota && d.nota.trim(), 'Kod rujukan: ' + ruj].filter(Boolean).join(' | ');
     // Ejen pilih "pelanggan bayar terus di telefon ini" dengan CHIP: buat invois dahulu supaya tempahan milik pelanggan
     // (bukan akaun ejen), kemudian pelanggan tekan Bayar di halaman invois.
     if (e.submitter && (e.submitter.value === 'invois' || (e.submitter.value === 'bayar' && modEjen() && chipHidup()))) {
       const kU = kiraUmrah(t, d.bilik, +d.bil, jmBil(J, 'ins'), jmBil(J, 'tren')), btn = e.submitter;
-      const data = { jenis: 'tempah', cara: 'invois', jemaah: J, insurans: kU.insurans, tren: kU.tren, nama: String(d.nama).trim(), tel, emel: String(d.emel || '').trim(), bil: +d.bil, pakej: p.nama, tarikh: t.d, kod: t.kod, bilik: d.bilik, nota: (d.nota || '').trim(), setuju: true };
+      const data = { jenis: 'tempah', cara: 'invois', ic: icNo, jemaah: J, insurans: kU.insurans, tren: kU.tren, nama: String(d.nama).trim(), tel, emel: String(d.emel || '').trim(), bil: +d.bil, pakej: p.nama, tarikh: t.d, kod: t.kod, bilik: d.bilik, nota: (d.nota || '').trim(), setuju: true };
       S.invoisTel = S.invoisTel || {};
       if (S.demo) {
         const iid = 'demo-' + Date.now().toString(36), tok = Array.from({ length: 32 }, () => '0123456789abcdef'[Math.floor(Math.random() * 16)]).join('');
@@ -3531,14 +3538,14 @@ document.addEventListener('submit', e => {
     }
     if (e.submitter && e.submitter.value === 'bayar') {
       const kU = kiraUmrah(t, d.bilik, +d.bil, jmBil(J, 'ins'), jmBil(J, 'tren'));
-      S.bayar = { jemaah: J, id, kod, d: t.d, pakej: p.nama, nama: String(d.nama).trim(), tel, emel: String(d.emel || '').trim(), bil: +d.bil, bilik: d.bilik, bilikN: bk ? bk[1] : d.bilik, nota: (d.nota || '').trim(), insurans: kU.insurans, tren: kU.tren, jumlah: kU.bayar, jumlahPenuh: kU.jumlah, ...vcUntukBayar('umrah', kU.pakej, +d.bil) };
+      S.bayar = { ic: icNo, jemaah: J, id, kod, d: t.d, pakej: p.nama, nama: String(d.nama).trim(), tel, emel: String(d.emel || '').trim(), bil: +d.bil, bilik: d.bilik, bilikN: bk ? bk[1] : d.bilik, nota: (d.nota || '').trim(), insurans: kU.insurans, tren: kU.tren, jumlah: kU.bayar, jumlahPenuh: kU.jumlah, ...vcUntukBayar('umrah', kU.pakej, +d.bil) };
       location.hash = '#/bayar'; return;
     }
     const msg = ['Assalamualaikum Juara Travel. Saya ingin menempah:', `Pakej: ${p.nama}`, `Berlepas: ${fHari(t.d)}, ${fTkh(t.d, 1)} (${t.kod})`, `Bilik: ${bk ? bk[1] : d.bilik} · ${rm(t.bilik[d.bilik])} seorang`, `Bilangan: ${d.bil} orang`, `Jumlah anggaran: ${rm(t.bilik[d.bilik] * d.bil)} · deposit ${rm(JT.depositSeorang * d.bil)}`].concat(J.map((x, i) => `Jemaah ${i + 1}: ${x.nama || '(nama kemudian)'}${x.ins ? ' · takaful' : ''}${x.tren ? ' · tren' : ''}`), [`Nama: ${String(d.nama).trim()}`, `Telefon: ${tel}`]).concat(d.nota && d.nota.trim() ? [`Nota: ${d.nota.trim()}`] : []).join('\n');
     S.tempahWa = wa(msg); S.tempahSiap = kod;
     window.open(S.tempahWa, '_blank', 'noopener');
     // Simpan juga sebagai rekod bakal pelanggan untuk susulan staf
-    hantarDaftar({ jenis: 'tempah', jemaah: J, nama: d.nama, tel, bil: d.bil, pakej: p.nama, tarikh: t.d, kod: t.kod, bilik: d.bilik, nota: d.nota, setuju: true }, true).then(simpanTuntut).then(() => muatTempahanApps()).catch(() => {});
+    hantarDaftar({ jenis: 'tempah', ic: icOk ? icNo : '', jemaah: J, nama: d.nama, tel, bil: d.bil, pakej: p.nama, tarikh: t.d, kod: t.kod, bilik: d.bilik, nota: d.nota, setuju: true }, true).then(simpanTuntut).then(() => muatTempahanApps()).catch(() => {});
     render();
   }
 });
