@@ -557,6 +557,7 @@ function vUtama() {
     <button class="btn" type="submit">${ic('cari')}Cari pakej</button>
   </form>
   ${kadAcara()}
+  ${typeof gUntukAnda === 'function' ? gUntukAnda() : ''}
   ${typeof panelPromosi === 'function' ? panelPromosi() : ''}
   ${jalurVoucher()}
   ${panel('Pakej umrah', `<div class="rel">${kat.map(x => `<a class="kad-foto" href="#/pakej" data-aksi="kat" data-nilai="${esc(x.k)}">${gb(x.kod, '', '', x.k)}<span class="kf-teks"><span class="kf-kecil">${x.bil} pakej</span><b>${esc(x.k)}</b><span>Dari ${rm(x.min)}</span></span></a>`).join('')}${jubinLagi(kat.length, '#/pakej', 'Semua pakej umrah', `${pakejAktif().length} pakej, tarikh dan harga terkini`)}</div>`, `<a href="#/pakej">Semua</a>`)}
@@ -1462,7 +1463,7 @@ async function hantarDaftar(d, keepalive) {
   if (S.user) { try { h.Authorization = 'Bearer ' + await S.user.getIdToken(); } catch (e) { /* tanpa log masuk */ } }
   const ej = ejenAktif(); if (ej && !d.ejen) d = { ...d, ejen: ej.kod };
   const mt = d.jenis === 'tempah' && typeof mtwPilih === 'function' && mtwPilih(); if (mt && !mt.contoh && !d.mutawwif) d = { ...d, mutawwif: mt.kod };
-  const r = await fetch(api + '/daftar', { method: 'POST', headers: h, body: JSON.stringify(d), keepalive: !!keepalive });
+  const r = await fetch(api + '/daftar', { method: 'POST', headers: h, body: JSON.stringify(typeof gTambahDaftar === 'function' ? { ...d, ...gTambahDaftar() } : d), keepalive: !!keepalive });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.ralat || 'Pendaftaran gagal. Cuba lagi.');
   return j.data;
@@ -1809,6 +1810,7 @@ const NOTIS_PRIVASI = [
   ['Maklumat yang kami guna', 'Nama, nombor telefon, emel, nombor kad pengenalan, butiran pasport dan dokumen perjalanan anda.'],
   ['Untuk apa', 'Supaya kami boleh uruskan tempahan, visa, penerbangan, hotel, takaful dan bayaran anda dengan lancar, dan maklumkan perkembangan perjalanan anda.'],
   ['Siapa yang terima', 'Hanya pihak yang terlibat dengan perjalanan anda: syarikat penerbangan, hotel, pihak visa Arab Saudi, penyedia takaful dan ejen Juara anda.'],
+  ['Aktiviti dalam apps', 'Kami rekod pakej yang anda lihat dan tempah dalam apps, serta jenis peranti (contoh Android atau iPhone), untuk cadangkan pakej yang sesuai dan tambah baik apps. Rekod ini tanpa nama sehingga anda log masuk. Tawaran hanya dihantar jika anda bersetuju menerimanya.'],
   ['Kawalan di tangan anda', 'Anda boleh semak, betulkan atau tukar pilihan anda bila-bila masa di Akaun, atau hubungi Juara di 03-9226 7105.']
 ];
 const SALURAN_PEMASARAN = [['whatsapp', 'WhatsApp dan SMS'], ['emel', 'Emel'], ['telefon', 'Panggilan telefon']];
@@ -1990,11 +1992,13 @@ function vAdmin() {
   if (!S.user) return kosong('IL-09', 'Log masuk', 'Log masuk staf diperlukan', 'Log masuk dengan akaun Google staf Juara.', `<a class="btn" href="#/masuk">Log masuk</a>`);
   if (!S.admin) { muatAdmin(); return rangka(1, 60) + rangka(5, 44); }
   if (S.admin.ralat) return kosong('IL-09', 'Tiada akses', 'Tiada akses', esc(S.admin.ralat), '');
-  const tabStaf = `<div class="cips tab-staf" role="tablist">${[['daftar', 'Pendaftaran'], ['bayaran', 'Bayaran'], ['dokumen', 'Dokumen jemaah'], ['aduan', 'Aduan'], ['pesanan', 'JShop']].map(([k, n]) => `<button type="button" role="tab" class="cip" aria-pressed="${(S.adminTab || 'daftar') === k}" data-aksi="admin-tab" data-nilai="${k}">${n}</button>`).join('')}</div>`;
+  const tabStaf = `<div class="cips tab-staf" role="tablist">${[['daftar', 'Pendaftaran'], ['bayaran', 'Bayaran'], ['dokumen', 'Dokumen jemaah'], ['aduan', 'Aduan'], ['pesanan', 'JShop'], ...(typeof vAdminGrowth === 'function' ? [['pengguna', 'Pengguna'], ['growth', 'Laporan']] : [])].map(([k, n]) => `<button type="button" role="tab" class="cip" aria-pressed="${(S.adminTab || 'daftar') === k}" data-aksi="admin-tab" data-nilai="${k}">${n}</button>`).join('')}</div>`;
   if (S.adminTab === 'bayaran') return `<h1>Panel staf</h1>${tabStaf}${vAdminBayaran()}`;
   if (S.adminTab === 'dokumen') return `<h1>Panel staf</h1>${tabStaf}${vAdminDok()}`;
   if (S.adminTab === 'aduan') return `<h1>Panel staf</h1>${tabStaf}${vAdminAduan()}`;
   if (S.adminTab === 'pesanan') return `<h1>Panel staf</h1>${tabStaf}${vAdminPesanan()}`;
+  if (S.adminTab === 'pengguna' && typeof vAdminPengguna === 'function') return `<h1>Panel staf</h1>${tabStaf}${vAdminPengguna()}`;
+  if (S.adminTab === 'growth' && typeof vAdminGrowth === 'function') return `<h1>Panel staf</h1>${tabStaf}${vAdminGrowth()}`;
   const rows = S.admin.data.filter(r => !S.adminJenis || r.jenis === S.adminJenis);
   const tTkh = s => s ? new Date(s).toLocaleString('ms-MY', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : '';
   return `
@@ -2610,6 +2614,7 @@ function vSaya() {
   </section>
   ${r ? kadPerjalanan(r) : ''}
   ${kadAcara()}
+  ${typeof gUntukAnda === 'function' ? gUntukAnda() : ''}
   ${aksiBulat([['dokumen', 'Dokumen', 'fail'], ['sejarah', 'Resit', 'resit'], ['perjalanan', 'Jadual', 'kalendar'], ['senarai-barang', 'Barang', 'beg'], ['panduan', 'Panduan', 'buku'], ['kursus', 'Kursus', 'kalendar'], ['lawatan', 'Percutian', 'kapal'], ['haji', 'Haji', 'ihram'], ['pakej', 'Umrah', 'cari'], ['kedai', 'JShop', 'troli'], ['voucher', 'Voucher', 'tiket']])}
   ${notis.length ? panel('Perlu tindakan', `<div class="senarai-baris">${notis.slice(0, 3).map(barisNotis).join('')}</div>`, notis.length > 3 ? '<a href="#/notifikasi">Semua</a>' : '') : ''}
   ${kadTempahanProses()}
@@ -3288,6 +3293,7 @@ function render(alih = true) {
   const key = location.hash;
   if (alih && key !== laluanLepas) { window.scrollTo(0, 0); $('isi').focus({ preventScroll: true }); }
   laluanLepas = key;
+  if (typeof gLaluan === 'function') { try { gLaluan(nama, args); } catch (e) { /* jejak tidak menjejaskan apps */ } }
 }
 
 function toast(t) {
