@@ -924,6 +924,23 @@ function vBantuan() {
     </aside>
   </div>`;
 }
+// Pembantu AI (server /bantuan/tanya). 503 = belum dihidupkan: guna jawapan Panduan biasa.
+async function tanyaAi(q) {
+  const sejarah = S.bual.slice(-6).map(m => ({ dari: m.dari, teks: m.teks || [m.tajuk, ...(m.langkah || [])].filter(Boolean).join('. ') }));
+  S.bual.push({ dari: 'saya', teks: q }, { dari: 'juara', teks: 'Sedang menaip...', menaip: true });
+  render(false); setTimeout(() => { const b = $('bual-senarai'); if (b) b.scrollTop = b.scrollHeight; }, 0);
+  let m;
+  try {
+    const r = await fetch(apiUrl('/bantuan/tanya'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q, sejarah }) });
+    const j = await r.json().catch(() => ({}));
+    if (r.status === 503) S.aiTutup = true;
+    m = r.ok ? { dari: 'juara', teks: j.data.teks, pautan: j.data.pautan ? [j.data.pautan, j.data.label || 'Buka'] : null, tanyaHq: j.data.hq } : jawabPanduan(null);
+  } catch (e) { m = jawabPanduan(null); }
+  if (m.tanyaHq) S.aduanTeks = q;
+  S.bual = S.bual.filter(x => !x.menaip); S.bual.push(m);
+  if (laluan().nama === 'bantuan') render(false);
+  setTimeout(() => { const b = $('bual-senarai'); if (b) b.scrollTop = b.scrollHeight; }, 0);
+}
 async function muatAduanSaya() {
   const api = (JT.apiJuara || '').replace(/\/$/, ''); if (!api || !S.user) return;
   S.aduanMuat = true;
@@ -932,8 +949,10 @@ async function muatAduanSaya() {
   S.aduanMuat = false; if (laluan().nama === 'bantuan') render(false);
 }
 function tanyaPanduan(q, p) {
+  const padan = p === undefined ? cariPanduan(q) : p;
+  if (!padan && p === undefined && JT.apiJuara && !S.demo && S.aiTutup !== true) return tanyaAi(q);
   S.bual.push({ dari: 'saya', teks: q });
-  S.bual.push(jawabPanduan(p === undefined ? cariPanduan(q) : p));
+  S.bual.push(jawabPanduan(padan));
   if (!(p || cariPanduan(q))) S.aduanTeks = q;
   render(false);
   setTimeout(() => { const b = $('bual-senarai'); if (b) b.scrollTop = b.scrollHeight; }, 0);
@@ -1663,6 +1682,7 @@ function vEjen() {
     ${e.cawangan ? `<span class="kecil">${esc(e.cawangan)}</span>` : ''}
     <div class="ke-kod"><span><span class="kecil">Kod ejen</span><b class="num">${esc(e.kod)}</b></span><button type="button" data-aksi="salin" data-nilai="${esc(e.kod)}" aria-label="Salin kod ejen">${ic('salin')}</button></div>
   </section>
+  ${typeof vStudio === 'function' ? `<a class="kad-studio" href="#/ejen/studio"><span class="ks-ikon">${ic('kongsi')}</span><span class="ks-teks"><b>Studio Posting</b><span>Caption menarik, poster dengan kod QR, dan pautan ejen automatik. Kongsi ke WhatsApp, Facebook, Instagram, TikTok dan lain-lain.</span></span>${ic('kanan')}</a>` : ''}
   ${panelKomisen(kom)}
   ${panel('Pautan rujukan anda', `<p class="kecil redup" style="margin:0">Sesiapa yang buka pautan ini dan daftar kursus, tempah umrah atau daftar minat haji akan direkod di bawah nama anda. Pelanggan yang log masuk kekal di bawah nama anda untuk pendaftaran seterusnya.</p>
     <div class="pautan-ejen num">${esc(link)}</div>
@@ -3282,7 +3302,7 @@ function render(alih = true) {
   jalur.hidden = !S.demo;
   if (S.demo) jalur.innerHTML = `<span>Mod demo: pakej dan tarikh sebenar dari sistem Juara. Nama dan bayaran rekaan.</span><button type="button" data-aksi="keluar-contoh">Keluar</button>`;
 
-  const V = { profil: vProfil, sejarah: vSejarah, resit: () => vResitBayaran(args[0]), notifikasi: vNotifikasi, 'senarai-barang': vSenaraiBarang, bantuan: vBantuan, haji: () => args[0] ? vHajiButiran(args[0]) : vHajiUtama(), lawatan: () => args[0] ? vLawatanButiran(args[0]) : vLawatan(), 'tempah-lawatan': () => vTempahLawatan(args[0], args[1]), dokumen: () => vDokumen(args[0]), mata: vMata, voucher: vVoucher, tempat: () => vTempat(args[0]), kedai: () => vKedai(args), panduan: () => vPanduan(args), bayar: vBayar, '': vUtama, pakej: () => args[0] ? vButiran(args[0]) : vPakej(), tempah: () => vTempah(args[0], args[1]), kursus: () => args[0] === 'kuiz' ? vKuiz() : vKursus(), invois: () => vInvois(args[0], args[1]), cawangan: vCawangan, solat: vSolat, masuk: vMasuk, persetujuan: vPersetujuan, privasi: vPrivasi, 'masuk-kod': () => vMasukKod(args[0]), ejen: vEjen, 'masuk-tel': vMasukTel, kredit: vKredit, admin: vAdmin, saya: vSaya, perjalanan: vPerjalanan, bayaran: vBayaran, persediaan: vPersediaan, akaun: vAkaun, badal: vBadal, mutawwif: () => { location.replace('#/pakej'); return ''; }, rancang: () => vRancang(args[0], args[1]), promosi: vPromosi };
+  const V = { profil: vProfil, sejarah: vSejarah, resit: () => vResitBayaran(args[0]), notifikasi: vNotifikasi, 'senarai-barang': vSenaraiBarang, bantuan: vBantuan, haji: () => args[0] ? vHajiButiran(args[0]) : vHajiUtama(), lawatan: () => args[0] ? vLawatanButiran(args[0]) : vLawatan(), 'tempah-lawatan': () => vTempahLawatan(args[0], args[1]), dokumen: () => vDokumen(args[0]), mata: vMata, voucher: vVoucher, tempat: () => vTempat(args[0]), kedai: () => vKedai(args), panduan: () => vPanduan(args), bayar: vBayar, '': vUtama, pakej: () => args[0] ? vButiran(args[0]) : vPakej(), tempah: () => vTempah(args[0], args[1]), kursus: () => args[0] === 'kuiz' ? vKuiz() : vKursus(), invois: () => vInvois(args[0], args[1]), cawangan: vCawangan, solat: vSolat, masuk: vMasuk, persetujuan: vPersetujuan, privasi: vPrivasi, 'masuk-kod': () => vMasukKod(args[0]), ejen: () => args[0] === 'studio' && typeof vStudio === 'function' ? vStudio() : vEjen(), 'masuk-tel': vMasukTel, kredit: vKredit, admin: vAdmin, saya: vSaya, perjalanan: vPerjalanan, bayaran: vBayaran, persediaan: vPersediaan, akaun: vAkaun, badal: vBadal, mutawwif: () => { location.replace('#/pakej'); return ''; }, rancang: () => vRancang(args[0], args[1]), promosi: vPromosi };
   $('isi').innerHTML = (modEjen() && ['pakej', 'tempah', ''].includes(nama) ? jalurEjen() : '') + (['pakej', 'tempah'].includes(nama) ? jalurMutawwif() : '') + (V[nama] || vUtama)();
   aturVideo();
   if (nama === 'persetujuan') aturTandatangan();
