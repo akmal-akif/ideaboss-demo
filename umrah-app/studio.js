@@ -13,7 +13,7 @@ const ST_GAYA = [
   ['rindu', 'Rindu Tanah Suci'], ['nilai', 'Apa yang anda dapat'], ['ringkas', 'Ringkas untuk Status']
 ];
 const ST_SAIZ = [['feed', 'Feed 4:5'], ['story', 'Story 9:16']];
-const ST_REKA = [['merah', 'Merah Juara'], ['foto', 'Foto penuh'], ['krim', 'Krim lembut']];
+const ST_REKA = [['merah', 'Merah Juara'], ['foto', 'Malam Haramain'], ['krim', 'Gerbang emas']];
 // Idea posting 7 hari: gaya dan cara pilih pakej untuk setiap hari
 const ST_MINGGU = [
   ['Isnin', 'seat', 'seat'], ['Selasa', 'keluarga', 'murah'], ['Rabu', 'soalan', 'awal'], ['Khamis', 'rindu', 'awal'],
@@ -198,59 +198,147 @@ async function stLukis() {
   const [foto, logo] = await Promise.all([src ? stMuatImej(src).catch(() => null) : null, stMuatImej('logo-juara.png').catch(() => null)]);
   await muatQr().catch(() => null);
   if (no !== stLukisNo) return;
-  const c = cv.getContext('2d'), MERAH = '#C8151B', GELAP = '#7A0E13', KRIM = '#FBF6EE';
+  const c = cv.getContext('2d'), MERAH = '#C8151B', GELAP = '#7A0E13', KRIM = '#FBF6EE', EMAS = '#C9A45C', HITAM = '#1C1315';
   const F = (b, s) => `${b} ${s}px Poppins, system-ui, sans-serif`;
-  const pautan = stPautan(e, 'poster', x.p.id);
-  let tY;
+  const pautan = stPautan(e, 'poster', x.p.id), story = st.saiz === 'story';
+  const STRIP = 64, kadH = 200, kadY = H - STRIP - (story ? 56 : 36) - kadH;
+  const harga = rm(stHarga(t)), tarikh = fTkh(t.d, 1), kicker = `Umrah ${x.p.kat}`;
+  const tulis = (s, px, py, font, warna, al = 'left') => { c.font = font; c.fillStyle = warna; c.textAlign = al; c.fillText(s, px, py); c.textAlign = 'left'; };
+  const bayang = (on) => { c.shadowColor = on ? 'rgba(0,0,0,.22)' : 'transparent'; c.shadowBlur = on ? 34 : 0; c.shadowOffsetY = on ? 12 : 0; };
+  const saizTajuk = (saiz, lebar, maks) => { for (const s of saiz) { c.font = F(700, s); const L = stBalut(c, x.p.nama, lebar); if (L.length <= maks || s === saiz[saiz.length - 1]) return { s, L: L.slice(0, maks), lh: Math.round(s * 1.14) }; } };
+  const pelekat = (cx, cy, r) => {
+    if (!(t.k <= 9)) return;
+    c.save(); c.translate(cx, cy); c.rotate(-0.17); bayang(true);
+    c.fillStyle = EMAS; c.beginPath(); c.arc(0, 0, r, 0, Math.PI * 2); c.fill(); bayang(false);
+    c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 2; c.beginPath(); c.arc(0, 0, r - 10, 0, Math.PI * 2); c.stroke();
+    tulis('Tinggal', 0, -8, F(600, 22), '#5A2A0A', 'center'); tulis(`${t.k} seat`, 0, 32, F(700, 34), '#3A1505', 'center');
+    c.restore();
+  };
+  const logoDi = (lx, ly, lh, cip) => {
+    if (!logo) return 0; const lw = logo.width * lh / logo.height;
+    if (cip) { c.fillStyle = '#fff'; stBulat(c, lx - 22, ly - 14, lw + 44, lh + 28, 22); c.fill(); }
+    c.drawImage(logo, lx, ly, lw, lh); return lw;
+  };
+  const hargaKumpul = (cx, by, wHarga, wKecil, sz) => { // "Dari RM9,890 seorang" di tengah
+    c.font = F(500, wKecil); const a = c.measureText('Dari ').width, b = c.measureText(' seorang').width;
+    c.font = F(700, sz); const h = c.measureText(harga).width, x0 = cx - (a + h + b) / 2;
+    return { x0, a, h, b };
+  };
   if (st.reka === 'foto') {
+    // Malam Haramain: foto penuh, bingkai emas berganda, teks di tengah
     c.fillStyle = GELAP; c.fillRect(0, 0, W, H);
-    if (foto) stIsiCover(c, foto, 0, 0, W, H);
-    const g = c.createLinearGradient(0, H * 0.3, 0, H); g.addColorStop(0, 'rgba(20,8,8,0)'); g.addColorStop(0.4, 'rgba(20,8,8,.82)'); g.addColorStop(1, 'rgba(20,8,8,.95)');
+    if (foto) stIsiCover(c, foto, 0, 0, W, H - STRIP);
+    const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(32,8,10,.7)'); g.addColorStop(0.2, 'rgba(32,8,10,.45)'); g.addColorStop(0.34, 'rgba(32,8,10,.25)'); g.addColorStop(0.55, 'rgba(32,8,10,.86)'); g.addColorStop(1, 'rgba(24,6,8,.97)');
     c.fillStyle = g; c.fillRect(0, 0, W, H);
-    tY = H * (st.saiz === 'story' ? 0.52 : 0.42);
+    c.strokeStyle = EMAS; c.lineWidth = 2; c.strokeRect(30, 30, W - 60, H - 60 - STRIP + 20); c.strokeRect(42, 42, W - 84, H - 84 - STRIP + 20);
+    for (const [px, py] of [[36, 36], [W - 36, 36], [36, H - STRIP - 16], [W - 36, H - STRIP - 16]]) stBerlian(c, px, py, 9, EMAS);
+    const lw = logo ? logo.width * 60 / logo.height : 0; logoDi((W - lw) / 2, 84, 60, true);
+    tulis('Menuju Mabrur', W / 2, 206, F('italic 600', 32), EMAS, 'center');
+    if (t.k <= 9) { c.font = F(600, 26); const s = `Tinggal ${t.k} seat`, pw = c.measureText(s).width + 40; c.fillStyle = EMAS; stBulat(c, W - 74 - pw, 76, pw, 52, 26); c.fill(); tulis(s, W - 74 - pw / 2, 111, F(600, 26), '#3A1505', 'center'); }
+    const T = saizTajuk([74, 66, 58, 52], W - 200, 3);
+    const blok = 40 + 34 + T.L.length * T.lh + 22 + 40 + 36 + 100;
+    let y = kadY - 54 - blok;
+    c.font = F(600, 28); const kt = `${kicker} · ${x.p.hari}`, kw = c.measureText(kt).width;
+    tulis(kt, W / 2, y + 30, F(600, 28), EMAS, 'center');
+    c.fillStyle = EMAS; c.fillRect(W / 2 - kw / 2 - 96, y + 20, 72, 2); c.fillRect(W / 2 + kw / 2 + 24, y + 20, 72, 2);
+    y += 40 + 34;
+    T.L.forEach((b, i) => tulis(b, W / 2, y + T.lh * (i + 0.8), F(700, T.s), '#FFFFFF', 'center'));
+    y += T.L.length * T.lh + 22;
+    tulis('Berlepas ' + tarikh + (t.syarikat ? ' · ' + t.syarikat : ''), W / 2, y + 30, F(500, 30), 'rgba(255,255,255,.86)', 'center');
+    y += 40 + 36;
+    const k = hargaKumpul(W / 2, y, 0, 28, 96);
+    tulis('Dari', k.x0, y + 80, F(500, 28), 'rgba(255,255,255,.8)'); tulis(harga, k.x0 + k.a, y + 84, F(700, 96), EMAS); tulis('seorang', k.x0 + k.a + k.h + 12, y + 80, F(500, 28), 'rgba(255,255,255,.8)');
   } else if (st.reka === 'krim') {
-    c.fillStyle = KRIM; c.fillRect(0, 0, W, H);
-    const fh = H * (st.saiz === 'story' ? 0.46 : 0.3);
-    stBulat(c, 60, 150, W - 120, fh, 36); c.save(); c.clip(); c.fillStyle = '#E7E2DA'; c.fillRect(60, 150, W - 120, fh); if (foto) stIsiCover(c, foto, 60, 150, W - 120, fh); c.restore();
-    tY = 150 + fh + 70;
+    // Gerbang emas: latar merah bercorak, foto dalam gerbang berbingkai putih
+    const rg = c.createRadialGradient(W / 2, H * 0.32, 60, W / 2, H * 0.4, H * 0.85); rg.addColorStop(0, '#D11A22'); rg.addColorStop(1, '#6A0A0F');
+    c.fillStyle = rg; c.fillRect(0, 0, W, H);
+    stCorak(c, 0, 0, W, H, 'rgba(255,255,255,.07)', 124);
+    logoDi(82, 64, 62, true);
+    tulis('Menuju Mabrur', W - 64, 108, F('italic 600', 34), '#FFFFFF', 'right'); c.fillStyle = EMAS; c.fillRect(W - 64 - 170, 124, 170, 3);
+    const T = saizTajuk([64, 58, 52, 46], W - 160, 3);
+    const blok = 36 + 30 + T.L.length * T.lh + 18 + 40 + 34 + 112;
+    const aw = story ? 760 : 600, ay = story ? 240 : 196;
+    const ah = Math.max(story ? 520 : 330, Math.min(story ? 860 : 520, kadY - 50 - blok - 60 - ay));
+    const ax = (W - aw) / 2;
+    bayang(true); c.fillStyle = '#FFFFFF'; stGerbang(c, ax - 16, ay - 16, aw + 32, ah + 32); c.fill(); bayang(false);
+    c.save(); stGerbang(c, ax, ay, aw, ah); c.clip(); c.fillStyle = '#E7E2DA'; c.fillRect(ax, ay, aw, ah); if (foto) stIsiCover(c, foto, ax, ay, aw, ah); c.restore();
+    c.strokeStyle = EMAS; c.lineWidth = 3; stGerbang(c, ax + 14, ay + 14, aw - 28, ah - 28); c.stroke();
+    pelekat(ax + aw - 6, ay + aw * 0.42, 80);
+    let y = ay + ah + 16 + 60;
+    tulis(`${kicker} · ${x.p.hari}`, W / 2, y + 28, F(600, 28), EMAS, 'center'); stHiasan(c, W / 2, y + 52, 120, EMAS);
+    y += 36 + 30;
+    T.L.forEach((b, i) => tulis(b, W / 2, y + T.lh * (i + 0.8), F(700, T.s), '#FFFFFF', 'center'));
+    y += T.L.length * T.lh + 18;
+    tulis('Berlepas ' + tarikh + (t.syarikat ? ' · ' + t.syarikat : ''), W / 2, y + 30, F(500, 30), 'rgba(255,255,255,.88)', 'center');
+    y += 40 + 34;
+    const k = hargaKumpul(W / 2, y, 0, 28, 68), pw = k.a + k.h + k.b + 80;
+    bayang(true); c.fillStyle = '#FFFFFF'; stBulat(c, W / 2 - pw / 2, y - 6, pw, 104, 52); c.fill(); bayang(false);
+    tulis('Dari', k.x0, y + 60, F(500, 28), '#6B5B5E'); tulis(harga, k.x0 + k.a, y + 68, F(700, 68), MERAH); tulis('seorang', k.x0 + k.a + k.h + 10, y + 60, F(500, 28), '#6B5B5E');
   } else {
-    const fh = H * (st.saiz === 'story' ? 0.5 : 0.42);
-    c.fillStyle = MERAH; c.fillRect(0, 0, W, H);
-    if (foto) stIsiCover(c, foto, 0, 0, W, fh);
-    c.fillStyle = MERAH; c.beginPath(); c.moveTo(0, fh - 60); c.quadraticCurveTo(W / 2, fh + 40, W, fh - 60); c.lineTo(W, H); c.lineTo(0, H); c.closePath(); c.fill();
-    tY = fh + 70;
+    // Merah Juara: krim bercorak, foto dalam gerbang di kanan, kotak harga merah bertindih
+    c.fillStyle = KRIM; c.fillRect(0, 0, W, H);
+    stCorak(c, 0, 0, W, H, 'rgba(200,21,27,.075)', 120);
+    logoDi(64, 54, 70, false);
+    tulis('Menuju Mabrur', W - 60, 100, F('italic 600', 34), MERAH, 'right'); c.fillStyle = EMAS; c.fillRect(W - 60 - 170, 116, 170, 3);
+    const aw = 520, ax = W - 60 - aw, ay = story ? 230 : 170, ah = story ? 1000 : 690;
+    c.fillStyle = MERAH; stGerbang(c, ax + 26, ay + 26, aw, ah); c.fill();
+    c.save(); stGerbang(c, ax, ay, aw, ah); c.clip(); c.fillStyle = '#E7E2DA'; c.fillRect(ax, ay, aw, ah); if (foto) stIsiCover(c, foto, ax, ay, aw, ah); c.restore();
+    c.strokeStyle = EMAS; c.lineWidth = 3; stGerbang(c, ax + 16, ay + 16, aw - 32, ah - 32); c.stroke();
+    pelekat(ax + aw - 34, ay + aw * 0.66, 78);
+    const kx = 64, kw = ax - kx - 44;
+    let y = ay + (story ? 80 : 30);
+    c.font = F(600, 26); const pw = c.measureText(kicker).width + 44;
+    c.fillStyle = MERAH; stBulat(c, kx, y, pw, 54, 27); c.fill(); tulis(kicker, kx + 22, y + 37, F(600, 26), '#FFFFFF');
+    y += 54 + 30;
+    const T = saizTajuk([58, 52, 46, 42], kw, 5);
+    T.L.forEach((b, i) => tulis(b, kx, y + T.lh * (i + 0.8), F(700, T.s), HITAM));
+    y += T.L.length * T.lh + 18;
+    tulis(x.p.hari, kx, y + 26, F(500, 28), '#57534E');
+    y += 56; stHiasan(c, kx + 74, y, 74, EMAS);
+    y += 50; tulis('Berlepas', kx, y, F(500, 26), '#6B5B5E');
+    y += 46; tulis(tarikh, kx, y, F(700, 36), HITAM);
+    if (t.syarikat) { y += 40; tulis(t.syarikat, kx, y, F(500, 26), '#6B5B5E'); }
+    c.font = F(700, 84); const hw = c.measureText(harga).width; c.font = F(500, 28); const sw = c.measureText('seorang').width;
+    const bw = Math.max(440, 40 + hw + 16 + sw + 44), bh = 170;
+    let by = Math.max(ay + ah - 150, y + 40); by = Math.min(by, kadY - bh - 30);
+    bayang(true); c.fillStyle = MERAH; stBulat(c, kx, by, bw, bh, 28); c.fill(); bayang(false);
+    c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 2; stBulat(c, kx + 10, by + 10, bw - 20, bh - 20, 22); c.stroke();
+    tulis('Dari', kx + 40, by + 58, F(500, 28), 'rgba(255,255,255,.85)');
+    tulis(harga, kx + 40, by + 138, F(700, 84), '#FFFFFF'); tulis('seorang', kx + 40 + hw + 16, by + 136, F(500, 28), 'rgba(255,255,255,.85)');
   }
-  const terang = st.reka === 'krim', warna = terang ? '#1C1917' : '#FFFFFF', lembut = terang ? '#57534E' : 'rgba(255,255,255,.85)';
-  // Logo
-  if (logo) { const lh = 64, lw = logo.width * lh / logo.height; c.fillStyle = '#fff'; stBulat(c, 50, 46, lw + 40, lh + 24, 20); c.fill(); c.drawImage(logo, 70, 58, lw, lh); }
-  // Label seat
-  if (t.k <= 9) { c.font = F(600, 30); const s = `Tinggal ${t.k} seat`, sw = c.measureText(s).width + 48; c.fillStyle = terang ? MERAH : '#fff'; stBulat(c, W - sw - 50, 52, sw, 64, 32); c.fill(); c.fillStyle = terang ? '#fff' : MERAH; c.fillText(s, W - sw - 26, 95); }
-  const kiri = 70, lebar = W - 140;
-  c.font = F(700, 64);
-  const tajuk = stBalut(c, x.p.nama, lebar).slice(0, 3);
-  const kotakH0 = 220, ruang = 80 + tajuk.length * 76 + 20 + 90 + 40;
-  if (tY + ruang > H - kotakH0 - 100) tY = H - kotakH0 - 100 - ruang;
-  c.fillStyle = lembut; c.font = F(600, 30); c.fillText(`Umrah ${x.p.kat} · ${x.p.hari}`, kiri, tY);
-  c.fillStyle = warna; c.font = F(700, 64);
-  tajuk.forEach((b, i) => c.fillText(b, kiri, tY + 80 + i * 76));
-  let y = tY + 80 + tajuk.length * 76 + 20;
-  c.font = F(500, 32); c.fillStyle = lembut; c.fillText('Berlepas ' + fTkh(t.d, 1) + (t.syarikat ? ' · ' + t.syarikat : ''), kiri, y);
-  y += 90; c.font = F(500, 32); c.fillStyle = lembut; c.fillText('Dari', kiri, y);
-  c.font = F(700, 88); c.fillStyle = warna; c.fillText(rm(stHarga(t)), kiri + 82, y + 6);
-  c.font = F(500, 30); c.fillStyle = lembut; c.fillText('seorang', kiri + 100 + measure(c, F(700, 88), rm(stHarga(t))), y);
-  // Kotak ejen dan QR
-  const kotakH = 220, kotakY = H - kotakH - 60;
-  c.fillStyle = '#fff'; stBulat(c, 50, kotakY, W - 100, kotakH, 28); c.fill();
+  // Kad ejen dan kod QR
+  bayang(true); c.fillStyle = '#FFFFFF'; stBulat(c, 50, kadY, W - 100, kadH, 26); c.fill(); bayang(false);
+  c.fillStyle = MERAH; stBulat(c, 50, kadY + 36, 8, kadH - 72, 4); c.fill();
   if (typeof qrcode === 'function') {
     const q = qrcode(0, 'M'); q.addData(pautan); q.make();
-    const n = q.getModuleCount(), sel = Math.floor(170 / n), qs = sel * n, qx = W - 80 - qs, qy = kotakY + (kotakH - qs) / 2;
+    const n = q.getModuleCount(), sel = Math.floor(160 / n), qs = sel * n, qx = W - 84 - qs, qy = kadY + (kadH - qs) / 2;
     c.fillStyle = '#000';
     for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) c.fillRect(qx + k * sel, qy + r * sel, sel, sel);
   }
-  c.fillStyle = '#57534E'; c.font = F(500, 28); c.fillText('Tempah bersama ejen Juara', 90, kotakY + 62);
-  c.fillStyle = '#1C1917'; c.font = F(700, 42); c.fillText(stBalut(c, e.nama, W - 420)[0], 90, kotakY + 118);
-  c.fillStyle = MERAH; c.font = F(600, 28); c.fillText('Imbas kod QR untuk tempah dalam apps MyJuara', 90, kotakY + 170);
+  tulis('Tempah bersama ejen Juara', 92, kadY + 56, F(500, 26), '#6B5B5E');
+  c.font = F(700, 40); tulis(stBalut(c, e.nama, W - 420)[0], 92, kadY + 110, F(700, 40), HITAM);
+  tulis('Imbas kod QR untuk tempah dalam apps MyJuara', 92, kadY + 160, F(600, 25), MERAH);
+  // Jalur jenama di bawah
+  c.fillStyle = st.reka === 'foto' ? '#3A0B0F' : st.reka === 'krim' ? HITAM : MERAH; c.fillRect(0, H - STRIP, W, STRIP);
+  tulis('Haji · Umrah · Pelancongan · Tiket', 60, H - STRIP / 2 + 9, F(500, 24), '#FFFFFF');
+  tulis('www.juaratravel.com.my', W - 60, H - STRIP / 2 + 9, F(600, 24), st.reka === 'merah' || !st.reka ? '#FFFFFF' : EMAS, 'right');
 }
+// Corak bintang lapan bucu (geometri Islamik ringkas)
+function stCorak(c, x0, y0, w, h, warna, s) {
+  c.save(); c.beginPath(); c.rect(x0, y0, w, h); c.clip(); c.strokeStyle = warna; c.lineWidth = 2;
+  for (let j = 0, y = y0; y < y0 + h + s; j++, y += s * 0.86) for (let x = x0 + (j % 2 ? s / 2 : 0); x < x0 + w + s; x += s) {
+    c.beginPath(); for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8 - Math.PI / 2, r = i % 2 ? s * 0.2 : s * 0.32; c.lineTo(x + r * Math.cos(a), y + r * Math.sin(a)); } c.closePath(); c.stroke();
+  }
+  c.restore();
+}
+// Bentuk gerbang (mihrab) dengan puncak runcing
+function stGerbang(c, x, y, w, h) {
+  c.beginPath(); c.moveTo(x, y + h); c.lineTo(x, y + w * 0.55);
+  c.quadraticCurveTo(x, y + w * 0.1, x + w / 2, y); c.quadraticCurveTo(x + w, y + w * 0.1, x + w, y + w * 0.55);
+  c.lineTo(x + w, y + h); c.closePath();
+}
+function stBerlian(c, x, y, r, warna) { c.fillStyle = warna; c.beginPath(); c.moveTo(x, y - r); c.lineTo(x + r, y); c.lineTo(x, y + r); c.lineTo(x - r, y); c.closePath(); c.fill(); }
+function stHiasan(c, cx, y, p, warna) { c.fillStyle = warna; c.fillRect(cx - p, y - 1, p - 16, 2); c.fillRect(cx + 16, y - 1, p - 16, 2); stBerlian(c, cx, y, 7, warna); }
 function measure(c, font, teks) { const lama = c.font; c.font = font; const w = c.measureText(teks).width; c.font = lama; return w; }
 function stBlob() {
   const cv = $('st-kanvas');

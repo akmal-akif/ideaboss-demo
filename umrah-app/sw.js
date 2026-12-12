@@ -1,7 +1,7 @@
 // Service worker apps Juara Travel: rangkaian dahulu, simpanan bila tiada internet.
 // Data dari /api (pakej, seat, jemaah) tidak disimpan oleh service worker.
-const C = 'juara-travel-v67';
-const FILES = ['./', './index.html', './app.css', './skrin.css', './tambah.css', './revamp.css', './app.js', './growth.js', './studio.js', './katalog.js', './tempat.js', './skrin.js', './pustaka-awam.js', './jshop.js', './panduan.js', './kedai.js', './ota.js', './bahasa.js', './solat.js', './kredit.js', './haji.js', './juara-tetapan.js', './pakej-sebenar.js', './manifest.json', './logo-myjuara.svg', './logo-sail.svg', './logo-kata.svg', './icon-192.png', './qr.js', './asli.js', './pustaka-fb/firebase-app-compat.js', './pustaka-fb/firebase-auth-compat.js'];
+const C = 'juara-travel-v73';
+const FILES = ['./', './index.html', './app.css', './skrin.css', './tambah.css', './revamp.css', './app.js', './growth.js', './studio.js', './trip.js', './analitik.js', './katalog.js', './tempat.js', './skrin.js', './pustaka-awam.js', './jshop.js', './panduan.js', './kedai.js', './ota.js', './bahasa.js', './solat.js', './kredit.js', './haji.js', './juara-tetapan.js', './pakej-sebenar.js', './manifest.json', './logo-myjuara.svg', './logo-sail.svg', './logo-kata.svg', './icon-192.png', './qr.js', './asli.js', './pustaka-fb/firebase-app-compat.js', './pustaka-fb/firebase-auth-compat.js'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
@@ -21,7 +21,10 @@ self.addEventListener('push', e => {
   try { d = e.data ? e.data.json() : {}; } catch (err) { d = {}; }
   const n = d.notification || {}, x = d.data || {};
   const tajuk = n.title || x.tajuk || 'Juara Travel';
-  e.waitUntil(self.registration.showNotification(tajuk, { body: n.body || x.isi || '', icon: './icon-192.png', badge: './icon-192.png', tag: x.tag || undefined, data: { pautan: x.pautan || '' } }));
+  const penting = x.penting === '1';
+  // Pengumuman kumpulan: beritahu apps yang sedang dibuka supaya pop-up dan bunyi dipapar terus
+  const maklum = /^trip-/.test(x.tag || '') ? self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(L => L.forEach(c => c.postMessage({ jenis: 'trip' }))) : Promise.resolve();
+  e.waitUntil(Promise.all([maklum, self.registration.showNotification(tajuk, { body: n.body || x.isi || '', icon: './icon-192.png', badge: './icon-192.png', tag: x.tag || undefined, data: { pautan: x.pautan || '' }, ...(penting ? { requireInteraction: true, renotify: true, vibrate: [300, 120, 300, 120, 300] } : {}) })]));
 });
 self.addEventListener('notificationclick', e => {
   e.notification.close();

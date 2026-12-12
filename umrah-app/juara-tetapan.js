@@ -6,6 +6,11 @@ const JT = {
   // deploy.sh menukar nilai ini kepada '/api' semasa deploy ke Firebase.
   apiJuara: '',
 
+  // Analitik (hanya dimuat selepas pengguna setuju pada jalur izin). Lihat analitik.js.
+  // metaPixel: dataset "Umrah Juara Travel" dalam akaun iklan Meta Juara. clarity: ID projek Microsoft Clarity (kosong = tidak dimuat).
+  metaPixel: '1297511271761023',
+  clarity: 'zrs2smw0ei',
+
   // Nombor WhatsApp khidmat pelanggan Juara (seperti di laman juaratravel.com.my)
   waJuara: '601157824603',
 

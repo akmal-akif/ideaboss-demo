@@ -1,7 +1,7 @@
 /* Growth Engine MyJuara (apps)
    - Jejak aktiviti tanpa nama: ID peranti rawak, bukan nama atau telefon. Dipaut kepada akaun hanya bila log masuk.
    - "Untuk anda": pakej ikut minat setiap pengguna, dengan amaran seat sebenar dari sistem tempahan.
-   - Panel staf "Laporan": ringkasan, corong jualan, lead panas, sumber dan peranti, broadcast bersasar.
+   - Panel staf "Laporan": ringkasan, corong jualan, prospek (Hot prospect dan Warm lead), sumber dan peranti, broadcast bersasar.
    - Panel staf "Pengguna": senarai semua akaun, carian, tapisan, CSV dan butiran minat setiap pengguna.
    Dimuat selepas app.js. Semua fungsi dipanggil dengan semakan typeof supaya apps tetap berjalan tanpa fail ini. */
 const G = { q: [], t: null, hash: null, pakej: null, masuk: 0, pilih: {}, token: '', sSudah: false };
@@ -33,6 +33,7 @@ function gJejak(t, o = {}) {
   if (!gAktif()) return;
   const e = { t, ...o };
   G.q.push(e);
+  if (typeof anEvent === 'function') anEvent(t, o);
   if (e.p && G_SKOR[t]) {
     const M = store.get('gMinat', {}), m = M[e.p] || { s: 0 };
     m.s += G_SKOR[t]; m.a = Date.now(); if (e.kat) m.kat = e.kat;
@@ -110,7 +111,7 @@ function gUntukAnda() {
   const pilih = minat.map(([id]) => aktif.find(p => p.id === id)).filter(Boolean).slice(0, 3);
   // Lengkapkan dengan pakej sekategori yang belum dilihat
   const kat = (minat[0][1].kat) || (pilih[0] && pilih[0].kat);
-  if (kat) for (const p of aktif.filter(x => x.kat === kat && !M[x.id]).sort((a, b) => a.tarikh[0].d.localeCompare(b.tarikh[0].d))) { if (pilih.length >= 4) break; pilih.push(p); }
+  if (kat) for (const p of aktif.filter(x => x.kat === kat && !M[x.id]).sort((a, b) => a.tarikh[0].d.localeCompare(b.tarikh[0].d))) { if (pilih.length >= 3) break; pilih.push(p); }
   if (!pilih.length) return '';
   const ada = p => p.tarikh.filter(t => t.k > 0).sort((a, b) => a.d.localeCompare(b.d))[0];
   const tipis = pilih.filter(p => M[p.id]).map(p => ({ p, t: ada(p) })).find(x => x.t && x.t.k <= 5);
@@ -147,7 +148,7 @@ function gBar(L, jumlah) {
     <div style="height:8px;border-radius:4px;background:var(--garis);margin-top:4px"><div style="height:8px;border-radius:4px;background:var(--merah,#C8151B);width:${jumlah ? Math.max(2, n / jumlah * 100) : 0}%"></div></div></div>`).join('');
 }
 
-const G_SUB = [['ringkasan', 'Ringkasan'], ['jualan', 'Jualan'], ['lead', 'Lead panas'], ['sumber', 'Sumber dan peranti'], ['broadcast', 'Broadcast']];
+const G_SUB = [['ringkasan', 'Ringkasan'], ['jualan', 'Jualan'], ['lead', 'Prospek'], ['sumber', 'Sumber dan peranti'], ['broadcast', 'Broadcast']];
 function vAdminGrowth() {
   const hari = (S.growth && S.growth.hari) || 7, sub = S.gSub || 'ringkasan';
   if (!S.growth || (!S.growth.d && !S.growth.ralat)) { gMuat(hari); return rangka(4, 80); }
@@ -200,16 +201,19 @@ function gLapJualan(d) {
     v.tel ? `<a class="btn kecil" target="_blank" rel="noopener" href="${esc(gWa(v.tel, `Assalamualaikum ${String(v.nama || '').split(' ')[0]}. Saya dari Juara Travel. Tempahan anda untuk ${v.pakej} belum selesai. Ada apa-apa isu yang boleh kami bantu? Tempat masih kami simpan untuk anda.`))}">WhatsApp</a>` : ''].map(gSel).join('')}</tr>`), 'Tiada tempahan tergantung.', 700)}`;
 }
 
+const gTahap = (t, label) => `<span class="lencana tahap-${esc(t || 'cold')}">${esc(label || ({ hot: 'Hot prospect', warm: 'Warm lead' }[t] || 'Cold lead'))}</span>`;
 function gLapLead(d) {
+  const L = d.prospek || [], hot = L.filter(l => l.tahap === 'hot').length;
   return `
-  ${gTajuk(`Lead panas (${(d.panas || []).length})`, 'Pengguna yang paling aktif melihat atau mula tempah tetapi belum bayar. WhatsApp mereka dahulu.')}
-  ${gJadual(['Nama', 'Minat utama', 'Skor', 'Bulan', 'Sumber', 'Aktif', ''], (d.panas || []).map(l => `<tr>${[
-    esc(l.nama || '(tanpa nama)') + (l.pasaran ? '' : '<br><span class="kecil redup">Tiada izin tawaran</span>'),
-    esc(l.pakej) + (l.tempah ? '<br><span class="lencana">Sudah mula tempah</span>' : '') + (l.orang > 1 ? `<br><span class="kecil redup">${l.orang} orang</span>` : ''),
-    `<b>${l.skor}</b>`, esc(l.bulan), esc(l.sumber), gMasa(l.akhir),
+  ${gGrid(gTile('Hot prospect', hot, 'Hubungi hari ini') + gTile('Warm lead', L.length - hot, 'Susul dalam minggu ini'), 180)}
+  ${gTajuk(`Prospek (${L.length})`, 'Dinilai ikut tindakan pada satu pakej, bukan berapa banyak pakej dilihat. Hot prospect dahulu, kemudian Warm lead.')}
+  ${gJadual(['Tahap', 'Nama', 'Pakej dan sebab', 'Sumber', 'Aktif', ''], L.map(l => `<tr>${[
+    gTahap(l.tahap, l.label),
+    esc(l.nama || '(tanpa nama)') + (l.pasaran ? '' : '<br><span class="kecil redup">Tiada izin tawaran</span>') + (l.orang > 1 ? `<br><span class="kecil redup">${l.orang} orang</span>` : ''),
+    `<b>${esc(l.pakej)}</b>` + (l.sebab ? `<br><span class="kecil redup">${esc(l.sebab)}</span>` : ''), esc(l.sumber), gMasa(l.akhir),
     l.tel ? `<a class="btn kecil" target="_blank" rel="noopener" href="${esc(gWa(l.tel, `Assalamualaikum ${l.nama ? l.nama.split(' ')[0] : ''}. Saya dari Juara Travel. Kami nampak anda berminat dengan pakej ${l.pakej}. Ada apa-apa soalan yang boleh kami bantu?`))}">WhatsApp</a>` : ''
-  ].map(gSel).join('')}</tr>`), 'Tiada lead panas dalam tempoh ini.', 760)}
-  <p class="kecil redup" style="margin:10px 0 0">Skor naik bila pengguna lihat pakej (1), baca lama (sehingga 4), pilih tarikh (2), mula tempah (5), ke halaman bayar (8) dan bayar (12).</p>`;
+  ].map(gSel).join('')}</tr>`), 'Tiada prospek dalam tempoh ini.', 760)}
+  <p class="kecil redup" style="margin:10px 0 0"><b>Hot prospect:</b> dalam 7 hari, tekan Tempah atau buka halaman bayar tetapi belum bayar, atau pilih tarikh dan kembali melihat pakej yang sama. <b>Warm lead:</b> dalam 14 hari, pilih tarikh, lihat pakej yang sama pada 3 hari berbeza, atau baca 3 minit ke atas. Yang hanya melihat-lihat tidak disenaraikan.</p>`;
 }
 
 function gLapSumber(d) {
@@ -260,14 +264,14 @@ async function gpButiran(uid) {
   catch (e) { S.gP.b = { ralat: e.message }; }
   if (S.gP.pilih === uid) render(false);
 }
-const GP_TAPIS = [['semua', 'Semua'], ['tempah', 'Ada tempahan'], ['bayar', 'Sudah bayar'], ['belum', 'Belum tempah'], ['minat', 'Berminat'], ['izin', 'Izin tawaran'], ['notif', 'Notifikasi aktif'], ['staf', 'Staf']];
-const GP_SUSUN = [['daftar', 'Daftar terbaru'], ['aktif', 'Aktif terkini'], ['skor', 'Skor minat tertinggi'], ['bayar', 'Bayaran tertinggi'], ['nama', 'Nama A hingga Z']];
+const GP_TAPIS = [['semua', 'Semua'], ['tempah', 'Ada tempahan'], ['bayar', 'Sudah bayar'], ['belum', 'Belum tempah'], ['minat', 'Hot prospect dan Warm lead'], ['izin', 'Izin tawaran'], ['notif', 'Notifikasi aktif'], ['staf', 'Staf']];
+const GP_SUSUN = [['daftar', 'Daftar terbaru'], ['aktif', 'Aktif terkini'], ['skor', 'Tahap prospek'], ['bayar', 'Bayaran tertinggi'], ['nama', 'Nama A hingga Z']];
 function gpTapis() {
   const P = S.gP || {}, q = String(P.cari || '').toLowerCase().trim(), t = P.tapis || 'semua', s = P.susun || 'daftar';
   let L = (P.L || []).filter(u => t === 'semua' || (t === 'tempah' && u.tempahan) || (t === 'bayar' && u.dibayar > 0) || (t === 'belum' && !u.tempahan)
-    || (t === 'minat' && u.skor >= 8) || (t === 'izin' && u.izin) || (t === 'notif' && u.notifikasi) || (t === 'staf' && u.staf));
+    || (t === 'minat' && (u.tahap === 'hot' || u.tahap === 'warm')) || (t === 'izin' && u.izin) || (t === 'notif' && u.notifikasi) || (t === 'staf' && u.staf));
   if (q) L = L.filter(u => [u.nama, u.emel, u.tel, u.minat].some(x => String(x || '').toLowerCase().includes(q)));
-  const k = { daftar: u => u.dicipta, aktif: u => u.aktif || u.masuk || '', skor: u => u.skor, bayar: u => u.dibayar + u.jshopRm };
+  const k = { daftar: u => u.dicipta, aktif: u => u.aktif || u.masuk || '', skor: u => ({ hot: 2, warm: 1 }[u.tahap] || 0) * 1e13 + (Date.parse(u.aktif || 0) || 0), bayar: u => u.dibayar + u.jshopRm };
   return s === 'nama' ? L.sort((a, b) => (a.nama || '~').localeCompare(b.nama || '~')) : L.sort((a, b) => { const x = k[s](a), y = k[s](b); return typeof x === 'number' ? y - x : String(y).localeCompare(String(x)); });
 }
 function gpBaris(L) {
@@ -275,7 +279,7 @@ function gpBaris(L) {
   const rows = L.slice(0, had).map(u => `<tr data-aksi="gp-buka" data-nilai="${esc(u.uid)}" style="cursor:pointer">${[
     `<b>${esc(u.nama || '(tanpa nama)')}</b>${u.staf ? ' <span class="lencana">Staf</span>' : ''}<br><span class="kecil redup">${esc(u.emel || u.tel || '')}</span>`,
     esc(u.kaedah),
-    u.minat ? `${esc(u.minat)}<br><span class="kecil redup">Skor ${u.skor}</span>` : '<span class="redup">–</span>',
+    u.minat ? `${gTahap(u.tahap, u.tahapLabel)}<br>${esc(u.minat)}` : '<span class="redup">–</span>',
     u.tempahan ? `${u.tempahan}${u.dibayar ? `<br><span class="kecil redup">${rm(u.dibayar)} dibayar</span>` : ''}` : '<span class="redup">0</span>',
     u.jshop ? `${u.jshop}<br><span class="kecil redup">${rm(u.jshopRm)}</span>` : '<span class="redup">0</span>',
     u.notifikasi ? 'Aktif' : '<span class="redup">Tidak</span>',
@@ -330,13 +334,14 @@ function vPenggunaButiran() {
       ${b.tel ? `<a class="btn kecil" target="_blank" rel="noopener" href="${esc(gWa(b.tel, `Assalamualaikum ${b.nama ? b.nama.split(' ')[0] : ''}. Saya dari Juara Travel.`))}">WhatsApp</a>` : ''}
     </div>
   </div>
-  ${gGrid(gTile('Skor minat', b.skor) + gTile('Tempahan', b.tempahan.length) + gTile('Dibayar', rm(dibayar), '', 'var(--hijau,#15803d)') + gTile('Pesanan JShop', b.jshop.length), 150)}
+  ${gGrid(gTile('Tahap prospek', b.tahapLabel || 'Cold lead') + gTile('Tempahan', b.tempahan.length) + gTile('Dibayar', rm(dibayar), '', 'var(--hijau,#15803d)') + gTile('Pesanan JShop', b.jshop.length), 150)}
   ${gTajuk('Maklumat')}
   <div class="kad pad"><dl style="display:grid;grid-template-columns:minmax(140px,220px) 1fr;gap:8px 16px;margin:0;font-size:14px">${info.map(([k, v]) => `<dt class="redup">${k}</dt><dd style="margin:0">${typeof v === 'number' ? gNum(v) : esc(v)}</dd>`).join('')}</dl></div>
-  ${gTajuk('Pakej yang diminati', 'Disusun ikut skor. Masa membaca dikira bila pengguna kekal di halaman pakej.')}
-  ${gJadual(['Pakej', 'Dilihat', 'Masa membaca', 'Skor', 'Tindakan', 'Terakhir'], b.minat.map(m => `<tr>${[
-    `<a href="#/pakej/${esc(m.p)}">${esc(m.nama)}</a>`, gNum(m.lihat), m.saat >= 60 ? Math.round(m.saat / 60) + ' minit' : (m.saat || 0) + ' saat', `<b>${m.skor}</b>`,
-    m.bayar ? '<span class="lencana">Ke halaman bayar</span>' : m.tempah ? '<span class="lencana">Mula tempah</span>' : '<span class="redup">Lihat sahaja</span>', gMasa(m.akhir)].map(gSel).join('')}</tr>`), 'Belum ada aktiviti pakej direkod untuk pengguna ini.', 680)}
+  ${gTajuk('Pakej yang diminati', 'Disusun ikut tahap prospek. Masa membaca dikira bila pengguna kekal di halaman pakej.')}
+  ${gJadual(['Pakej', 'Tahap', 'Dilihat', 'Masa membaca', 'Tindakan', 'Terakhir'], b.minat.map(m => `<tr>${[
+    `<a href="#/pakej/${esc(m.p)}">${esc(m.nama)}</a>` + (m.sebab ? `<br><span class="kecil redup">${esc(m.sebab)}</span>` : ''), gTahap(m.tahap, m.label),
+    gNum(m.lihat) + (m.hari > 1 ? `<br><span class="kecil redup">${m.hari} hari berbeza</span>` : ''), m.saat >= 60 ? Math.round(m.saat / 60) + ' minit' : (m.saat || 0) + ' saat',
+    m.siap ? '<span class="lencana">Sudah bayar</span>' : m.bayar ? '<span class="lencana">Ke halaman bayar</span>' : m.tempah ? '<span class="lencana">Mula tempah</span>' : '<span class="redup">Lihat sahaja</span>', gMasa(m.akhir)].map(gSel).join('')}</tr>`), 'Belum ada aktiviti pakej direkod untuk pengguna ini.', 680)}
   ${gTajuk('Tempahan')}
   ${gJadual(['Masa', 'Pakej', 'Tarikh', 'Status', 'Jumlah', 'Dibayar'], b.tempahan.map(t => `<tr>${[gMasa(t.masa), esc(t.pakej || t.jenis) + `<br><span class="kecil redup">${t.bil} orang${t.resit ? ' · ' + esc(t.resit) : ''}</span>`,
     t.tarikh ? fTkh(t.tarikh, 1) : '–', esc(t.status || '–'), t.jumlah ? rm(t.jumlah) : '–', t.dibayar ? rm(t.dibayar) : '–'].map(gSel).join('')}</tr>`), 'Tiada tempahan.', 680)}
@@ -344,7 +349,7 @@ function vPenggunaButiran() {
 }
 function gpCsv() {
   const L = gpTapis(), kol = [['nama', 'Nama'], ['emel', 'Emel'], ['tel', 'Telefon'], ['kaedah', 'Cara daftar'], ['dicipta', 'Tarikh daftar'], ['masuk', 'Log masuk terakhir'], ['aktif', 'Aktif terakhir'],
-    ['minat', 'Minat utama'], ['skor', 'Skor'], ['tempahan', 'Tempahan'], ['dibayar', 'Dibayar (RM)'], ['jshop', 'Pesanan JShop'], ['notifikasi', 'Notifikasi'], ['izin', 'Izin tawaran'], ['sumber', 'Sumber'], ['staf', 'Staf']];
+    ['minat', 'Minat utama'], ['tahapLabel', 'Tahap prospek'], ['sebab', 'Sebab'], ['tempahan', 'Tempahan'], ['dibayar', 'Dibayar (RM)'], ['jshop', 'Pesanan JShop'], ['notifikasi', 'Notifikasi'], ['izin', 'Izin tawaran'], ['sumber', 'Sumber'], ['staf', 'Staf']];
   const sel = v => { const s = typeof v === 'boolean' ? (v ? 'Ya' : 'Tidak') : String(v ?? ''); return /^[=+\-@]/.test(s) ? `"'${s.replace(/"/g, '""')}"` : `"${s.replace(/"/g, '""')}"`; };
   const csv = '﻿' + [kol.map(k => sel(k[1])).join(','), ...L.map(u => kol.map(([k]) => sel(k === 'notifikasi' ? u.notifikasi > 0 : u[k])).join(','))].join('\r\n');
   const a = document.createElement('a');

@@ -243,7 +243,7 @@ function kadPakej(p) {
       <span class="pk-baris">${fTkh(t0.d)} – ${fTkh(t0.p, 1)} · ${esc(p.hari)}</span>
       <span class="pk-baris">${esc([t0.syarikat, t0.makkah && (t0.makkah.nama + (jarak(t0.makkah).trim() ? ', ' + jarak(t0.makkah).trim() + ' ke Haram' : ''))].filter(Boolean).join(' · '))}</span>
       <div class="pk-harga"><span><b class="num">${rm(harga)}</b> <span class="redup">seorang${bilikMurah ? ', ' + ({ quad: 'bilik berempat', triple: 'bilik bertiga', double: 'bilik berdua', quint: 'bilik berlima' })[bilikMurah[0]] : ''}</span></span>${lain > 0 ? `<span class="redup">+${lain} tarikh</span>` : ''}</div>
-      <span class="langkau">${esc(st)}</span>
+      <span class="sr">${esc(st)}</span>
     </div>
   </article>`;
 }
@@ -1682,6 +1682,7 @@ function vEjen() {
     ${e.cawangan ? `<span class="kecil">${esc(e.cawangan)}</span>` : ''}
     <div class="ke-kod"><span><span class="kecil">Kod ejen</span><b class="num">${esc(e.kod)}</b></span><button type="button" data-aksi="salin" data-nilai="${esc(e.kod)}" aria-label="Salin kod ejen">${ic('salin')}</button></div>
   </section>
+  ${e.mutawwif || e.kod === 'AG0' ? `<a class="kad-studio" href="#/kumpulan"><span class="ks-ikon">${ic('bas')}</span><span class="ks-teks"><b>Panel mutawwif</b><span>${e.kod === 'AG0' ? 'Lihat semua kumpulan trip dan hantar pengumuman sebagai HQ.' : 'Kumpulan yang HQ lantik untuk anda: senarai jemaah, pengumuman berbunyi dan status kumpulan.'}</span></span>${ic('kanan')}</a>` : ''}
   ${typeof vStudio === 'function' ? `<a class="kad-studio" href="#/ejen/studio"><span class="ks-ikon">${ic('kongsi')}</span><span class="ks-teks"><b>Studio Posting</b><span>Caption menarik, poster dengan kod QR, dan pautan ejen automatik. Kongsi ke WhatsApp, Facebook, Instagram, TikTok dan lain-lain.</span></span>${ic('kanan')}</a>` : ''}
   ${panelKomisen(kom)}
   ${panel('Pautan rujukan anda', `<p class="kecil redup" style="margin:0">Sesiapa yang buka pautan ini dan daftar kursus, tempah umrah atau daftar minat haji akan direkod di bawah nama anda. Pelanggan yang log masuk kekal di bawah nama anda untuk pendaftaran seterusnya.</p>
@@ -1880,6 +1881,11 @@ function vPrivasi() {
     <span class="kecil redup">Urusan tempahan anda tetap dimaklumkan seperti biasa.</span>
     <button class="btn" type="submit">Simpan pilihan</button>
   </form>
+  ${typeof anAktif === 'function' && !anAktif() ? '' : `<div class="panel stack">
+    <b>Analitik iklan dan apps</b>
+    <span class="kecil redup">Membantu Juara ukur iklan dan baiki apps. Tiada nama atau nombor telefon dikongsi.</span>
+    <button type="button" class="btn garis" data-aksi="an-tukar">${typeof anIzin === 'function' && anIzin() === 'ya' ? 'Hentikan analitik' : 'Benarkan analitik'}</button>
+  </div>`}
   ${panel('Notis privasi', lukisNotis())}`;
 }
 // Kotak tandatangan: lukis dengan jari atau tetikus
@@ -2012,11 +2018,12 @@ function vAdmin() {
   if (!S.user) return kosong('IL-09', 'Log masuk', 'Log masuk staf diperlukan', 'Log masuk dengan akaun Google staf Juara.', `<a class="btn" href="#/masuk">Log masuk</a>`);
   if (!S.admin) { muatAdmin(); return rangka(1, 60) + rangka(5, 44); }
   if (S.admin.ralat) return kosong('IL-09', 'Tiada akses', 'Tiada akses', esc(S.admin.ralat), '');
-  const tabStaf = `<div class="cips tab-staf" role="tablist">${[['daftar', 'Pendaftaran'], ['bayaran', 'Bayaran'], ['dokumen', 'Dokumen jemaah'], ['aduan', 'Aduan'], ['pesanan', 'JShop'], ...(typeof vAdminGrowth === 'function' ? [['pengguna', 'Pengguna'], ['growth', 'Laporan']] : [])].map(([k, n]) => `<button type="button" role="tab" class="cip" aria-pressed="${(S.adminTab || 'daftar') === k}" data-aksi="admin-tab" data-nilai="${k}">${n}</button>`).join('')}</div>`;
+  const tabStaf = `<div class="cips tab-staf" role="tablist">${[['daftar', 'Pendaftaran'], ['bayaran', 'Bayaran'], ['dokumen', 'Dokumen jemaah'], ['aduan', 'Aduan'], ['pesanan', 'JShop'], ['trip', 'Operasi trip'], ...(typeof vAdminGrowth === 'function' ? [['pengguna', 'Pengguna'], ['growth', 'Laporan']] : [])].map(([k, n]) => `<button type="button" role="tab" class="cip" aria-pressed="${(S.adminTab || 'daftar') === k}" data-aksi="admin-tab" data-nilai="${k}">${n}</button>`).join('')}</div>`;
   if (S.adminTab === 'bayaran') return `<h1>Panel staf</h1>${tabStaf}${vAdminBayaran()}`;
   if (S.adminTab === 'dokumen') return `<h1>Panel staf</h1>${tabStaf}${vAdminDok()}`;
   if (S.adminTab === 'aduan') return `<h1>Panel staf</h1>${tabStaf}${vAdminAduan()}`;
   if (S.adminTab === 'pesanan') return `<h1>Panel staf</h1>${tabStaf}${vAdminPesanan()}`;
+  if (S.adminTab === 'trip') return `<h1>Panel staf</h1>${tabStaf}${vAdminTrip()}`;
   if (S.adminTab === 'pengguna' && typeof vAdminPengguna === 'function') return `<h1>Panel staf</h1>${tabStaf}${vAdminPengguna()}`;
   if (S.adminTab === 'growth' && typeof vAdminGrowth === 'function') return `<h1>Panel staf</h1>${tabStaf}${vAdminGrowth()}`;
   const rows = S.admin.data.filter(r => !S.adminJenis || r.jenis === S.adminJenis);
@@ -2632,6 +2639,7 @@ function vSaya() {
     <div class="salam"><span>Assalamualaikum,</span><b>${esc(namaPendek(namaPenuh()))}</b></div>
     <div class="statistik">${stat.map(([h, l, n, a]) => `<a href="#/${h}"><span class="st-label">${l}</span><b class="num">${n}</b><span class="st-aksi">${a}</span></a>`).join('')}</div>
   </section>
+  ${typeof kadTrip === 'function' ? kadTrip() : ''}
   ${r ? kadPerjalanan(r) : ''}
   ${kadAcara()}
   ${typeof gUntukAnda === 'function' ? gUntukAnda() : ''}
@@ -3263,8 +3271,8 @@ const NAV_TETAMU = [['', 'Teroka', 'cari'], ['promosi', 'Promosi', 'tiket'], ['p
 const NAV_JEMAAH = [['saya', 'Utama', 'rumah'], ['pakej', 'Umrah', 'cari'], ['mata', 'Ganjaran', 'hadiah'], ['lawatan', 'Percutian', 'kapal'], ['akaun', 'Akaun', 'orang']]; // Peti masuk melalui loceng di bahagian atas
 // Pautan tambahan di menu atas (desktop) untuk jemaah
 const NAV_JEMAAH_ATAS = [['kursus', 'Kursus'], ['dokumen', 'Dokumen'], ['cawangan', 'Cawangan'], ['bayaran', 'Bayaran'], ['mata', 'Point Juara']];
-const JEMAAH = new Set(['persetujuan', 'privasi', 'ejen', 'saya', 'perjalanan', 'bayaran', 'persediaan', 'akaun', 'dokumen', 'profil', 'sejarah', 'resit']);
-const TAJUK = { persetujuan: 'Privasi dan persetujuan', privasi: 'Privasi dan tawaran', 'masuk-kod': 'Masuk guna kod', ejen: 'Panel ejen', profil: 'Maklumat peribadi', sejarah: 'Sejarah bayaran', resit: 'Resit', '': 'Juara Travel', pakej: 'Pakej umrah', kursus: 'Kursus umrah', invois: 'Invois', cawangan: 'Cawangan', masuk: 'Log masuk', 'masuk-tel': 'Log masuk telefon', solat: 'Waktu solat', kredit: 'Kredit gambar', admin: 'Pendaftaran', tempah: 'Tempah', bayar: 'Bayaran', mata: 'Point Juara', voucher: 'Voucher', tempat: 'Tempat ziarah', panduan: 'Panduan umrah', kedai: 'JShop', bantuan: 'Pusat bantuan', haji: 'Haji', lawatan: 'Pelancongan', 'tempah-lawatan': 'Tempah pelancongan', notifikasi: 'Notifikasi', 'senarai-barang': 'Senarai barang', dokumen: 'Dokumen umrah', saya: 'Utama jemaah', perjalanan: 'Perjalanan', bayaran: 'Bayaran', persediaan: 'Persediaan', akaun: 'Akaun', badal: 'Badal umrah dan haji', mutawwif: 'Mutawwif', rancang: 'DIY Trip', promosi: 'Promosi khas' };
+const JEMAAH = new Set(['trip', 'kumpulan', 'persetujuan', 'privasi', 'ejen', 'saya', 'perjalanan', 'bayaran', 'persediaan', 'akaun', 'dokumen', 'profil', 'sejarah', 'resit']);
+const TAJUK = { trip: 'Kumpulan saya', kumpulan: 'Panel mutawwif', ikut: 'Ikuti perjalanan umrah', persetujuan: 'Privasi dan persetujuan', privasi: 'Privasi dan tawaran', 'masuk-kod': 'Masuk guna kod', ejen: 'Panel ejen', profil: 'Maklumat peribadi', sejarah: 'Sejarah bayaran', resit: 'Resit', '': 'Juara Travel', pakej: 'Pakej umrah', kursus: 'Kursus umrah', invois: 'Invois', cawangan: 'Cawangan', masuk: 'Log masuk', 'masuk-tel': 'Log masuk telefon', solat: 'Waktu solat', kredit: 'Kredit gambar', admin: 'Pendaftaran', tempah: 'Tempah', bayar: 'Bayaran', mata: 'Point Juara', voucher: 'Voucher', tempat: 'Tempat ziarah', panduan: 'Panduan umrah', kedai: 'JShop', bantuan: 'Pusat bantuan', haji: 'Haji', lawatan: 'Pelancongan', 'tempah-lawatan': 'Tempah pelancongan', notifikasi: 'Notifikasi', 'senarai-barang': 'Senarai barang', dokumen: 'Dokumen umrah', saya: 'Utama jemaah', perjalanan: 'Perjalanan', bayaran: 'Bayaran', persediaan: 'Persediaan', akaun: 'Akaun', badal: 'Badal umrah dan haji', mutawwif: 'Mutawwif', rancang: 'DIY Trip', promosi: 'Promosi khas' };
 
 function laluan() {
   const [nama = '', ...args] = location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent);
@@ -3284,7 +3292,7 @@ function render(alih = true) {
   }
   if (S.user && !S.demo && JT.apiJuara) {
     if (S.setuju == null) muatSetuju();
-    else if (S.setuju.ada === false && !['persetujuan', 'bantuan', 'kredit', 'privasi'].includes(nama)) { S.lepasSetuju = location.hash; location.replace('#/persetujuan'); return; }
+    else if (S.setuju.ada === false && !['persetujuan', 'bantuan', 'kredit', 'privasi', 'ikut'].includes(nama)) { S.lepasSetuju = location.hash; location.replace('#/persetujuan'); return; }
   }
   const jemaah = S.demo || !!S.user;
   const nav = jemaah ? NAV_JEMAAH : NAV_TETAMU;
@@ -3302,7 +3310,7 @@ function render(alih = true) {
   jalur.hidden = !S.demo;
   if (S.demo) jalur.innerHTML = `<span>Mod demo: pakej dan tarikh sebenar dari sistem Juara. Nama dan bayaran rekaan.</span><button type="button" data-aksi="keluar-contoh">Keluar</button>`;
 
-  const V = { profil: vProfil, sejarah: vSejarah, resit: () => vResitBayaran(args[0]), notifikasi: vNotifikasi, 'senarai-barang': vSenaraiBarang, bantuan: vBantuan, haji: () => args[0] ? vHajiButiran(args[0]) : vHajiUtama(), lawatan: () => args[0] ? vLawatanButiran(args[0]) : vLawatan(), 'tempah-lawatan': () => vTempahLawatan(args[0], args[1]), dokumen: () => vDokumen(args[0]), mata: vMata, voucher: vVoucher, tempat: () => vTempat(args[0]), kedai: () => vKedai(args), panduan: () => vPanduan(args), bayar: vBayar, '': vUtama, pakej: () => args[0] ? vButiran(args[0]) : vPakej(), tempah: () => vTempah(args[0], args[1]), kursus: () => args[0] === 'kuiz' ? vKuiz() : vKursus(), invois: () => vInvois(args[0], args[1]), cawangan: vCawangan, solat: vSolat, masuk: vMasuk, persetujuan: vPersetujuan, privasi: vPrivasi, 'masuk-kod': () => vMasukKod(args[0]), ejen: () => args[0] === 'studio' && typeof vStudio === 'function' ? vStudio() : vEjen(), 'masuk-tel': vMasukTel, kredit: vKredit, admin: vAdmin, saya: vSaya, perjalanan: vPerjalanan, bayaran: vBayaran, persediaan: vPersediaan, akaun: vAkaun, badal: vBadal, mutawwif: () => { location.replace('#/pakej'); return ''; }, rancang: () => vRancang(args[0], args[1]), promosi: vPromosi };
+  const V = { profil: vProfil, sejarah: vSejarah, resit: () => vResitBayaran(args[0]), notifikasi: vNotifikasi, 'senarai-barang': vSenaraiBarang, bantuan: vBantuan, haji: () => args[0] ? vHajiButiran(args[0]) : vHajiUtama(), lawatan: () => args[0] ? vLawatanButiran(args[0]) : vLawatan(), 'tempah-lawatan': () => vTempahLawatan(args[0], args[1]), dokumen: () => vDokumen(args[0]), mata: vMata, voucher: vVoucher, tempat: () => vTempat(args[0]), kedai: () => vKedai(args), panduan: () => vPanduan(args), bayar: vBayar, '': vUtama, pakej: () => args[0] ? vButiran(args[0]) : vPakej(), tempah: () => vTempah(args[0], args[1]), kursus: () => args[0] === 'kuiz' ? vKuiz() : vKursus(), invois: () => vInvois(args[0], args[1]), cawangan: vCawangan, solat: vSolat, masuk: vMasuk, persetujuan: vPersetujuan, privasi: vPrivasi, 'masuk-kod': () => vMasukKod(args[0]), ejen: () => args[0] === 'studio' && typeof vStudio === 'function' ? vStudio() : vEjen(), 'masuk-tel': vMasukTel, kredit: vKredit, admin: vAdmin, saya: vSaya, perjalanan: vPerjalanan, bayaran: vBayaran, persediaan: vPersediaan, akaun: vAkaun, badal: vBadal, mutawwif: () => { location.replace('#/pakej'); return ''; }, rancang: () => vRancang(args[0], args[1]), promosi: vPromosi, trip: () => vTripLaluan(args), kumpulan: () => vKumpulanLaluan(args), ikut: () => vIkut(args[0]) };
   $('isi').innerHTML = (modEjen() && ['pakej', 'tempah', ''].includes(nama) ? jalurEjen() : '') + (['pakej', 'tempah'].includes(nama) ? jalurMutawwif() : '') + (V[nama] || vUtama)();
   aturVideo();
   if (nama === 'persetujuan') aturTandatangan();
